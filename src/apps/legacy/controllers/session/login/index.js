@@ -7,6 +7,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { appHost } from 'components/apphost';
 import appSettings from 'scripts/settings/appSettings';
 import dom from 'utils/dom';
+import { getInitials } from 'utils/initials';
 import loading from 'components/loading/loading';
 import layoutManager from 'components/layoutManager';
 import libraryMenu from 'scripts/libraryMenu';
@@ -174,8 +175,12 @@ function loadUserList(context, apiClient, users) {
 
             html += '<div class="cardImageContainer coveredImage" style="background-image:url(\'' + imgUrl + "');\"></div>";
         } else {
-            html += `<div class="cardImage flex align-items-center justify-content-center ${getDefaultBackgroundClass()}">`;
-            html += '<span class="material-icons cardImageIcon person" aria-hidden="true"></span>';
+            // Only letters and digits, so it is safe to put in the markup.
+            const initials = getInitials(user.Name);
+            html += `<div class="cardImage flex align-items-center justify-content-center ${getDefaultBackgroundClass(user.Name)}">`;
+            html += initials ?
+                `<span style="font-size:4em;font-weight:500;color:#fff" aria-hidden="true">${initials}</span>` :
+                '<span class="material-icons cardImageIcon person" aria-hidden="true"></span>';
             html += '</div>';
         }
 

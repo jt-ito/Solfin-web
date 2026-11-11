@@ -1,4 +1,7 @@
 import escapeHtml from 'escape-html';
+import { getFlag } from 'scripts/extras';
+import { getRatingTone } from 'scripts/extrasFormat';
+import 'scripts/extras.scss';
 import datetime from '../../scripts/datetime';
 import globalize from '../../lib/globalize';
 import { appRouter } from '../router/appRouter';
@@ -269,9 +272,10 @@ export function getMediaInfoHtml(item, options = {}) {
     }
 
     if (options.officialRating !== false && item.OfficialRating && item.Type !== 'Season' && item.Type !== 'Episode') {
+        const tone = getFlag('coloredRatings') ? getRatingTone(item.OfficialRating) : undefined;
         miscInfo.push({
             text: item.OfficialRating,
-            cssClass: 'mediaInfoText mediaInfoOfficialRating'
+            cssClass: 'mediaInfoText mediaInfoOfficialRating' + (tone ? ' ratingTone-' + tone : '')
         });
     }
 

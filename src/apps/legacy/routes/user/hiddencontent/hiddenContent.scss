@@ -1,0 +1,44 @@
+.hiddenContentPage {
+    max-width: 40em;
+    margin: 0 auto;
+
+    .hiddenContentGroup {
+        margin: 1.2em 0;
+    }
+
+    .hiddenContentRow {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        padding: 0.2em 0.4em;
+        border-radius: 0.5em;
+
+        &:focus-within,
+        &:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+    }
+
+    .hiddenContentName {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .hiddenContentUnhide {
+        flex: 0 0 auto;
+        min-height: 2.75em;
+        margin: 0;
+    }
+
+    .hiddenContentProblem {
+        margin: 0.5em 0;
+        color: #ff6b6b;
+    }
+
+    .block {
+        margin-top: 0.6em;
+    }
+}

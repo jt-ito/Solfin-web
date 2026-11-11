@@ -274,3 +274,12 @@
 .sliderMarker.watched {
     background-color: #00a4dc;
 }
+
+/* A place the user bookmarked */
+.sliderMarker.bookmarkMarker {
+    width: 4px;
+    height: 16px;
+    border-radius: 2px;
+    background-color: #ffb300 !important;
+    transform: translate3d(0, 10%, 0);
+}

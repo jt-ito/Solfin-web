@@ -1,0 +1,39 @@
+.watchProgress {
+    margin-bottom: 0.6em;
+}
+
+.watchProgressChip {
+    padding: 0.2em 0.8em;
+    border: 0;
+    border-radius: 2em;
+    background: rgba(255, 255, 255, 0.1);
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.9em;
+}
+
+// Colored age ratings: all ages green, teens amber, adults red.
+.mediaInfoOfficialRating[class*='ratingTone-'] {
+    border-width: 1px;
+    border-style: solid;
+}
+
+.mediaInfoOfficialRating.ratingTone-all {
+    border-color: #4caf50;
+    background: rgba(76, 175, 80, 0.25);
+}
+
+.mediaInfoOfficialRating.ratingTone-teen {
+    border-color: #ffb300;
+    background: rgba(255, 179, 0, 0.25);
+}
+
+.mediaInfoOfficialRating.ratingTone-mature {
+    border-color: #e53935;
+    background: rgba(229, 57, 53, 0.3);
+}
+
+.layout-tv .watchProgressChip {
+    font-size: 1.2em;
+}

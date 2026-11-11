@@ -2,6 +2,7 @@ import type { UserDto } from '@jellyfin/sdk/lib/generated-client/models/user-dto
 import React, { useEffect, useMemo, useState, type FC } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import { showAccountSwitcher } from 'components/accountSwitcher/accountSwitcher';
 import { appHost } from 'components/apphost';
 import layoutManager from 'components/layoutManager';
 import Loading from 'components/loading/LoadingComponent';
@@ -151,6 +152,103 @@ const UserSettingsPage: FC = () => {
                                 </div>
                             </div>
                         </LinkButton>
+
+                        <LinkButton
+                            href='#/catchup'
+                            className='lnkCatchUp listItem-border'
+                            style={{
+                                display: 'block',
+                                margin: 0,
+                                padding: 0
+                            }}
+                        >
+                            <div className='listItem'>
+                                <span className='material-icons listItemIcon listItemIcon-transparent swipe' aria-hidden='true' />
+                                <div className='listItemBody'>
+                                    <div className='listItemBodyText'>
+                                        {globalize.translate('CatchUp')}
+                                    </div>
+                                </div>
+                            </div>
+                        </LinkButton>
+
+                        <LinkButton
+                            href='#/activity'
+                            className='lnkActivity listItem-border'
+                            style={{
+                                display: 'block',
+                                margin: 0,
+                                padding: 0
+                            }}
+                        >
+                            <div className='listItem'>
+                                <span className='material-icons listItemIcon listItemIcon-transparent groups' aria-hidden='true' />
+                                <div className='listItemBody'>
+                                    <div className='listItemBodyText'>
+                                        {globalize.translate('ActivityFeed')}
+                                    </div>
+                                </div>
+                            </div>
+                        </LinkButton>
+
+                        <LinkButton
+                            href='#/extras'
+                            className='lnkExtras listItem-border'
+                            style={{
+                                display: 'block',
+                                margin: 0,
+                                padding: 0
+                            }}
+                        >
+                            <div className='listItem'>
+                                <span className='material-icons listItemIcon listItemIcon-transparent tune' aria-hidden='true' />
+                                <div className='listItemBody'>
+                                    <div className='listItemBodyText'>
+                                        {globalize.translate('Extras')}
+                                    </div>
+                                </div>
+                            </div>
+                        </LinkButton>
+
+                        <LinkButton
+                            href='#/bookmarks'
+                            className='lnkBookmarks listItem-border'
+                            style={{
+                                display: 'block',
+                                margin: 0,
+                                padding: 0
+                            }}
+                        >
+                            <div className='listItem'>
+                                <span className='material-icons listItemIcon listItemIcon-transparent bookmarks' aria-hidden='true' />
+                                <div className='listItemBody'>
+                                    <div className='listItemBodyText'>
+                                        {globalize.translate('Bookmarks')}
+                                    </div>
+                                </div>
+                            </div>
+                        </LinkButton>
+
+                        {isLoggedInUser && user.Policy?.IsAdministrator && (
+                            <LinkButton
+                                href='#/arr'
+                                className='lnkArr listItem-border'
+                                style={{
+                                    display: 'block',
+                                    margin: 0,
+                                    padding: 0
+                                }}
+                            >
+                                <div className='listItem'>
+                                    <span className='material-icons listItemIcon listItemIcon-transparent download' aria-hidden='true' />
+                                    <div className='listItemBody'>
+                                        <div className='listItemBodyText'>
+                                            {globalize.translate('ArrDownloads')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </LinkButton>
+                        )}
 
                         <LinkButton
                             href={`#/mypreferencesplayback?userId=${userId}`}
@@ -336,6 +434,25 @@ const UserSettingsPage: FC = () => {
                                     </div>
                                 </LinkButton>
                             )}
+
+                            <LinkButton
+                                onClick={showAccountSwitcher}
+                                className='btnSwitchAccount listItem-border'
+                                style={{
+                                    display: 'block',
+                                    margin: 0,
+                                    padding: 0
+                                }}
+                            >
+                                <div className='listItem'>
+                                    <span className='material-icons listItemIcon listItemIcon-transparent switch_account' aria-hidden='true' />
+                                    <div className='listItemBody'>
+                                        <div className='listItemBodyText'>
+                                            {globalize.translate('SwitchAccount')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </LinkButton>
 
                             <LinkButton
                                 onClick={Dashboard.logout}

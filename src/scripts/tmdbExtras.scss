@@ -1,0 +1,72 @@
+.tmdbElsewhere {
+    margin: 0.7em 0;
+    font-size: 92%;
+
+    .elsewhereHeading {
+        margin-bottom: 0.4em;
+        font-weight: 600;
+    }
+
+    .elsewhereRow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4em;
+        margin-bottom: 0.4em;
+    }
+
+    .elsewhereLabel {
+        min-width: 4.5em;
+        opacity: 0.75;
+    }
+
+    .elsewhereLogo {
+        width: 2.2em;
+        height: 2.2em;
+        border-radius: 0.4em;
+        object-fit: cover;
+    }
+
+    .elsewhereName {
+        padding: 0.15em 0.6em;
+        border-radius: 2em;
+        background: rgba(255, 255, 255, 0.1);
+    }
+}
+
+.elsewhereCredit {
+    margin-top: 0.4em;
+    opacity: 0.6;
+    font-size: 0.8em;
+}
+
+.tmdbElsewhere a,
+.tmdbReviews a {
+    color: #00a4dc;
+}
+
+.tmdbReviews {
+    max-width: 50em;
+
+    .tmdbReview {
+        padding: 0.5em 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+        }
+    }
+
+    .tmdbReviewText {
+        margin: 0.6em 0;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+}
+
+// Read from across a room.
+.layout-tv .tmdbElsewhere,
+.layout-tv .tmdbReviews {
+    font-size: 1.2em;
+}

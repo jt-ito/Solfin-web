@@ -1,6 +1,7 @@
 import React, { type FC } from 'react';
 import Box from '@mui/material/Box';
 import classNames from 'classnames';
+import CardBadges from 'components/badges/CardBadges';
 import useIndicator from 'components/indicators/useIndicator';
 import RefreshIndicator from 'elements/emby-itemrefreshindicator/RefreshIndicator';
 import Media from '../../common/Media';
@@ -62,6 +63,8 @@ const CardImageContainer: FC<CardImageContainerProps> = ({
             )}
 
             <Media item={item} imgUrl={imgUrl} blurhash={blurhash} imageType={cardOptions.imageType} />
+
+            {cardOptions.disableIndicators !== true && <CardBadges item={item} />}
 
             {overlayText && (
                 <CardInnerFooter

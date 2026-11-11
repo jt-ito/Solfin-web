@@ -250,6 +250,23 @@ export function DisplayPreferences({ onChange, values }: Readonly<DisplayPrefere
                     {globalize.translate('EnableBlurHashHelp')}
                 </FormHelperText>
             </FormControl>
+
+            <FormControl fullWidth>
+                <FormControlLabel
+                    aria-describedby='display-settings-spoiler-guard-description'
+                    control={
+                        <Checkbox
+                            checked={values.spoilerGuard}
+                            onChange={onChange}
+                        />
+                    }
+                    label={globalize.translate('SpoilerGuard')}
+                    name='spoilerGuard'
+                />
+                <FormHelperText id='display-settings-spoiler-guard-description'>
+                    {globalize.translate('SpoilerGuardHelp')}
+                </FormHelperText>
+            </FormControl>
         </Stack>
     );
 }

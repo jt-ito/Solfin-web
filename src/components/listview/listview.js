@@ -23,6 +23,7 @@ import cardBuilder from '../cardbuilder/cardBuilder';
 import './listview.scss';
 import '../../elements/emby-ratingbutton/emby-ratingbutton';
 import '../../elements/emby-playstatebutton/emby-playstatebutton';
+import { withSpoilerClass } from 'scripts/spoilerGuard';
 
 function getIndex(item, options) {
     if (options.index === 'disc') {
@@ -224,7 +225,7 @@ export function getListViewHtml(options) {
             }
         }
 
-        let cssClass = 'listItem';
+        let cssClass = withSpoilerClass(item, 'listItem');
 
         if (options.border || (options.highlight !== false && !layoutManager.tv)) {
             cssClass += ' listItem-border';

@@ -9,6 +9,7 @@ import { LibraryPreferences } from 'apps/modern/features/preferences/components/
 import { useDisplaySettingForm } from 'apps/modern/features/preferences/hooks/useDisplaySettingForm';
 import { LocalizationPreferences } from 'apps/modern/features/preferences/components/LocalizationPreferences';
 import { NextUpPreferences } from 'apps/modern/features/preferences/components/NextUpPreferences';
+import { ToridamePreferences } from 'apps/modern/features/preferences/components/ToridamePreferences';
 import type { DisplaySettingsValues } from 'apps/modern/features/preferences/types/displaySettingsValues';
 import LoadingComponent from 'components/loading/LoadingComponent';
 import Page from 'components/Page';
@@ -76,6 +77,7 @@ export default function UserDisplayPreferences() {
                             onChange={handleFieldChange}
                             values={values}
                         />
+                        <ToridamePreferences />
 
                         <Button
                             type='submit'

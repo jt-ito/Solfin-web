@@ -1,6 +1,8 @@
 import { type Api, Jellyfin, type JellyfinParameters } from '@jellyfin/sdk';
 import type { ApiClient } from 'jellyfin-apiclient';
 
+import { areBadgesEnabled } from 'components/badges/badgeSettings';
+import { addStreamFieldToUrl, isCardListUrl } from 'components/badges/badges';
 import { getLanguages } from 'lib/globalize';
 import { safeDecodeURIComponent } from 'utils/url';
 
@@ -24,11 +26,23 @@ const getParameters = (apiClient: ApiClient): JellyfinParameters => ({
  * @returns {Api} An equivalent SDK Api instance.
  */
 export const toApi = (apiClient: ApiClient): Api => {
-    return (new Jellyfin(getParameters(apiClient)))
+    const api = (new Jellyfin(getParameters(apiClient)))
         .createApi(
             apiClient.serverAddress(),
             apiClient.accessToken()
         );
+
+    // Posters can show badges drawn from a file's streams, which list requests leave out unless asked.
+    api.axiosInstance.interceptors.request.use(config => {
+        // Only a poster list is worth looking at the settings for; everything else goes straight through.
+        if (config.url && isCardListUrl(config.url) && areBadgesEnabled()) {
+            config.url = addStreamFieldToUrl(config.url);
+        }
+
+        return config;
+    });
+
+    return api;
 };
 
 /**

@@ -3,6 +3,7 @@ import Headroom from 'headroom.js';
 
 import { AppFeature } from 'constants/appFeature';
 import { PluginType } from 'constants/pluginType';
+import { showAccountSwitcher } from 'components/accountSwitcher/accountSwitcher';
 import { getUserViewsQuery } from 'hooks/api/useUserViews';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -21,6 +22,8 @@ import groupSelectionMenu from '../plugins/syncPlay/ui/groupSelectionMenu';
 import browser from './browser';
 import imageHelper from '../utils/image';
 import { getMenuLinks } from '../scripts/settings/webSettings';
+import { getCustomization } from './customization';
+import { toMenuLink } from './customizationFormat';
 import Dashboard, { pageClassOn } from '../utils/dashboard';
 import Events from '../utils/events.ts';
 import { getParameterByName } from '../utils/url.ts';
@@ -350,6 +353,7 @@ function refreshLibraryInfoInDrawer(user) {
         }
 
         html += `<a is="emby-linkbutton" class="navMenuOption lnkMediaFolder btnSettings" data-itemid="settings" href="#"><span class="material-icons navMenuOptionIcon settings" aria-hidden="true"></span><span class="navMenuOptionText">${globalize.translate('Settings')}</span></a>`;
+        html += `<a is="emby-linkbutton" class="navMenuOption lnkMediaFolder btnSwitchAccount" data-itemid="switchaccount" href="#"><span class="material-icons navMenuOptionIcon switch_account" aria-hidden="true"></span><span class="navMenuOptionText">${globalize.translate('SwitchAccount')}</span></a>`;
         html += `<a is="emby-linkbutton" class="navMenuOption lnkMediaFolder btnLogout" data-itemid="logout" href="#"><span class="material-icons navMenuOptionIcon exit_to_app" aria-hidden="true"></span><span class="navMenuOptionText">${globalize.translate('ButtonSignOut')}</span></a>`;
 
         if (appHost.supports(AppFeature.ExitMenu)) {
@@ -375,6 +379,11 @@ function refreshLibraryInfoInDrawer(user) {
     const btnExit = navDrawerScrollContainer.querySelector('.exitApp');
     if (btnExit) {
         btnExit.addEventListener('click', onExitAppClick);
+    }
+
+    const btnSwitchAccount = navDrawerScrollContainer.querySelector('.btnSwitchAccount');
+    if (btnSwitchAccount) {
+        btnSwitchAccount.addEventListener('click', onSwitchAccountClick);
     }
 
     const btnLogout = navDrawerScrollContainer.querySelector('.btnLogout');
@@ -440,8 +449,8 @@ function updateLibraryMenu(user) {
 
     const customMenuOptions = document.querySelector('.customMenuOptions');
     if (customMenuOptions) {
-        getMenuLinks().then(links => {
-            links.forEach(link => {
+        Promise.all([ getMenuLinks(), getCustomization().then(c => c.MenuLinks.map(toMenuLink)) ]).then(([ fileLinks, serverLinks ]) => {
+            [ ...fileLinks, ...serverLinks ].forEach(link => {
                 const option = document.createElement('a', 'emby-linkbutton');
                 option.classList.add('navMenuOption', 'lnkMediaFolder');
                 option.rel = 'noopener noreferrer';
@@ -510,6 +519,10 @@ function onSettingsClick() {
 
 function onExitAppClick() {
     appHost.exit();
+}
+
+function onSwitchAccountClick() {
+    showAccountSwitcher();
 }
 
 function onLogoutClick() {

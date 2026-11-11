@@ -20,6 +20,14 @@ export default (() => {
             txtInput.setAttribute('label', options.label || '');
         }
         txtInput.value = options.value || '';
+
+        if (options.inputType) {
+            txtInput.setAttribute('type', options.inputType);
+            if (options.inputType === 'password') {
+                txtInput.setAttribute('autocomplete', 'off');
+                txtInput.setAttribute('inputmode', 'numeric');
+            }
+        }
     }
 
     function showDialog(options) {

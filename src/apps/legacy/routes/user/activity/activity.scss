@@ -1,0 +1,45 @@
+.activityPage {
+    max-width: 44em;
+    margin: 0 auto;
+
+    .activityRow {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1em;
+        width: 100%;
+        margin: 0;
+        padding: 0.6em 0.4em;
+        border-radius: 0.5em;
+        text-align: start;
+        font-weight: normal;
+        text-transform: none;
+
+        &:focus-visible,
+        &:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+    }
+
+    .verticalSection + .verticalSection {
+        margin-top: 1.5em;
+    }
+
+    .activityText {
+        min-width: 0;
+        flex: 1;
+        overflow-wrap: anywhere;
+    }
+
+    .activityTime {
+        flex: 0 0 auto;
+        opacity: 0.65;
+        font-size: 0.85em;
+        white-space: nowrap;
+    }
+}
+
+.layout-tv .activityPage {
+    max-width: 60em;
+    font-size: 1.3em;
+}

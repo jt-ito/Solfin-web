@@ -11,12 +11,18 @@ import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
 import FormGroup from '@mui/material/FormGroup';
+import FormLabel from '@mui/material/FormLabel';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
 import DialogContentText from '@mui/material/DialogContentText';
+
+// The server of this fork adds a choice the generated client does not know about.
+export type ToridameBackupOptions = BackupOptionsDto & { JellyfinCompatible?: boolean };
 
 type IProps = {
     open: boolean,
     onClose?: () => void,
-    onCreate: (backupOptions: BackupOptionsDto) => void
+    onCreate: (backupOptions: ToridameBackupOptions) => void
 };
 
 const CreateBackupForm: FunctionComponent<IProps> = ({ open, onClose, onCreate }) => {
@@ -27,10 +33,11 @@ const CreateBackupForm: FunctionComponent<IProps> = ({ open, onClose, onCreate }
 
         const data = Object.fromEntries(formData.entries());
 
-        const backupOptions: BackupOptionsDto = {
+        const backupOptions: ToridameBackupOptions = {
             'Metadata': data.Metadata?.toString() === 'on',
             'Trickplay': data.Trickplay?.toString() === 'on',
-            'Subtitles': data.Subtitles?.toString() === 'on'
+            'Subtitles': data.Subtitles?.toString() === 'on',
+            'JellyfinCompatible': data.BackupKind?.toString() === 'jellyfin'
         };
 
         onCreate(backupOptions);
@@ -56,6 +63,28 @@ const CreateBackupForm: FunctionComponent<IProps> = ({ open, onClose, onCreate }
                     <DialogContentText>
                         {globalize.translate('MessageBackupDisclaimer')}
                     </DialogContentText>
+                    <FormControl>
+                        <FormLabel id='backup-kind-label'>{globalize.translate('LabelBackupKind')}</FormLabel>
+                        <RadioGroup
+                            aria-labelledby='backup-kind-label'
+                            name='BackupKind'
+                            defaultValue='toridame'
+                        >
+                            <FormControlLabel
+                                value='toridame'
+                                control={<Radio />}
+                                label={globalize.translate('LabelBackupKindToridame')}
+                            />
+                            <FormControlLabel
+                                value='jellyfin'
+                                control={<Radio />}
+                                label={globalize.translate('LabelBackupKindJellyfin')}
+                            />
+                        </RadioGroup>
+                        <DialogContentText variant='body2'>
+                            {globalize.translate('LabelBackupKindHelp')}
+                        </DialogContentText>
+                    </FormControl>
                     <FormGroup>
                         <FormControl>
                             <FormControlLabel

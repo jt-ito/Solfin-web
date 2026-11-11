@@ -7,6 +7,10 @@ import IconButtonElement from '../../../elements/IconButtonElement';
 import LinkButton from '../../../elements/emby-button/LinkButton';
 import { getDefaultBackgroundClass } from '../../cardbuilder/utils/builder';
 
+import { getInitials } from '../../../utils/initials';
+
+const INITIALS_STYLE = { fontSize: '4em', fontWeight: 500, color: '#fff' };
+
 type IProps = {
     user?: UserDto;
 };
@@ -43,11 +47,14 @@ const UserCardBox: FunctionComponent<IProps> = ({ user = {} }: IProps) => {
     }
 
     const lastSeen = getLastSeenText(user.LastActivityDate);
+    const initials = getInitials(user.Name);
 
     const renderImgUrl = imgUrl ?
         <div className={imageClass} style={{ backgroundImage: `url(${imgUrl})` }} /> :
         <div className={`${imageClass} ${getDefaultBackgroundClass(user.Name)} flex align-items-center justify-content-center`}>
-            <span className='material-icons cardImageIcon person' aria-hidden='true'></span>
+            {initials ?
+                <span style={INITIALS_STYLE} aria-hidden='true'>{initials}</span> :
+                <span className='material-icons cardImageIcon person' aria-hidden='true'></span>}
         </div>;
 
     return (

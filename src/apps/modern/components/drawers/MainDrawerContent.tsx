@@ -15,7 +15,7 @@ import ListItemLink from 'components/ListItemLink';
 import { appRouter } from 'components/router/appRouter';
 import { useUserViews } from 'hooks/api/useUserViews';
 import { useApi } from 'hooks/useApi';
-import { useWebConfig } from 'hooks/useWebConfig';
+import { useMenuLinks } from 'hooks/useMenuLinks';
 import globalize from 'lib/globalize';
 
 import LibraryIcon from '../LibraryIcon';
@@ -26,7 +26,7 @@ const MainDrawerContent = () => {
     const location = useLocation();
     const { data: userViewsData } = useUserViews({ userId: user?.Id });
     const userViews = userViewsData?.Items || [];
-    const webConfig = useWebConfig();
+    const menuLinks = useMenuLinks();
 
     const isHomeSelected = location.pathname === '/home' && (!location.search || location.search === '?tab=0');
 
@@ -56,11 +56,11 @@ const MainDrawerContent = () => {
             </List>
 
             {/* CUSTOM LINKS */}
-            {(!!webConfig.menuLinks && webConfig.menuLinks.length > 0) && (
+            {menuLinks.length > 0 && (
                 <>
                     <Divider />
                     <List>
-                        {webConfig.menuLinks.map(menuLink => (
+                        {menuLinks.map(menuLink => (
                             <ListItem
                                 key={`${menuLink.name}_${menuLink.url}`}
                                 disablePadding

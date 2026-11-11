@@ -18,7 +18,7 @@ import { appRouter } from 'components/router/appRouter';
 import { useUserViews } from 'hooks/api/useUserViews';
 import { useApi } from 'hooks/useApi';
 import useCurrentTab from 'hooks/useCurrentTab';
-import { useWebConfig } from 'hooks/useWebConfig';
+import { useMenuLinks } from 'hooks/useMenuLinks';
 import globalize from 'lib/globalize';
 
 import UserViewsMenu from './UserViewsMenu';
@@ -61,7 +61,7 @@ const UserViewNav = () => {
     const libraryId = searchParams.get('topParentId') || searchParams.get('parentId');
     const collectionType = searchParams.get('collectionType');
     const { activeTab } = useCurrentTab();
-    const { menuLinks } = useWebConfig();
+    const menuLinks = useMenuLinks();
 
     const isExtraLargeScreen = useMediaQuery((t: Theme) => t.breakpoints.up('xl'));
     const isLargeScreen = useMediaQuery((t: Theme) => t.breakpoints.up('lg'));
@@ -78,7 +78,7 @@ const UserViewNav = () => {
     } = useUserViews({ userId: user?.Id });
 
     const navItems = useMemo(() => [
-        ...(menuLinks || []),
+        ...menuLinks,
         ...(userViews?.Items || [])
     ], [ menuLinks, userViews ]);
 

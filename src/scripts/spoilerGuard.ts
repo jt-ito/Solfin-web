@@ -1,0 +1,39 @@
+/**
+ * Spoiler guard: unwatched episodes get a blurred picture and synopsis until the viewer reveals them
+ * (hover with a mouse, tap on a touch screen). It is a per-user display setting and off by default.
+ */
+import * as userSettings from 'scripts/settings/userSettings';
+
+import { isSpoilerGuarded } from './spoilerGuardFormat';
+
+import './spoilerGuard.scss';
+
+type GuardableItem = Parameters<typeof isSpoilerGuarded>[0];
+
+export const shouldGuardSpoilers = (item: GuardableItem): boolean =>
+    isSpoilerGuarded(item, Boolean(userSettings.spoilerGuard()));
+
+/** Adds the guard class to a list of css classes when the item needs it. */
+export const withSpoilerClass = (item: GuardableItem, classes: string): string =>
+    shouldGuardSpoilers(item) ? `${classes} spoilerGuarded` : classes;
+
+const COVERED = '.listItem-overview, .listItem-bottomoverview, .itemDetailPage .overview, .itemDetailPage .detailImageContainer';
+
+let installed = false;
+
+/** A tap on a covered picture or synopsis reveals it instead of doing what a tap normally does. */
+export const installSpoilerReveal = () => {
+    if (installed) return;
+    installed = true;
+
+    document.addEventListener('click', event => {
+        const target = event.target as Element | null;
+        const covered = target?.closest(COVERED);
+        const guarded = covered?.closest('.spoilerGuarded:not(.spoilerRevealed), .spoilerGuardedPage:not(.spoilerRevealed)');
+        if (!guarded) return;
+
+        guarded.classList.add('spoilerRevealed');
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
+};

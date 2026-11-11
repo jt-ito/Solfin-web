@@ -25,6 +25,35 @@ import DirectoryBrowser from 'components/directorybrowser/directorybrowser';
 import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
 import { queryClient } from 'utils/query/queryClient';
 import { ActionData } from 'types/actionData';
+import { fromLocalInputValue, toLocalInputValue } from 'scripts/maintenance';
+
+// Added by this fork, so the SDK's generated type does not know them.
+type ServerConfigurationWithMaintenance = {
+    MaintenanceModeEnabled?: boolean;
+    MaintenanceEndsAt?: string | null;
+    MaintenanceMessage?: string;
+    MaintenanceLockOutUsers?: boolean;
+    MaintenanceScheduleEnabled?: boolean;
+    MaintenanceScheduleStart?: string;
+    MaintenanceScheduleMinutes?: number;
+    ExternalRatingsEnabled?: boolean;
+    ActivityFeedEnabled?: boolean;
+    SeerrEnabled?: boolean;
+    SeerrUrl?: string;
+    SeerrApiKey?: string;
+    MdbListApiKey?: string;
+    ElsewhereEnabled?: boolean;
+    TmdbReviewsEnabled?: boolean;
+    TmdbApiKey?: string;
+    ArrEnabled?: boolean;
+    SonarrUrl?: string;
+    SonarrApiKey?: string;
+    RadarrUrl?: string;
+    RadarrApiKey?: string;
+    CustomMenuLinks?: string;
+    PauseScreenEnabled?: boolean;
+    SearchAliases?: string;
+};
 
 export const action = async ({ request }: ActionFunctionArgs) => {
     const api = ServerConnections.getApi();
@@ -40,6 +69,31 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     config.QuickConnectAvailable = formData.get('QuickConnectAvailable')?.toString() === 'on';
     config.LibraryScanFanoutConcurrency = parseInt(formData.get('LibraryScanFanoutConcurrency')?.toString() || '0', 10);
     config.ParallelImageEncodingLimit = parseInt(formData.get('ParallelImageEncodingLimit')?.toString() || '0', 10);
+
+    const maintenance = config as ServerConfigurationWithMaintenance;
+    maintenance.MaintenanceModeEnabled = formData.get('MaintenanceModeEnabled')?.toString() === 'on';
+    maintenance.MaintenanceMessage = formData.get('MaintenanceMessage')?.toString() ?? '';
+    maintenance.MaintenanceEndsAt = fromLocalInputValue(formData.get('MaintenanceEnds')?.toString());
+    maintenance.MaintenanceLockOutUsers = formData.get('MaintenanceLockOutUsers')?.toString() === 'on';
+    maintenance.MaintenanceScheduleEnabled = formData.get('MaintenanceScheduleEnabled')?.toString() === 'on';
+    maintenance.SeerrEnabled = formData.get('SeerrEnabled')?.toString() === 'on';
+    maintenance.SeerrUrl = formData.get('SeerrUrl')?.toString().trim() ?? '';
+    maintenance.SeerrApiKey = formData.get('SeerrApiKey')?.toString().trim() ?? '';
+    maintenance.ActivityFeedEnabled = formData.get('ActivityFeedEnabled')?.toString() === 'on';
+    maintenance.ExternalRatingsEnabled = formData.get('ExternalRatingsEnabled')?.toString() === 'on';
+    maintenance.MdbListApiKey = formData.get('MdbListApiKey')?.toString().trim() ?? '';
+    maintenance.ElsewhereEnabled = formData.get('ElsewhereEnabled')?.toString() === 'on';
+    maintenance.TmdbReviewsEnabled = formData.get('TmdbReviewsEnabled')?.toString() === 'on';
+    maintenance.TmdbApiKey = formData.get('TmdbApiKey')?.toString().trim() ?? '';
+    maintenance.CustomMenuLinks = formData.get('CustomMenuLinks')?.toString() ?? '';
+    maintenance.SearchAliases = formData.get('SearchAliases')?.toString() ?? '';
+    maintenance.PauseScreenEnabled = formData.get('PauseScreenEnabled')?.toString() === 'on';
+    maintenance.ArrEnabled = formData.get('ArrEnabled')?.toString() === 'on';
+    for (const field of [ 'SonarrUrl', 'SonarrApiKey', 'RadarrUrl', 'RadarrApiKey' ] as const) {
+        maintenance[field] = formData.get(field)?.toString().trim() ?? '';
+    }
+    maintenance.MaintenanceScheduleStart = formData.get('MaintenanceScheduleStart')?.toString() || '03:00';
+    maintenance.MaintenanceScheduleMinutes = Math.min(1440, Math.max(1, parseInt(formData.get('MaintenanceScheduleMinutes')?.toString() || '120', 10) || 120));
 
     await getSystemApi(api)
         .updateConfiguration({ serverConfiguration: config });
@@ -127,6 +181,8 @@ export const Component = () => {
     if (isConfigPending || isLocalizationOptionsPending) {
         return <Loading />;
     }
+
+    const maintenance = config as ServerConfigurationWithMaintenance;
 
     return (
         <Page
@@ -230,6 +286,327 @@ export const Component = () => {
                                     label={globalize.translate('EnableQuickConnect')}
                                 />
                             </FormControl>
+
+                            <Typography variant='h2'>{globalize.translate('HeaderSeerr')}</Typography>
+
+                            <Typography variant='body2' color='text.secondary'>
+                                {globalize.translate('SeerrAdminHelp')}
+                            </Typography>
+
+                            <FormControl>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            name='SeerrEnabled'
+                                            defaultChecked={maintenance.SeerrEnabled}
+                                        />
+                                    }
+                                    label={globalize.translate('SeerrEnable')}
+                                />
+                            </FormControl>
+
+                            <TextField
+                                name='SeerrUrl'
+                                type='url'
+                                label={globalize.translate('LabelSeerrUrl')}
+                                helperText={globalize.translate('LabelSeerrUrlHelp')}
+                                defaultValue={maintenance.SeerrUrl}
+                            />
+
+                            <TextField
+                                name='SeerrApiKey'
+                                type='password'
+                                autoComplete='off'
+                                label={globalize.translate('LabelSeerrApiKey')}
+                                helperText={globalize.translate('LabelSeerrApiKeyHelp')}
+                                defaultValue={maintenance.SeerrApiKey}
+                            />
+
+                            <Typography variant='h2'>{globalize.translate('HeaderActivityFeed')}</Typography>
+
+                            <FormControl>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            name='ActivityFeedEnabled'
+                                            defaultChecked={maintenance.ActivityFeedEnabled}
+                                        />
+                                    }
+                                    label={globalize.translate('ActivityFeedEnable')}
+                                />
+                                <Typography variant='caption' color='text.secondary'>
+                                    {globalize.translate('ActivityFeedAdminHelp')}
+                                </Typography>
+                            </FormControl>
+
+                            <Typography variant='h2'>{globalize.translate('HeaderExternalRatings')}</Typography>
+
+                            <Typography variant='body2' color='text.secondary'>
+                                {globalize.translate('ExternalRatingsHelp')}
+                            </Typography>
+
+                            <FormControl>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            name='ExternalRatingsEnabled'
+                                            defaultChecked={maintenance.ExternalRatingsEnabled}
+                                        />
+                                    }
+                                    label={globalize.translate('ExternalRatingsEnable')}
+                                />
+                            </FormControl>
+
+                            <TextField
+                                name='MdbListApiKey'
+                                type='password'
+                                autoComplete='off'
+                                label={globalize.translate('LabelMdbListApiKey')}
+                                helperText={globalize.translate('LabelMdbListApiKeyHelp')}
+                                defaultValue={maintenance.MdbListApiKey}
+                            />
+
+                            <Typography variant='h2'>{globalize.translate('HeaderTmdbExtras')}</Typography>
+
+                            <Typography variant='body2' color='text.secondary'>
+                                {globalize.translate('TmdbExtrasHelp')}
+                            </Typography>
+
+                            <FormControl>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            name='ElsewhereEnabled'
+                                            defaultChecked={maintenance.ElsewhereEnabled}
+                                        />
+                                    }
+                                    label={globalize.translate('ElsewhereEnable')}
+                                />
+                            </FormControl>
+
+                            <FormControl>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            name='TmdbReviewsEnabled'
+                                            defaultChecked={maintenance.TmdbReviewsEnabled}
+                                        />
+                                    }
+                                    label={globalize.translate('ReviewsEnable')}
+                                />
+                            </FormControl>
+
+                            <TextField
+                                name='TmdbApiKey'
+                                type='password'
+                                autoComplete='off'
+                                label={globalize.translate('LabelTmdbApiKey')}
+                                helperText={globalize.translate('LabelTmdbApiKeyHelp')}
+                                defaultValue={maintenance.TmdbApiKey}
+                            />
+
+                            <Typography variant='h2'>{globalize.translate('HeaderSearch')}</Typography>
+
+                            <TextField
+                                name='SearchAliases'
+                                label={globalize.translate('LabelSearchAliases')}
+                                helperText={globalize.translate('LabelSearchAliasesHelp')}
+                                defaultValue={maintenance.SearchAliases}
+                                multiline
+                                minRows={3}
+                                slotProps={{
+                                    htmlInput: {
+                                        maxLength: 8000
+                                    }
+                                }}
+                            />
+
+                            <Typography variant='h2'>{globalize.translate('HeaderCustomization')}</Typography>
+
+                            <Typography variant='body2' color='text.secondary'>
+                                {globalize.translate('CustomizationHelp')}
+                            </Typography>
+
+                            <TextField
+                                name='CustomMenuLinks'
+                                label={globalize.translate('LabelCustomMenuLinks')}
+                                helperText={globalize.translate('LabelCustomMenuLinksHelp')}
+                                defaultValue={maintenance.CustomMenuLinks}
+                                multiline
+                                minRows={3}
+                                slotProps={{
+                                    htmlInput: {
+                                        maxLength: 4000
+                                    }
+                                }}
+                            />
+
+                            <FormControl>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            name='PauseScreenEnabled'
+                                            defaultChecked={maintenance.PauseScreenEnabled}
+                                        />
+                                    }
+                                    label={globalize.translate('PauseScreenEnable')}
+                                />
+                                <Typography variant='caption' color='text.secondary'>
+                                    {globalize.translate('PauseScreenHelp')}
+                                </Typography>
+                            </FormControl>
+
+                            <Typography variant='h2'>{globalize.translate('HeaderArr')}</Typography>
+
+                            <Typography variant='body2' color='text.secondary'>
+                                {globalize.translate('ArrHelp')}
+                            </Typography>
+
+                            <FormControl>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            name='ArrEnabled'
+                                            defaultChecked={maintenance.ArrEnabled}
+                                        />
+                                    }
+                                    label={globalize.translate('ArrEnable')}
+                                />
+                            </FormControl>
+
+                            <TextField
+                                name='SonarrUrl'
+                                label={globalize.translate('LabelSonarrUrl')}
+                                helperText={globalize.translate('LabelArrUrlHelp')}
+                                defaultValue={maintenance.SonarrUrl}
+                            />
+
+                            <TextField
+                                name='SonarrApiKey'
+                                type='password'
+                                autoComplete='off'
+                                label={globalize.translate('LabelSonarrApiKey')}
+                                helperText={globalize.translate('LabelArrApiKeyHelp')}
+                                defaultValue={maintenance.SonarrApiKey}
+                            />
+
+                            <TextField
+                                name='RadarrUrl'
+                                label={globalize.translate('LabelRadarrUrl')}
+                                helperText={globalize.translate('LabelArrUrlHelp')}
+                                defaultValue={maintenance.RadarrUrl}
+                            />
+
+                            <TextField
+                                name='RadarrApiKey'
+                                type='password'
+                                autoComplete='off'
+                                label={globalize.translate('LabelRadarrApiKey')}
+                                helperText={globalize.translate('LabelArrApiKeyHelp')}
+                                defaultValue={maintenance.RadarrApiKey}
+                            />
+
+                            <Typography variant='h2'>{globalize.translate('HeaderMaintenance')}</Typography>
+
+                            <Typography variant='body2' color='text.secondary'>
+                                {globalize.translate('MaintenanceHelp')}
+                            </Typography>
+
+                            <FormControl>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            name='MaintenanceModeEnabled'
+                                            defaultChecked={maintenance.MaintenanceModeEnabled}
+                                        />
+                                    }
+                                    label={globalize.translate('MaintenanceSwitchOn')}
+                                />
+                            </FormControl>
+
+                            <TextField
+                                name='MaintenanceMessage'
+                                label={globalize.translate('LabelMaintenanceMessage')}
+                                helperText={globalize.translate('LabelMaintenanceMessageHelp')}
+                                defaultValue={maintenance.MaintenanceMessage}
+                                multiline
+                                minRows={2}
+                                slotProps={{
+                                    htmlInput: {
+                                        maxLength: 500
+                                    }
+                                }}
+                            />
+
+                            <TextField
+                                name='MaintenanceEnds'
+                                type='datetime-local'
+                                label={globalize.translate('LabelMaintenanceEnds')}
+                                helperText={globalize.translate('LabelMaintenanceEndsHelp')}
+                                defaultValue={toLocalInputValue(maintenance.MaintenanceEndsAt)}
+                                slotProps={{
+                                    inputLabel: {
+                                        shrink: true
+                                    }
+                                }}
+                            />
+
+                            <FormControl>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            name='MaintenanceLockOutUsers'
+                                            defaultChecked={maintenance.MaintenanceLockOutUsers}
+                                        />
+                                    }
+                                    label={globalize.translate('MaintenanceLockOut')}
+                                />
+                                <Typography variant='caption' color='text.secondary'>
+                                    {globalize.translate('MaintenanceLockOutHelp')}
+                                </Typography>
+                            </FormControl>
+
+                            <FormControl>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            name='MaintenanceScheduleEnabled'
+                                            defaultChecked={maintenance.MaintenanceScheduleEnabled}
+                                        />
+                                    }
+                                    label={globalize.translate('MaintenanceScheduleEnable')}
+                                />
+                                <Typography variant='caption' color='text.secondary'>
+                                    {globalize.translate('MaintenanceScheduleHelp')}
+                                </Typography>
+                            </FormControl>
+
+                            <Stack direction='row' spacing={2}>
+                                <TextField
+                                    name='MaintenanceScheduleStart'
+                                    type='time'
+                                    label={globalize.translate('LabelMaintenanceScheduleStart')}
+                                    defaultValue={maintenance.MaintenanceScheduleStart || '03:00'}
+                                    slotProps={{
+                                        inputLabel: {
+                                            shrink: true
+                                        }
+                                    }}
+                                />
+                                <TextField
+                                    name='MaintenanceScheduleMinutes'
+                                    type='number'
+                                    label={globalize.translate('LabelMaintenanceScheduleMinutes')}
+                                    defaultValue={maintenance.MaintenanceScheduleMinutes || 120}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 1,
+                                            max: 1440,
+                                            step: 1
+                                        }
+                                    }}
+                                />
+                            </Stack>
 
                             <Typography variant='h2'>{globalize.translate('HeaderPerformance')}</Typography>
 

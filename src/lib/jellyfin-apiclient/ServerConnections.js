@@ -1,6 +1,9 @@
 import { Credentials } from 'jellyfin-apiclient';
 
 import { appHost } from 'components/apphost';
+import { areBadgesEnabled } from 'components/badges/badgeSettings';
+import { withStreamFields } from 'components/badges/badges';
+import { forgetActiveUser, saveAccount, setActiveUser } from 'scripts/savedAccounts';
 import appSettings from 'scripts/settings/appSettings';
 import { setUserInfo } from 'scripts/settings/userSettings';
 import { detectBitrate } from 'utils/bitrateTest';
@@ -38,7 +41,20 @@ class ServerConnections extends ConnectionManager {
         this.localApiClient = null;
         this.firstConnection = null;
 
+        // Keep the accounts signed in to on this device, so the user can switch between them.
+        Events.on(this, 'localusersignedin', (_e, user) => {
+            const apiClient = this.getApiClient(user.ServerId);
+            const accessToken = apiClient?.accessToken();
+            setActiveUser(user.ServerId, user.Id);
+            // A sign-in the user chose not to be remembered on this device is not kept.
+            if (accessToken && appSettings.enableAutoLogin()) {
+                saveAccount({ serverId: user.ServerId, userId: user.Id, name: user.Name, accessToken });
+            }
+        });
+
         Events.on(this, 'localusersignedout', (_e, logoutInfo) => {
+            // Signing out ends that account's token, so it can no longer be switched to.
+            if (logoutInfo?.serverId) forgetActiveUser(logoutInfo.serverId);
             setUserInfo(null, null);
             // Ensure the updated credentials are persisted to storage
             credentialProvider.credentials(credentialProvider.credentials());
@@ -50,6 +66,17 @@ class ServerConnections extends ConnectionManager {
 
         Events.on(this, 'apiclientcreated', (_e, apiClient) => {
             apiClient.getMaxBandwidth = getMaxBandwidth;
+
+            // Posters can show badges drawn from a file's streams, which list requests leave out unless asked.
+            const getUrl = apiClient.getUrl.bind(apiClient);
+            apiClient.getUrl = (name, params, serverAddress) => {
+                const key = params?.Fields ? 'Fields' : 'fields';
+                if (params?.[key] && areBadgesEnabled()) {
+                    params = { ...params, [key]: withStreamFields(name, params[key]) };
+                }
+
+                return getUrl(name, params, serverAddress);
+            };
             apiClient.normalizeImageOptions = normalizeImageOptions;
 
             // Calling getApi will ensure apiClient._sdk is initialized.

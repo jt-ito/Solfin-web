@@ -3,6 +3,9 @@ import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 
 import { AppFeature } from 'constants/appFeature';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
+import { getFlag } from 'scripts/extras';
+import { HIDEABLE_TYPES, hideItem, isHiddenContentEnabled } from 'scripts/hiddenContent';
+import { getPinOrAsk, makeLibraryPrivate, reloadApp } from 'scripts/privateLibraries';
 
 import browser from '../scripts/browser';
 import { copy } from '../scripts/clipboard';
@@ -74,6 +77,31 @@ export async function getCommands(options) {
             name: globalize.translate('RemoveFromContinueWatching'),
             id: 'removeFromContinueWatching',
             icon: 'visibility_off'
+        });
+    }
+
+    // Hiding takes a title out of lists only; it can still be opened and played, and shown again from Hidden content.
+    if (isHiddenContentEnabled() && HIDEABLE_TYPES.includes(item.Type)) {
+        commands.push({
+            name: globalize.translate(item.Type === 'Episode' ? 'HideEpisode' : 'HideTitle'),
+            id: 'hideTitle',
+            icon: 'disabled_visible'
+        });
+        if (item.Type === 'Episode' && item.SeriesId) {
+            commands.push({
+                name: globalize.translate('HideShow'),
+                id: 'hideShow',
+                icon: 'disabled_visible'
+            });
+        }
+    }
+
+    // A private library is gone everywhere until the PIN is entered (see the Extras page).
+    if (getFlag('privateLibraries') && item.Type === 'CollectionFolder') {
+        commands.push({
+            name: globalize.translate('PrivateLibraryMakePrivate'),
+            id: 'makePrivate',
+            icon: 'lock'
         });
     }
 
@@ -570,6 +598,34 @@ function executeCommand(item, id, options) {
                     data: JSON.stringify({ PlaybackPositionTicks: 0 }),
                     contentType: 'application/json'
                 }).then(getResolveFunction(resolve, id, true), getResolveFunction(resolve, id));
+                break;
+            case 'hideTitle':
+            case 'hideShow':
+                hideItem(id === 'hideShow' ? item.SeriesId : itemId).then(() => {
+                    toast(globalize.translate('TitleHidden'));
+                    getResolveFunction(resolve, id, true)();
+                }, error => {
+                    console.error('[itemContextMenu] could not hide', error);
+                    toast(globalize.translate(error?.status === 400 ? 'HiddenContentFull' : 'UnknownError'));
+                    getResolveFunction(resolve, id)();
+                });
+                break;
+            case 'makePrivate':
+                getPinOrAsk(globalize.translate('PrivateLibrariesEnterPin'))
+                    .then(pin => makeLibraryPrivate(itemId, pin))
+                    .then(() => {
+                        toast(globalize.translate('PrivateLibraryNowPrivate'));
+                        reloadApp();
+                    })
+                    .catch(error => {
+                        // Cancelling the PIN dialog rejects with nothing.
+                        if (error) {
+                            console.error('[itemContextMenu] could not make private', error);
+                            const failures = { 400: 'PrivateLibrariesNeedPin', 403: 'HiddenContentWrongPin' };
+                            toast(globalize.translate(failures[error.status] || 'UnknownError'));
+                        }
+                        getResolveFunction(resolve, id)();
+                    });
                 break;
             case 'queue':
                 play(item, false, true);

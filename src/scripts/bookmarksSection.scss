@@ -1,0 +1,36 @@
+.itemBookmarks,
+.bookmarksPage {
+    max-width: 30em;
+
+    .bookmarkRow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.3em 0;
+    }
+
+    .bookmarkPlay,
+    .bookmarkRemove {
+        padding: 0.4em 0.6em;
+        border: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+    }
+
+    .bookmarkPlay {
+        flex: 1;
+        color: #00a4dc;
+        text-align: left;
+    }
+
+    .bookmarkRemove {
+        opacity: 0.6;
+    }
+}
+
+.layout-tv .itemBookmarks,
+.layout-tv .bookmarksPage {
+    font-size: 1.2em;
+}

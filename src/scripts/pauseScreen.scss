@@ -1,0 +1,65 @@
+.pauseScreen {
+    position: fixed;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 2em;
+    padding: 0 8%;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 70%);
+    color: #fff;
+    pointer-events: none;
+    text-shadow: 0 0 0.4em rgba(0, 0, 0, 0.9);
+    animation: pauseScreenIn 0.4s ease;
+}
+
+.pauseScreenPoster {
+    height: 40vh;
+    max-width: 30vw;
+    border-radius: 0.5em;
+    box-shadow: 0 0.5em 2em rgba(0, 0, 0, 0.6);
+    object-fit: cover;
+}
+
+.pauseScreenText {
+    max-width: 32em;
+}
+
+.pauseScreenTitle {
+    font-size: 2em;
+    font-weight: 600;
+}
+
+.pauseScreenSubtitle {
+    margin-top: 0.3em;
+    opacity: 0.75;
+}
+
+.pauseScreenOverview {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0.8em 0;
+    line-clamp: 6;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+}
+
+@keyframes pauseScreenIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+// A phone held sideways: no poster, less text.
+@media all and (max-height: 32em) {
+    .pauseScreenPoster {
+        display: none;
+    }
+
+    .pauseScreenOverview {
+        line-clamp: 3;
+        -webkit-line-clamp: 3;
+    }
+}

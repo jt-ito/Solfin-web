@@ -8,6 +8,7 @@ import Logout from '@mui/icons-material/Logout';
 import PhonelinkLock from '@mui/icons-material/PhonelinkLock';
 import Settings from '@mui/icons-material/Settings';
 import Storage from '@mui/icons-material/Storage';
+import SwitchAccount from '@mui/icons-material/SwitchAccount';
 import Divider from '@mui/material/Divider';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
@@ -16,6 +17,7 @@ import MenuItem from '@mui/material/MenuItem';
 import React, { FC, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 
+import { showAccountSwitcher } from 'components/accountSwitcher/accountSwitcher';
 import { appHost } from 'components/apphost';
 import { AppFeature } from 'constants/appFeature';
 import { useApi } from 'hooks/useApi';
@@ -50,6 +52,11 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
 
     const onExitAppClick = useCallback(() => {
         appHost.exit();
+        onMenuClose();
+    }, [ onMenuClose ]);
+
+    const onSwitchAccountClick = useCallback(() => {
+        showAccountSwitcher();
         onMenuClose();
     }, [ onMenuClose ]);
 
@@ -190,6 +197,17 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
                     </ListItemText>
                 </MenuItem>
             )}
+
+            <MenuItem
+                onClick={onSwitchAccountClick}
+            >
+                <ListItemIcon>
+                    <SwitchAccount />
+                </ListItemIcon>
+                <ListItemText>
+                    {globalize.translate('SwitchAccount')}
+                </ListItemText>
+            </MenuItem>
 
             <MenuItem
                 onClick={onLogoutClick}

@@ -263,7 +263,10 @@ function renderMediaSegmentProviders(page, availableOptions, libraryOptions) {
     for (let i = 0; i < plugins.length; i++) {
         const plugin = plugins[i];
         html += `<div class="listItem mediaSegmentProviderItem sortableOption" data-pluginname="${escapeHtml(plugin.Name)}">`;
-        const isChecked = libraryOptions.DisabledMediaSegmentProviders ? !libraryOptions.DisabledMediaSegmentProviders.includes(plugin.Name) : plugin.DefaultEnabled;
+        // Most providers are on unless turned off; one that is off by default is on only when listed as enabled
+        const isChecked = plugin.DefaultEnabled ?
+            !(libraryOptions.DisabledMediaSegmentProviders || []).includes(plugin.Name) :
+            (libraryOptions.EnabledMediaSegmentProviders || []).includes(plugin.Name);
         const checkedHtml = isChecked ? ' checked="checked"' : '';
         html += `<label class="listItemCheckboxContainer"><input type="checkbox" is="emby-checkbox" class="chkMediaSegmentProvider" data-pluginname="${escapeHtml(plugin.Name)}" ${checkedHtml}><span></span></label>`;
         html += '<div class="listItemBody">';
@@ -603,6 +606,12 @@ function setLyricFetchersIntoOptions(parent, options) {
 function setMediaSegmentProvidersIntoOptions(parent, options) {
     options.DisabledMediaSegmentProviders = Array.prototype.map.call(Array.prototype.filter.call(parent.querySelectorAll('.chkMediaSegmentProvider'), elem => {
         return !elem.checked;
+    }), elem => {
+        return elem.getAttribute('data-pluginname');
+    });
+
+    options.EnabledMediaSegmentProviders = Array.prototype.map.call(Array.prototype.filter.call(parent.querySelectorAll('.chkMediaSegmentProvider'), elem => {
+        return elem.checked;
     }), elem => {
         return elem.getAttribute('data-pluginname');
     });

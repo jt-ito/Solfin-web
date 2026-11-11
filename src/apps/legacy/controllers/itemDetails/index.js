@@ -18,6 +18,16 @@ import imageLoader from 'components/images/imageLoader';
 import itemContextMenu from 'components/itemContextMenu';
 import itemHelper from 'components/itemHelper';
 import mediaInfo from 'components/mediainfo/mediainfo';
+import { renderExternalRatings } from 'scripts/externalRatings';
+import { renderElsewhere, renderReviews } from 'scripts/tmdbExtras';
+import { renderArrLinks } from 'scripts/arr';
+import { renderWatchProgress } from 'scripts/watchProgress';
+import { renderBookmarks } from 'scripts/bookmarksSection';
+import { installSpoilerReveal, shouldGuardSpoilers } from 'scripts/spoilerGuard';
+import { getFlag } from 'scripts/extras';
+import { getLinkBadge } from 'scripts/externalLinkIcons';
+import 'scripts/externalLinkIcons.scss';
+import { TICKS_PER_SECOND } from 'constants/time';
 import layoutManager from 'components/layoutManager';
 import listView from 'components/listview/listview';
 import loading from 'components/loading/loading';
@@ -554,6 +564,10 @@ function renderHeaderBackdrop(page, item, apiClient) {
 function reloadFromItem(instance, page, params, item, user) {
     const apiClient = ServerConnections.getApiClient(item.ServerId);
 
+    installSpoilerReveal();
+    page.classList.remove('spoilerRevealed');
+    page.classList.toggle('spoilerGuardedPage', shouldGuardSpoilers(item));
+
     libraryMenu.setTitle('');
     unmount(instance);
 
@@ -737,11 +751,21 @@ function renderLinks(page, item) {
         }
     }
 
+    // Links to well known sites are badges with the short name of the site, if the user has not switched that off
+    const useBadges = getFlag('externalLinkIcons');
+
     if (item.ExternalUrls) {
         for (const url of item.ExternalUrls) {
             try {
                 const parsedUrl = new URL(url.Url);
-                links.push(`<a is="emby-linkbutton" class="button-link" href="${parsedUrl.href}" target="_blank">${escapeHtml(url.Name)}</a>`);
+                const badge = useBadges ? getLinkBadge(parsedUrl.href) : undefined;
+
+                if (badge) {
+                    const name = escapeHtml(url.Name);
+                    links.push(`<a is="emby-linkbutton" class="button-link externalLinkBadge" href="${parsedUrl.href}" target="_blank" rel="noopener noreferrer" title="${name}" aria-label="${name}" style="--link-badge-bg: ${badge.background}; --link-badge-fg: ${badge.color};">${escapeHtml(badge.label)}</a>`);
+                } else {
+                    links.push(`<a is="emby-linkbutton" class="button-link" href="${parsedUrl.href}" target="_blank">${escapeHtml(url.Name)}</a>`);
+                }
             } catch {
                 console.error('[renderLinks] Failed to parse external URL', url.Url);
             }
@@ -750,10 +774,11 @@ function renderLinks(page, item) {
 
     const html = [];
     if (links.length) {
-        html.push(links.join(', '));
+        html.push(links.join(useBadges ? ' ' : ', '));
     }
 
     externalLinksElem.innerHTML = html.join(', ');
+    externalLinksElem.classList.toggle('externalLinkBadges', useBadges);
 
     if (html.length) {
         externalLinksElem.classList.remove('hide');
@@ -966,6 +991,37 @@ function renderOverview(page, item) {
 }
 
 function renderMiscInfo(page, item) {
+    const ratings = page.querySelector('.externalRatings');
+    if (ratings) {
+        renderExternalRatings(ratings, item.Id, item.Type).catch(err => console.debug('[externalRatings]', err));
+    }
+
+    const progress = page.querySelector('.watchProgress');
+    if (progress) {
+        renderWatchProgress(progress, item);
+    }
+
+    const elsewhere = page.querySelector('.tmdbElsewhere');
+    if (elsewhere) {
+        renderElsewhere(elsewhere, item.Id, item.Type).catch(err => console.debug('[elsewhere]', err));
+    }
+
+    const arrLinks = page.querySelector('.arrLinks');
+    if (arrLinks) {
+        renderArrLinks(arrLinks, item.Id, item.Type).catch(err => console.debug('[arr]', err));
+    }
+
+    const bookmarks = page.querySelector('.itemBookmarks');
+    if (bookmarks) {
+        renderBookmarks(bookmarks, item.Id, item.Type, seconds => playbackManager.play({ items: [ item ], startPositionTicks: seconds * TICKS_PER_SECOND }))
+            .catch(err => console.debug('[bookmarks]', err));
+    }
+
+    const reviews = page.querySelector('.tmdbReviews');
+    if (reviews) {
+        renderReviews(reviews, item.Id, item.Type).catch(err => console.debug('[reviews]', err));
+    }
+
     const primaryItemMiscInfo = page.querySelectorAll('.itemMiscInfo-primary');
 
     for (const miscInfo of primaryItemMiscInfo) {

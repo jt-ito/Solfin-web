@@ -7,6 +7,7 @@ import focusManager from '../focusManager';
 import layoutManager from '../layoutManager';
 import loading from '../loading/loading';
 import subtitleAppearanceHelper from './subtitleappearancehelper';
+import { getSubtitlePreset } from './subtitlePresets';
 import settingsHelper from '../settingshelper';
 import dom from '../../utils/dom';
 import Events from '../../utils/events.ts';
@@ -177,6 +178,22 @@ function onAppearanceFieldChange(e) {
     }, appearanceSettings);
 }
 
+function onSubtitlePresetChange(e) {
+    const view = dom.parentWithClass(e.target, 'subtitlesettings');
+    const preset = getSubtitlePreset(e.target.value);
+    if (!preset) return;
+
+    view.querySelector('#selectTextSize').value = preset.textSize;
+    view.querySelector('#selectTextWeight').value = preset.textWeight;
+    view.querySelector('#selectDropShadow').value = preset.dropShadow;
+    view.querySelector('#selectFont').value = preset.font;
+    view.querySelector('#inputTextBackground').value = preset.textBackground;
+    view.querySelector('#selectTextColor').value = preset.textColor;
+    view.querySelector('#inputTextColor').value = preset.textColor;
+
+    onAppearanceFieldChange(e);
+}
+
 const subtitlePreviewDelay = 1000;
 let subtitlePreviewTimer;
 
@@ -216,6 +233,7 @@ function embed(options, self) {
     options.element.querySelector('#selectSubtitleStyling').addEventListener('change', onSubtitleStyleChange);
     options.element.querySelector('#selectSubtitleBurnIn').addEventListener('change', onSubtitleBurnInChange);
     options.element.querySelector('#chkSubtitleRenderPgs').addEventListener('change', onSubtitleRenderPgsChange);
+    options.element.querySelector('#selectSubtitlePreset').addEventListener('change', onSubtitlePresetChange);
     options.element.querySelector('#selectTextSize').addEventListener('change', onAppearanceFieldChange);
     options.element.querySelector('#selectTextWeight').addEventListener('change', onAppearanceFieldChange);
     options.element.querySelector('#selectDropShadow').addEventListener('change', onAppearanceFieldChange);

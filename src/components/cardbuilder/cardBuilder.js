@@ -16,6 +16,8 @@ import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { getItemTypeIcon, getLibraryIcon } from 'utils/image';
 
+import { getBadgesHtml } from '../badges/badges';
+import { getBadgeSettings } from '../badges/badgeSettings';
 import focusManager from '../focusManager';
 import imageLoader from '../images/imageLoader';
 import indicators from '../indicators/indicators';
@@ -28,6 +30,7 @@ import itemShortcuts from '../shortcuts';
 import 'elements/emby-button/paper-icon-button-light';
 
 import './card.scss';
+import '../badges/badges.scss';
 import '../guide/programs.scss';
 import {
     getDesiredAspect,
@@ -42,6 +45,7 @@ import {
 } from './utils/builder';
 import { getBackdropShape, getPortraitShape, getSquareShape } from './utils/shape';
 import { getCardImageUrl } from './utils/url';
+import { withSpoilerClass, shouldGuardSpoilers } from 'scripts/spoilerGuard';
 
 const enableFocusTransform = !browser.slow && !browser.edge;
 
@@ -923,6 +927,10 @@ function buildCard(index, item, apiClient, options) {
         }
     }
 
+    if (options.disableIndicators !== true) {
+        cardImageContainerOpen += getBadgesHtml(item, getBadgeSettings());
+    }
+
     if (!imgUrl) {
         cardImageContainerOpen += getDefaultText(item, options);
     }
@@ -954,7 +962,7 @@ function buildCard(index, item, apiClient, options) {
         actionAttribute = '';
     }
 
-    const className = resolveCardCssClasses({
+    const className = withSpoilerClass(item, resolveCardCssClasses({
         shape: shape,
         cardCssClass: options.cardCssClass,
         cardClass: options.cardClass,
@@ -965,7 +973,7 @@ function buildCard(index, item, apiClient, options) {
         childCount: item.ChildCount,
         tagName: tagName,
         itemType: item.Type
-    });
+    }));
 
     const positionTicksData = item.UserData?.PlaybackPositionTicks ? (' data-positionticks="' + item.UserData.PlaybackPositionTicks + '"') : '';
     const collectionIdData = options.collectionId ? (' data-collectionid="' + options.collectionId + '"') : '';
@@ -1123,6 +1131,7 @@ function ensureIndicators(card, indicatorsElem) {
 function updateUserData(card, userData) {
     const type = card.getAttribute('data-type');
     const enableCountIndicator = type === 'Series' || type === 'BoxSet' || type === 'Season';
+    card.classList.toggle('spoilerGuarded', shouldGuardSpoilers({ Type: type, UserData: userData }));
     let indicatorsElem = null;
     let playedIndicator = null;
     let countIndicator = null;

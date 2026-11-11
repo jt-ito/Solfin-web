@@ -1,0 +1,95 @@
+// Small frosted tags on the corners of a poster. They never take clicks and give way on small cards.
+.cardImageContainer {
+    container-type: inline-size;
+}
+
+.cardBadges {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    font-size: 0.68em;
+    line-height: 1.2;
+}
+
+.cardBadgeGroup {
+    position: absolute;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em;
+    max-width: calc(100% - 1em);
+}
+
+.cardBadgeGroup-topLeft {
+    top: 0.5em;
+    left: 0.5em;
+}
+
+// Clear of the progress bar at the foot of the picture.
+.cardBadgeGroup-bottomLeft {
+    bottom: 0.7em;
+    left: 0.5em;
+}
+
+.cardBadgeGroup-bottomRight {
+    right: 0.5em;
+    bottom: 0.7em;
+    justify-content: flex-end;
+}
+
+.cardBadge {
+    padding: 0.15em 0.45em;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 0.4em;
+    background: rgba(12, 12, 16, 0.58);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.cardBadge-hdr {
+    border-color: rgba(255, 212, 121, 0.35);
+    color: #ffd479;
+}
+
+.cardBadge-audio {
+    color: #9ad1ff;
+}
+
+.cardBadge-score {
+    color: #ffe08a;
+}
+
+// Too small to read: show nothing rather than crowd the picture.
+@container (max-width: 7em) {
+    .cardBadges {
+        display: none;
+    }
+}
+
+// A television is read from a distance: fewer, larger tags.
+.layout-tv .cardBadges {
+    font-size: 0.8em;
+
+    .cardBadgeGroup-bottomLeft,
+    .cardBadgeGroup-bottomRight {
+        display: none;
+    }
+}
+
+@media (prefers-contrast: more) {
+    .cardBadge {
+        background: #000;
+        backdrop-filter: none;
+        border-color: #fff;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .cardBadge {
+        background: rgba(12, 12, 16, 0.92);
+        backdrop-filter: none;
+    }
+}

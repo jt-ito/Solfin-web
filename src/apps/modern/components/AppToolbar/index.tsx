@@ -6,7 +6,11 @@ import { appRouter, PUBLIC_PATHS } from 'components/router/appRouter';
 import BaseToolbar from 'components/toolbar/AppToolbar';
 import ServerButton from 'components/toolbar/ServerButton';
 
+import ActiveStreamsButton from './ActiveStreamsButton';
+import PrivateLibrariesButton from './PrivateLibrariesButton';
+import RandomButton from './RandomButton';
 import RemotePlayButton from './RemotePlayButton';
+import SettingsButton from './SettingsButton';
 import SyncPlayButton from './SyncPlayButton';
 import SearchButton from './SearchButton';
 import UserViewNav from './userViews/UserViewNav';
@@ -37,8 +41,12 @@ const AppToolbar: FC<AppToolbarProps> = ({
         <BaseToolbar
             buttons={!isPublicPath && (
                 <>
+                    <PrivateLibrariesButton />
+                    <ActiveStreamsButton />
+                    <RandomButton />
                     <SyncPlayButton />
                     <RemotePlayButton />
+                    <SettingsButton />
                     <SearchButton />
                 </>
             )}

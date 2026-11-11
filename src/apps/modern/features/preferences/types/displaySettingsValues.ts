@@ -11,6 +11,7 @@ export interface DisplaySettingsValues {
     enableLibraryThemeSongs: boolean;
     enableLibraryThemeVideos: boolean;
     enableRewatchingInNextUp: boolean;
+    spoilerGuard: boolean;
     episodeImagesInNextUp: boolean;
     language: string;
     layout: string;

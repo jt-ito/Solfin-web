@@ -6,6 +6,7 @@ import { useDebounceValue } from 'usehooks-ts';
 import SearchFields from 'apps/legacy/features/search/components/SearchFields';
 import SearchResults from 'apps/legacy/features/search/components/SearchResults';
 import SearchSuggestions from 'apps/legacy/features/search/components/SearchSuggestions';
+import SeerrResults from 'apps/legacy/features/search/components/SeerrResults';
 import Page from 'components/Page';
 import useSearchParam from 'hooks/useSearchParam';
 import globalize from 'lib/globalize';
@@ -33,11 +34,14 @@ const Search: FC = () => {
                     parentId={parentIdQuery}
                 />
             ) : (
-                <SearchResults
-                    parentId={parentIdQuery}
-                    collectionType={collectionTypeQuery}
-                    query={debouncedQuery}
-                />
+                <>
+                    <SearchResults
+                        parentId={parentIdQuery}
+                        collectionType={collectionTypeQuery}
+                        query={debouncedQuery}
+                    />
+                    {!parentIdQuery && !collectionTypeQuery && <SeerrResults query={debouncedQuery} />}
+                </>
             )}
         </Page>
     );

@@ -107,6 +107,9 @@ export class UserSettings {
             .then(result => {
                 result.CustomPrefs = result.CustomPrefs || {};
                 self.displayPrefs = result;
+
+                // Things drawn before the account's preferences arrived (the header buttons) read them again now.
+                Events.trigger(self, 'displayPrefsLoaded');
             });
     }
 
@@ -358,6 +361,19 @@ export class UserSettings {
         }
 
         return toBoolean(this.get('fastFadein', false), true);
+    }
+
+    /**
+     * Get or set the spoiler guard: blur pictures and synopses of unwatched episodes.
+     * @param {boolean|undefined} [val] - Flag to enable the guard or undefined.
+     * @return {boolean} Spoiler guard state.
+     */
+    spoilerGuard(val) {
+        if (val !== undefined) {
+            return this.set('spoilerGuard', val.toString());
+        }
+
+        return toBoolean(this.get('spoilerGuard'), false);
     }
 
     /**
@@ -821,6 +837,7 @@ export const enableThemeSongs = currentSettings.enableThemeSongs.bind(currentSet
 export const enableThemeVideos = currentSettings.enableThemeVideos.bind(currentSettings);
 export const enableFastFadein = currentSettings.enableFastFadein.bind(currentSettings);
 export const enableBlurhash = currentSettings.enableBlurhash.bind(currentSettings);
+export const spoilerGuard = currentSettings.spoilerGuard.bind(currentSettings);
 export const enableBackdrops = currentSettings.enableBackdrops.bind(currentSettings);
 export const detailsBanner = currentSettings.detailsBanner.bind(currentSettings);
 export const useEpisodeImagesInNextUpAndResume = currentSettings.useEpisodeImagesInNextUpAndResume.bind(currentSettings);

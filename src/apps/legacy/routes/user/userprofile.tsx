@@ -4,6 +4,7 @@ import React, { FunctionComponent, useEffect, useRef, useCallback, useMemo } fro
 import { useSearchParams } from 'react-router-dom';
 
 import Dashboard from '../../../../utils/dashboard';
+import { getInitials } from 'utils/initials';
 import globalize from '../../../../lib/globalize';
 import { appHost } from '../../../../components/apphost';
 import confirm from '../../../../components/confirm/confirm';
@@ -38,15 +39,14 @@ const UserProfile: FunctionComponent = () => {
 
         void libraryMenu.then(menu => menu.setTitle(user.Name));
 
-        let imageUrl = 'assets/img/avatar.png';
-        if (user.PrimaryImageTag) {
-            imageUrl = window.ApiClient.getUserImageUrl(user.Id, {
+        // Without a picture the letters are shown instead (rendered below).
+        const userImage = (page.querySelector('#image') as HTMLDivElement);
+        userImage.style.backgroundImage = user.PrimaryImageTag ?
+            'url(' + window.ApiClient.getUserImageUrl(user.Id, {
                 tag: user.PrimaryImageTag,
                 type: 'Primary'
-            });
-        }
-        const userImage = (page.querySelector('#image') as HTMLDivElement);
-        userImage.style.backgroundImage = 'url(' + imageUrl + ')';
+            }) + ')' :
+            '';
 
         Dashboard.getCurrentUser().then(function (loggedInUser: UserDto) {
             if (!user.Policy) {
@@ -198,8 +198,10 @@ const UserProfile: FunctionComponent = () => {
                         />
                         <div
                             id='image'
-                            style={{ width: 200, height: 200, backgroundRepeat: 'no-repeat', backgroundPosition: 'center', borderRadius: '100%', backgroundSize: 'cover' }}
-                        />
+                            style={{ width: 200, height: 200, backgroundRepeat: 'no-repeat', backgroundPosition: 'center', borderRadius: '100%', backgroundSize: 'cover', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 80, fontWeight: 500, color: '#fff', backgroundColor: user.PrimaryImageTag ? undefined : 'var(--theme-primary-color, #00a4dc)' }}
+                        >
+                            {user.PrimaryImageTag ? null : getInitials(user.Name)}
+                        </div>
                     </div>
                     <div style={{ verticalAlign: 'top', margin: '1em 2em', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                         <h2 className='username' style={{ margin: 0, fontSize: 'xx-large' }}>

@@ -260,8 +260,9 @@ function updateMarkers(range, currentValue) {
             range.markerInfo = newMarkerInfo;
 
             let markersHtml = '';
-            range.markerInfo.forEach(() => {
-                markersHtml += '<span class="sliderMarker" aria-hidden="true"></span>';
+            range.markerInfo.forEach(info => {
+                const extraClass = info.className ? ' ' + info.className : '';
+                markersHtml += `<span class="sliderMarker${extraClass}" aria-hidden="true"></span>`;
             });
             range.markerContainerElement.innerHTML = markersHtml;
 

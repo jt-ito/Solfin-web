@@ -1,0 +1,26 @@
+.externalRatings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em 0.6em;
+    margin-bottom: 0.6em;
+}
+
+.externalRating {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45em;
+    padding: 0.2em 0.7em;
+    border-radius: 2em;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 0.9em;
+    white-space: nowrap;
+}
+
+.externalRatingName {
+    opacity: 0.75;
+}
+
+// Read from across a room.
+.layout-tv .externalRating {
+    font-size: 1.2em;
+}

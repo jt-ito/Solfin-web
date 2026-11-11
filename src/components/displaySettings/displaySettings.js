@@ -18,6 +18,10 @@ import skinManager from '../../scripts/themeManager';
 import Events from '../../utils/events.ts';
 import toast from '../toast/toast';
 
+import { getBadgeSettings, setBadgeSetting } from '../badges/badgeSettings';
+import { isHiddenContentEnabled, setHiddenContentEnabled } from '../../scripts/hiddenContent';
+import Dashboard from '../../utils/dashboard';
+
 import template from './displaySettings.template.html';
 
 import '../../elements/emby-select/emby-select';
@@ -129,6 +133,16 @@ function loadForm(context, user, userSettings) {
     context.querySelector('#chkThemeVideo').checked = userSettings.enableThemeVideos();
     context.querySelector('#chkFadein').checked = userSettings.enableFastFadein();
     context.querySelector('#chkBlurhash').checked = userSettings.enableBlurhash();
+    context.querySelector('#chkSpoilerGuard').checked = userSettings.spoilerGuard();
+    context.querySelector('#chkHiddenContent').checked = isHiddenContentEnabled();
+
+    const badges = getBadgeSettings();
+    context.querySelector('#chkBadges').checked = badges.enabled;
+    context.querySelector('#chkBadgeQuality').checked = badges.quality;
+    context.querySelector('#chkBadgeAudio').checked = badges.audio;
+    context.querySelector('#chkBadgeLanguages').checked = badges.languages;
+    context.querySelector('#chkBadgeAgeRating').checked = badges.ageRating;
+    context.querySelector('#chkBadgeScore').checked = badges.score;
     context.querySelector('#chkBackdrops').checked = userSettings.enableBackdrops();
     context.querySelector('#chkDetailsBanner').checked = userSettings.detailsBanner();
 
@@ -180,6 +194,15 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
 
     userSettingsInstance.enableFastFadein(context.querySelector('#chkFadein').checked);
     userSettingsInstance.enableBlurhash(context.querySelector('#chkBlurhash').checked);
+    userSettingsInstance.spoilerGuard(context.querySelector('#chkSpoilerGuard').checked);
+    setHiddenContentEnabled(context.querySelector('#chkHiddenContent').checked);
+
+    setBadgeSetting('enabled', context.querySelector('#chkBadges').checked);
+    setBadgeSetting('quality', context.querySelector('#chkBadgeQuality').checked);
+    setBadgeSetting('audio', context.querySelector('#chkBadgeAudio').checked);
+    setBadgeSetting('languages', context.querySelector('#chkBadgeLanguages').checked);
+    setBadgeSetting('ageRating', context.querySelector('#chkBadgeAgeRating').checked);
+    setBadgeSetting('score', context.querySelector('#chkBadgeScore').checked);
     userSettingsInstance.enableBackdrops(context.querySelector('#chkBackdrops').checked);
     userSettingsInstance.detailsBanner(context.querySelector('#chkDetailsBanner').checked);
 
@@ -231,6 +254,7 @@ function onSubmit(e) {
 function embed(options, self) {
     options.element.innerHTML = globalize.translateHtml(template, 'core');
     options.element.querySelector('form').addEventListener('submit', onSubmit.bind(self));
+    options.element.querySelector('.btnManageHiddenContent').addEventListener('click', () => Dashboard.navigate('hiddencontent'));
     if (options.enableSaveButton) {
         options.element.querySelector('.btnSave').classList.remove('hide');
     }

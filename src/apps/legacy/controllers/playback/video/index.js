@@ -35,6 +35,12 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import LibraryMenu from 'scripts/libraryMenu';
 import { setBackdropTransparency, TRANSPARENCY_LEVEL } from 'components/backdrop/backdrop';
 import { pluginManager } from 'components/pluginManager';
+import toast from 'components/toast/toast';
+import { addBookmark, getBookmarks } from 'scripts/customization';
+import { formatBookmarkTime } from 'scripts/customizationFormat';
+import { hidePauseScreen, updatePauseScreen } from 'scripts/pauseScreen';
+import { attachSmartPlayback } from 'scripts/smartPlayback';
+import { runShortcut } from 'scripts/shortcuts';
 
 function getOpenedDialog() {
     // The episode list floats over the player instead of sitting in a dialog container.
@@ -90,6 +96,7 @@ export default function (view) {
     function updateDisplayItem(itemInfo) {
         const item = itemInfo.originalItem;
         currentItem = item;
+        loadBookmarkMarkers(item, false);
         const displayItem = itemInfo.displayItem || item;
         updateRecordingButton(displayItem);
         let parentName = displayItem.SeriesName || displayItem.Album;
@@ -192,6 +199,7 @@ export default function (view) {
         const item = state.NowPlayingItem;
 
         currentItem = item;
+        loadBookmarkMarkers(item, false);
         if (!item) {
             updateRecordingButton(null);
             LibraryMenu.setTitle('');
@@ -530,7 +538,46 @@ export default function (view) {
     function onPlayPauseStateChanged() {
         if (isEnabled) {
             updatePlayPauseState(this.paused());
+            updatePauseScreen(this.paused(), currentItem);
         }
+    }
+
+    let bookmarkMarkers = [];
+    let bookmarkMarkersItemId;
+
+    function loadBookmarkMarkers(item, force = true) {
+        if (!item?.Id) {
+            bookmarkMarkers = [];
+            bookmarkMarkersItemId = undefined;
+            return;
+        }
+
+        // The same item is announced several times; ask the server once, unless a bookmark was just added.
+        if (!force && bookmarkMarkersItemId === item.Id) return;
+
+        bookmarkMarkersItemId = item.Id;
+        const itemId = item.Id;
+        getBookmarks(itemId)
+            .then(bookmarks => {
+                if (currentItem?.Id === itemId && Array.isArray(bookmarks)) bookmarkMarkers = bookmarks;
+            })
+            .catch(err => console.debug('[bookmarks] could not load markers', err));
+    }
+
+    function onBookmarkButtonClick() {
+        const item = currentItem;
+        if (!item || !currentPlayer) return;
+
+        const seconds = Math.floor(playbackManager.currentTime(currentPlayer) / 1000);
+        addBookmark(item.Id, seconds)
+            .then(() => {
+                loadBookmarkMarkers(item);
+                toast(globalize.translate('BookmarkAdded', formatBookmarkTime(seconds)));
+            })
+            .catch(err => {
+                console.error('[bookmarks] could not save', err);
+                toast(globalize.translate('BookmarkFailed'));
+            });
     }
 
     function onVolumeChanged() {
@@ -613,6 +660,7 @@ export default function (view) {
     }
 
     function releaseCurrentPlayer() {
+        hidePauseScreen();
         destroyStats();
         destroySubtitleSync();
         resetUpNextDialog();
@@ -1229,6 +1277,13 @@ export default function (view) {
         // Skip modified keys
         if (isKeyModified) return;
 
+        // Rebindable extras (bookmark, subtitles, audio, aspect ratio, speed reset)
+        if (runShortcut(e, currentPlayer, { bookmark: onBookmarkButtonClick })) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+        }
+
         const key = keyboardnavigation.getKeyName(e);
 
         const btnPlayPause = osdBottomElement.querySelector('.btnPause');
@@ -1693,6 +1748,8 @@ export default function (view) {
     });
     view.addEventListener('viewshow', function () {
         try {
+            detachSmartPlayback?.();
+            detachSmartPlayback = attachSmartPlayback(view, () => currentPlayer);
             Events.on(playbackManager, 'playerchange', onPlayerChange);
             Events.on(playbackManager, 'skip', onSkip);
             bindToPlayer(playbackManager.getCurrentPlayer());
@@ -1735,12 +1792,16 @@ export default function (view) {
             if (browser.firefox || browser.edge) {
                 dom.addEventListener(document, 'click', onClickCapture, { capture: true });
             }
-        } catch {
+        } catch (err) {
+            console.error('[video] could not show the video view', err);
             setBackdropTransparency(TRANSPARENCY_LEVEL.None); // reset state set in viewbeforeshow
             appRouter.goHome();
         }
     });
     view.addEventListener('viewbeforehide', function () {
+        detachSmartPlayback?.();
+        detachSmartPlayback = undefined;
+
         if (statsOverlay) {
             statsOverlay.enabled(false);
         }
@@ -1802,6 +1863,8 @@ export default function (view) {
         playbackManager.toggleAirPlay(currentPlayer);
     });
     view.querySelector('.btnVideoOsdSettings').addEventListener('click', onSettingsButtonClick);
+    view.querySelector('.btnBookmark').addEventListener('click', onBookmarkButtonClick);
+    let detachSmartPlayback;
     view.addEventListener('viewhide', function () {
         clearHideAnimationEventListeners(headerElement);
         headerElement.classList.remove('hide');
@@ -1957,11 +2020,19 @@ export default function (view) {
     };
 
     nowPlayingPositionSlider.getMarkerInfo = function () {
-        // use markers based on chapters
-        return currentItem?.Chapters?.map(currentChapter => ({
+        // use markers based on chapters, and the user's bookmarks
+        const chapters = currentItem?.Chapters?.map(currentChapter => ({
             name: currentChapter.Name,
             progress: currentChapter.StartPositionTicks / currentItem.RunTimeTicks
         })) || [];
+        const runtimeSeconds = (currentItem?.RunTimeTicks || 0) / TICKS_PER_SECOND;
+        const bookmarks = runtimeSeconds ? bookmarkMarkers.map(bookmark => ({
+            name: bookmark.Label || formatBookmarkTime(bookmark.Seconds),
+            progress: Math.min(1, bookmark.Seconds / runtimeSeconds),
+            className: 'bookmarkMarker'
+        })) : [];
+
+        return [ ...chapters, ...bookmarks ];
     };
 
     view.querySelector('.btnPreviousTrack').addEventListener('click', function () {

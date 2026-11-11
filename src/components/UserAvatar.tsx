@@ -4,6 +4,7 @@ import Avatar, { type AvatarProps } from '@mui/material/Avatar';
 import type {} from '@mui/material/themeCssVarsAugmentation';
 
 import { useApi } from 'hooks/useApi';
+import { getInitials } from 'utils/initials';
 
 interface UserAvatarProps extends AvatarProps {
     user?: UserDto,
@@ -31,9 +32,13 @@ const UserAvatar: FC<UserAvatarProps> = ({
                     theme.vars.palette.primary.dark,
                 color: 'inherit',
                 width: size,
-                height: size
+                height: size,
+                fontSize: size ? size * 0.4 : undefined
             })}
-        />
+        >
+            {/* Shown only while there is no picture (MUI draws children when the image is missing). */}
+            {getInitials(user.Name) || undefined}
+        </Avatar>
     ) : null;
 };
 

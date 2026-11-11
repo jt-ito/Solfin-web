@@ -98,6 +98,18 @@
         </div>
 
         <div class="selectContainer">
+            <select is="emby-select" id="selectSubtitlePreset" label="${LabelSubtitlePreset}">
+                <option value="">${Custom}</option>
+                <option value="classic">${SubtitlePresetClassic}</option>
+                <option value="yellow">${SubtitlePresetYellow}</option>
+                <option value="highcontrast">${SubtitlePresetHighContrast}</option>
+                <option value="largeprint">${SubtitlePresetLargePrint}</option>
+                <option value="cinema">${SubtitlePresetCinema}</option>
+            </select>
+            <div class="fieldDescription">${SubtitlePresetHelp}</div>
+        </div>
+
+        <div class="selectContainer">
             <select is="emby-select" id="selectTextSize" label="${LabelTextSize}">
                 <option value="smaller">${Smaller}</option>
                 <option value="small">${Small}</option>

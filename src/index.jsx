@@ -26,6 +26,7 @@ import { pageClassOn, serverAddress } from './utils/dashboard';
 import Events from './utils/events';
 import { updateApiClientSdk } from 'utils/jellyfin-apiclient/compat';
 import { initializeServerConnections } from './scripts/serverNotifications';
+import { startMaintenanceBanner } from './scripts/maintenanceBanner';
 
 import RootApp from './RootApp';
 
@@ -122,6 +123,7 @@ build: ${__JF_BUILD_VERSION__}`);
 
     // Start server notifications
     initializeServerConnections();
+    startMaintenanceBanner();
 
     // Render the app
     await renderApp();
