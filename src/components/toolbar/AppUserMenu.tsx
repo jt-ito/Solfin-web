@@ -18,6 +18,7 @@ import React, { FC, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 
 import { showAccountSwitcher } from 'components/accountSwitcher/accountSwitcher';
+import { useFeature } from 'hooks/useFeature';
 import { appHost } from 'components/apphost';
 import { AppFeature } from 'constants/appFeature';
 import { useApi } from 'hooks/useApi';
@@ -38,6 +39,7 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
     onMenuClose
 }) => {
     const { user } = useApi();
+    const accountSwitcher = useFeature('accountSwitcher');
     const { data: isQuickConnectEnabled } = useQuickConnectEnabled();
 
     const onDownloadManagerClick = useCallback(() => {
@@ -198,16 +200,18 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
                 </MenuItem>
             )}
 
-            <MenuItem
-                onClick={onSwitchAccountClick}
-            >
-                <ListItemIcon>
-                    <SwitchAccount />
-                </ListItemIcon>
-                <ListItemText>
-                    {globalize.translate('SwitchAccount')}
-                </ListItemText>
-            </MenuItem>
+            {accountSwitcher && (
+                <MenuItem
+                    onClick={onSwitchAccountClick}
+                >
+                    <ListItemIcon>
+                        <SwitchAccount />
+                    </ListItemIcon>
+                    <ListItemText>
+                        {globalize.translate('SwitchAccount')}
+                    </ListItemText>
+                </MenuItem>
+            )}
 
             <MenuItem
                 onClick={onLogoutClick}

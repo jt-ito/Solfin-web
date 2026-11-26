@@ -10,6 +10,7 @@ import Page from 'components/Page';
 import { AppFeature } from 'constants/appFeature';
 import LinkButton from 'elements/emby-button/LinkButton';
 import { useApi } from 'hooks/useApi';
+import { useFeature } from 'hooks/useFeature';
 import { useQuickConnectEnabled } from 'hooks/useQuickConnect';
 import { useUsers } from 'hooks/useUsers';
 import globalize from 'lib/globalize';
@@ -19,6 +20,12 @@ import shell from 'scripts/shell';
 import keyboardNavigation from 'scripts/keyboardNavigation';
 
 const UserSettingsPage: FC = () => {
+    const catchUp = useFeature('catchUp');
+    const bookmarks = useFeature('bookmarks');
+    const accountSwitcher = useFeature('accountSwitcher');
+    const badges = useFeature('posterBadges');
+    const hiddenContent = useFeature('hiddenContent');
+    const privateLibraries = useFeature('privateLibraries');
     const { user: currentUser } = useApi();
     const [ searchParams ] = useSearchParams();
     const {
@@ -153,24 +160,26 @@ const UserSettingsPage: FC = () => {
                             </div>
                         </LinkButton>
 
-                        <LinkButton
-                            href='#/catchup'
-                            className='lnkCatchUp listItem-border'
-                            style={{
-                                display: 'block',
-                                margin: 0,
-                                padding: 0
-                            }}
-                        >
-                            <div className='listItem'>
-                                <span className='material-icons listItemIcon listItemIcon-transparent swipe' aria-hidden='true' />
-                                <div className='listItemBody'>
-                                    <div className='listItemBodyText'>
-                                        {globalize.translate('CatchUp')}
+                        {catchUp && (
+                            <LinkButton
+                                href='#/catchup'
+                                className='lnkCatchUp listItem-border'
+                                style={{
+                                    display: 'block',
+                                    margin: 0,
+                                    padding: 0
+                                }}
+                            >
+                                <div className='listItem'>
+                                    <span className='material-icons listItemIcon listItemIcon-transparent swipe' aria-hidden='true' />
+                                    <div className='listItemBody'>
+                                        <div className='listItemBodyText'>
+                                            {globalize.translate('CatchUp')}
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </LinkButton>
+                            </LinkButton>
+                        )}
 
                         <LinkButton
                             href='#/activity'
@@ -210,9 +219,30 @@ const UserSettingsPage: FC = () => {
                             </div>
                         </LinkButton>
 
+                        {bookmarks && (
+                            <LinkButton
+                                href='#/bookmarks'
+                                className='lnkBookmarks listItem-border'
+                                style={{
+                                    display: 'block',
+                                    margin: 0,
+                                    padding: 0
+                                }}
+                            >
+                                <div className='listItem'>
+                                    <span className='material-icons listItemIcon listItemIcon-transparent bookmarks' aria-hidden='true' />
+                                    <div className='listItemBody'>
+                                        <div className='listItemBodyText'>
+                                            {globalize.translate('Bookmarks')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </LinkButton>
+                        )}
+
                         <LinkButton
-                            href='#/bookmarks'
-                            className='lnkBookmarks listItem-border'
+                            href='#/shortcuts'
+                            className='lnkShortcuts listItem-border'
                             style={{
                                 display: 'block',
                                 margin: 0,
@@ -220,14 +250,77 @@ const UserSettingsPage: FC = () => {
                             }}
                         >
                             <div className='listItem'>
-                                <span className='material-icons listItemIcon listItemIcon-transparent bookmarks' aria-hidden='true' />
+                                <span className='material-icons listItemIcon listItemIcon-transparent keyboard_command_key' aria-hidden='true' />
                                 <div className='listItemBody'>
                                     <div className='listItemBodyText'>
-                                        {globalize.translate('Bookmarks')}
+                                        {globalize.translate('ExtrasShortcuts')}
                                     </div>
                                 </div>
                             </div>
                         </LinkButton>
+
+                        {badges && (
+                            <LinkButton
+                                href='#/badges'
+                                className='lnkBadges listItem-border'
+                                style={{
+                                    display: 'block',
+                                    margin: 0,
+                                    padding: 0
+                                }}
+                            >
+                                <div className='listItem'>
+                                    <span className='material-icons listItemIcon listItemIcon-transparent sell' aria-hidden='true' />
+                                    <div className='listItemBody'>
+                                        <div className='listItemBodyText'>
+                                            {globalize.translate('BadgesHeader')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </LinkButton>
+                        )}
+
+                        {hiddenContent && (
+                            <LinkButton
+                                href='#/hiddencontent'
+                                className='lnkHiddenContent listItem-border'
+                                style={{
+                                    display: 'block',
+                                    margin: 0,
+                                    padding: 0
+                                }}
+                            >
+                                <div className='listItem'>
+                                    <span className='material-icons listItemIcon listItemIcon-transparent visibility_off' aria-hidden='true' />
+                                    <div className='listItemBody'>
+                                        <div className='listItemBodyText'>
+                                            {globalize.translate('HiddenContent')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </LinkButton>
+                        )}
+
+                        {privateLibraries && (
+                            <LinkButton
+                                href='#/privatelibraries'
+                                className='lnkPrivateLibraries listItem-border'
+                                style={{
+                                    display: 'block',
+                                    margin: 0,
+                                    padding: 0
+                                }}
+                            >
+                                <div className='listItem'>
+                                    <span className='material-icons listItemIcon listItemIcon-transparent lock' aria-hidden='true' />
+                                    <div className='listItemBody'>
+                                        <div className='listItemBodyText'>
+                                            {globalize.translate('PrivateLibraries')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </LinkButton>
+                        )}
 
                         {isLoggedInUser && user.Policy?.IsAdministrator && (
                             <LinkButton
@@ -435,24 +528,26 @@ const UserSettingsPage: FC = () => {
                                 </LinkButton>
                             )}
 
-                            <LinkButton
-                                onClick={showAccountSwitcher}
-                                className='btnSwitchAccount listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent switch_account' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('SwitchAccount')}
+                            {accountSwitcher && (
+                                <LinkButton
+                                    onClick={showAccountSwitcher}
+                                    className='btnSwitchAccount listItem-border'
+                                    style={{
+                                        display: 'block',
+                                        margin: 0,
+                                        padding: 0
+                                    }}
+                                >
+                                    <div className='listItem'>
+                                        <span className='material-icons listItemIcon listItemIcon-transparent switch_account' aria-hidden='true' />
+                                        <div className='listItemBody'>
+                                            <div className='listItemBodyText'>
+                                                {globalize.translate('SwitchAccount')}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            </LinkButton>
+                                </LinkButton>
+                            )}
 
                             <LinkButton
                                 onClick={Dashboard.logout}

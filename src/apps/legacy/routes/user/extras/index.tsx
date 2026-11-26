@@ -6,36 +6,24 @@ import MenuItem from '@mui/material/MenuItem';
 import Select, { type SelectChangeEvent } from '@mui/material/Select';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import React, { type ChangeEvent, FC, useCallback, useEffect, useState } from 'react';
+import React, { type ChangeEvent, FC, useCallback, useState } from 'react';
 
 import Page from 'components/Page';
-import toast from 'components/toast/toast';
-import Button from 'elements/emby-button/Button';
-import LinkButton from 'elements/emby-button/LinkButton';
 import { useApi } from 'hooks/useApi';
 import globalize from 'lib/globalize';
 import {
     getFlag,
     getProgressMode,
     getRandomType,
-    getShortcuts,
     setFlag,
     setProgressMode,
     setRandomType,
-    setShortcuts,
     type ExtraFlag,
     type RandomType
 } from 'scripts/extras';
 import {
-    DEFAULT_SHORTCUTS,
-    describeCombo,
-    eventToCombo,
-    isAssignable,
-    SHORTCUT_ACTIONS,
     toProgressMode,
-    type ProgressMode,
-    type ShortcutAction,
-    type ShortcutMap
+    type ProgressMode
 } from 'scripts/extrasFormat';
 
 interface FlagRowProps {
@@ -77,8 +65,6 @@ const ExtrasPage: FC = () => {
     }));
     const [ randomType, setRandomTypeState ] = useState<RandomType>(getRandomType);
     const [ progressMode, setProgressModeState ] = useState<ProgressMode>(getProgressMode);
-    const [ shortcuts, setShortcutsState ] = useState<ShortcutMap>(getShortcuts);
-    const [ capturing, setCapturing ] = useState<ShortcutAction>();
 
     const onFlag = useCallback((name: ExtraFlag, value: boolean) => {
         setFlag(name, value);
@@ -96,48 +82,6 @@ const ExtrasPage: FC = () => {
         setProgressMode(value);
         setProgressModeState(value);
     }, []);
-
-    const saveShortcuts = useCallback((map: ShortcutMap) => {
-        setShortcuts(map);
-        setShortcutsState(map);
-    }, []);
-
-    // While an action waits for a key, the next key press becomes its shortcut.
-    useEffect(() => {
-        if (!capturing) return;
-
-        const onKeyDown = (event: KeyboardEvent) => {
-            event.preventDefault();
-            event.stopPropagation();
-
-            if (event.code === 'Escape') {
-                setCapturing(undefined);
-                return;
-            }
-
-            const combo = eventToCombo(event);
-            if (!combo) return;
-
-            if (!isAssignable(combo)) {
-                toast(globalize.translate('ShortcutReserved'));
-                return;
-            }
-
-            const taken = SHORTCUT_ACTIONS.find(action => action !== capturing && shortcuts[action] === combo);
-            if (taken) {
-                toast(globalize.translate('ShortcutTaken', globalize.translate(`Shortcut_${taken}`)));
-                return;
-            }
-
-            saveShortcuts({ ...shortcuts, [capturing]: combo });
-            setCapturing(undefined);
-        };
-
-        window.addEventListener('keydown', onKeyDown, true);
-        return () => window.removeEventListener('keydown', onKeyDown, true);
-    }, [ capturing, shortcuts, saveShortcuts ]);
-
-    const onResetShortcuts = useCallback(() => saveShortcuts({ ...DEFAULT_SHORTCUTS }), [ saveShortcuts ]);
 
     return (
         <Page
@@ -184,52 +128,9 @@ const ExtrasPage: FC = () => {
                             <FlagRow name='activeStreams' label={globalize.translate('ExtrasActiveStreams')} help={globalize.translate('ExtrasActiveStreamsHelp')} value={flags.activeStreams} onChange={onFlag} />
                         </>
                     )}
-
-                    <Typography variant='h3'>{globalize.translate('ExtrasPrivate')}</Typography>
-                    <FlagRow name='privateLibraries' label={globalize.translate('ExtrasPrivateLibraries')} help={globalize.translate('ExtrasPrivateLibrariesHelp')} value={flags.privateLibraries} onChange={onFlag} />
-                    {flags.privateLibraries && (
-                        <LinkButton href='#/privatelibraries' className='raised'>{globalize.translate('PrivateLibraries')}</LinkButton>
-                    )}
-
-                    <Typography variant='h3'>{globalize.translate('ExtrasShortcuts')}</Typography>
-                    <Typography variant='body2' color='text.secondary'>{globalize.translate('ExtrasShortcutsHelp')}</Typography>
-                    {SHORTCUT_ACTIONS.map(action => (
-                        <ShortcutRow
-                            key={action}
-                            action={action}
-                            combo={shortcuts[action]}
-                            capturing={capturing === action}
-                            onCapture={setCapturing}
-                        />
-                    ))}
-                    <Button className='raised' title={globalize.translate('ExtrasShortcutsReset')} onClick={onResetShortcuts} />
-
-                    <LinkButton href='#/bookmarks' className='raised'>{globalize.translate('Bookmarks')}</LinkButton>
                 </Stack>
             </div>
         </Page>
-    );
-};
-
-interface ShortcutRowProps {
-    action: ShortcutAction
-    combo: string
-    capturing: boolean
-    onCapture: (action: ShortcutAction | undefined) => void
-}
-
-const ShortcutRow: FC<ShortcutRowProps> = ({ action, combo, capturing, onCapture }) => {
-    const onClick = useCallback(() => onCapture(capturing ? undefined : action), [ action, capturing, onCapture ]);
-
-    return (
-        <Stack direction='row' spacing={2} alignItems='center' justifyContent='space-between'>
-            <span>{globalize.translate(`Shortcut_${action}`)}</span>
-            <Button
-                className='raised'
-                title={capturing ? globalize.translate('ShortcutPressKey') : describeCombo(combo)}
-                onClick={onClick}
-            />
-        </Stack>
     );
 };
 

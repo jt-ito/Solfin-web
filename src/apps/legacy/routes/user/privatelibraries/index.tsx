@@ -8,6 +8,7 @@ import LinkButton from 'elements/emby-button/LinkButton';
 import Input from 'elements/emby-input/Input';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
+import { getFlag, setFlag } from 'scripts/extras';
 import { forgetPin, getHiddenContentInfo, getRememberedPin, isLockedOut, isWrongPin, rememberPin } from 'scripts/hiddenContent';
 import {
     listPrivateLibraries,
@@ -18,6 +19,8 @@ import {
     type PrivateLibrary
 } from 'scripts/privateLibraries';
 
+import EnableToggle from 'apps/legacy/routes/user/hiddencontent/EnableToggle';
+
 import 'apps/legacy/routes/user/hiddencontent/hiddenContent.scss';
 
 interface LibraryRowProps {
@@ -25,6 +28,9 @@ interface LibraryRowProps {
     labelKey: string
     onClick: (id: string) => void
 }
+
+const readEnabled = () => getFlag('privateLibraries');
+const writeEnabled = (value: boolean) => setFlag('privateLibraries', value);
 
 const LibraryRow: FC<LibraryRowProps> = ({ library, labelKey, onClick }) => {
     const handleClick = useCallback(() => onClick(library.Id), [ library.Id, onClick ]);
@@ -155,6 +161,12 @@ const PrivateLibrariesPage: FC = () => {
                 <div className='verticalSection'>
                     <h2 className='sectionTitle'>{globalize.translate('PrivateLibraries')}</h2>
                     <div className='fieldDescription'>{globalize.translate('PrivateLibrariesHelp')}</div>
+                    <EnableToggle
+                        label={globalize.translate('ExtrasPrivateLibraries')}
+                        help={globalize.translate('ExtrasPrivateLibrariesHelp')}
+                        read={readEnabled}
+                        write={writeEnabled}
+                    />
                 </div>
 
                 {!hasPin && (

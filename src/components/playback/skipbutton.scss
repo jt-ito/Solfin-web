@@ -26,6 +26,16 @@
     pointer-events: auto;
 }
 
+.skip-button-badge {
+    margin-left: 0.6em;
+    padding: 0.1em 0.5em;
+    border-radius: 1em;
+    background-color: rgba(255, 255, 255, 0.18);
+    font-size: 0.65em;
+    font-weight: normal;
+    letter-spacing: 0.03em;
+}
+
 .no-transition {
     transition: none;
 }

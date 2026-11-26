@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAX_DISMISSED, addDismissed, filterQueue, removeDismissed } from './catchUpFormat';
+import { MAX_DISMISSED, addDismissed, filterQueue, overviewText, removeDismissed } from './catchUpFormat';
 
 describe('dismissed titles', () => {
     it('adds once, newest last', () => {
@@ -24,5 +24,12 @@ describe('dismissed titles', () => {
 describe('filterQueue', () => {
     it('leaves out dismissed titles and ones without an id', () => {
         expect(filterQueue([ { Id: 'a' }, { Id: 'b' }, { Id: null }, {} ], [ 'a' ])).toEqual([ { Id: 'b' } ]);
+    });
+});
+
+describe('overview text', () => {
+    it('turns line breaks into new lines and drops other tags', () => {
+        expect(overviewText('A<br>B<br/><i>C</i>')).toBe('A\nB\nC');
+        expect(overviewText()).toBe('');
     });
 });

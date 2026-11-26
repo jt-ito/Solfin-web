@@ -27,6 +27,7 @@ import Events from './utils/events';
 import { updateApiClientSdk } from 'utils/jellyfin-apiclient/compat';
 import { initializeServerConnections } from './scripts/serverNotifications';
 import { startMaintenanceBanner } from './scripts/maintenanceBanner';
+import { startNebulaHero } from './scripts/nebulaHero';
 
 import RootApp from './RootApp';
 
@@ -124,6 +125,7 @@ build: ${__JF_BUILD_VERSION__}`);
     // Start server notifications
     initializeServerConnections();
     startMaintenanceBanner();
+    startNebulaHero();
 
     // Render the app
     await renderApp();

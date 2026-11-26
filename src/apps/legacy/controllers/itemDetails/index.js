@@ -23,6 +23,7 @@ import { renderElsewhere, renderReviews } from 'scripts/tmdbExtras';
 import { renderArrLinks } from 'scripts/arr';
 import { renderWatchProgress } from 'scripts/watchProgress';
 import { renderBookmarks } from 'scripts/bookmarksSection';
+import { isFeatureEnabled } from 'scripts/features';
 import { installSpoilerReveal, shouldGuardSpoilers } from 'scripts/spoilerGuard';
 import { getFlag } from 'scripts/extras';
 import { getLinkBadge } from 'scripts/externalLinkIcons';
@@ -1012,7 +1013,7 @@ function renderMiscInfo(page, item) {
     }
 
     const bookmarks = page.querySelector('.itemBookmarks');
-    if (bookmarks) {
+    if (bookmarks && isFeatureEnabled('bookmarks')) {
         renderBookmarks(bookmarks, item.Id, item.Type, seconds => playbackManager.play({ items: [ item ], startPositionTicks: seconds * TICKS_PER_SECOND }))
             .catch(err => console.debug('[bookmarks]', err));
     }

@@ -16,7 +16,7 @@ class HtmlVideoPlayer extends NoActivePlayer {
         super(player, syncPlayManager);
         this.isPlayerActive = false;
         this.savedPlaybackRate = 1.0;
-        this.minBufferingThresholdMillis = 3000;
+        this.minBufferingThresholdMillis = 1000;
 
         if (player.currentTimeAsync) {
             /**

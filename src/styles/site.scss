@@ -14,8 +14,18 @@
     }
 }
 
+@keyframes splashGlow {
+    from {
+        filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.25));
+    }
+
+    to {
+        filter: drop-shadow(0 0 36px rgba(34, 211, 238, 0.45));
+    }
+}
+
 .splashLogo {
-    animation: fadein 0.5s;
+    animation: fadein 0.5s, splashGlow 1.6s ease-in-out 0.5s infinite alternate;
     width: 30%;
     height: 30%;
     background-image: url(@jellyfin/ux-web/icon-transparent.png);

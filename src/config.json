@@ -13,12 +13,16 @@
     }, {
       "name": "Dark",
       "id": "dark",
-      "color": "#202020",
-      "default": true
+      "color": "#202020"
     }, {
       "name": "Light",
       "id": "light",
       "color": "#303030"
+    }, {
+      "name": "Nebula",
+      "id": "nebula",
+      "color": "#8b5cf6",
+      "default": true
     }, {
       "name": "Purple Haze",
       "id": "purplehaze",

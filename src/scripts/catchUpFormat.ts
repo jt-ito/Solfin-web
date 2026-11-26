@@ -12,3 +12,9 @@ export const filterQueue = <T extends { Id?: string | null }>(items: T[], dismis
     const skip = new Set(dismissed);
     return items.filter(item => item.Id && !skip.has(item.Id));
 };
+
+/** An overview from the server may carry HTML (line breaks from some metadata sources); this shows only the text. */
+export const overviewText = (html?: string): string => {
+    const withBreaks = (html ?? '').split(/<br ?\/?>/i).join('\n');
+    return (new DOMParser().parseFromString(withBreaks, 'text/html').body.textContent ?? '').trim();
+};

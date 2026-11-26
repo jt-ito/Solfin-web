@@ -6,6 +6,8 @@ import { isWebLink, type MenuLinkData } from './customizationFormat';
 export interface Customization {
     MenuLinks: MenuLinkData[]
     PauseScreenEnabled: boolean
+    /** Which Toridame features the administrator switched on, by name; a missing name counts as on. */
+    Features: Record<string, boolean>
 }
 
 const getClient = () => {
@@ -16,10 +18,15 @@ const getClient = () => {
 
 let cached: { serverId?: string, promise: Promise<Customization> } | undefined;
 
+/** Forgets what was loaded, so the next question goes to the server (after the features were changed). */
+export const resetCustomization = () => {
+    cached = undefined;
+};
+
 /** Asked once per server and page load; a failure gives the empty customization rather than breaking the page. */
 export const getCustomization = (): Promise<Customization> => {
     const client = ServerConnections.currentApiClient();
-    if (!client) return Promise.resolve({ MenuLinks: [], PauseScreenEnabled: false });
+    if (!client) return Promise.resolve({ MenuLinks: [], PauseScreenEnabled: false, Features: {} });
 
     const serverId = client.serverId();
     if (cached?.serverId !== serverId) {
@@ -28,11 +35,12 @@ export const getCustomization = (): Promise<Customization> => {
             promise: client.ajax({ type: 'GET', url: client.getUrl('Customization'), dataType: 'json' })
                 .then((result: Customization) => ({
                     MenuLinks: (result?.MenuLinks ?? []).filter(link => isWebLink(link.Url)),
-                    PauseScreenEnabled: !!result?.PauseScreenEnabled
+                    PauseScreenEnabled: !!result?.PauseScreenEnabled,
+                    Features: result?.Features ?? {}
                 }))
                 .catch((err: unknown) => {
                     console.debug('[customization] could not load', err);
-                    return { MenuLinks: [], PauseScreenEnabled: false };
+                    return { MenuLinks: [], PauseScreenEnabled: false, Features: {} };
                 })
         };
     }

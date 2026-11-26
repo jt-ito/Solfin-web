@@ -4,6 +4,8 @@
 import * as userSettings from 'scripts/settings/userSettings';
 import { currentSettings } from 'scripts/settings/userSettings';
 
+import { isFeatureEnabled } from 'scripts/features';
+
 import type { BadgeSettings } from './badges';
 
 const DEFAULTS: BadgeSettings = {
@@ -21,7 +23,12 @@ let cached: BadgeSettings | undefined;
 // The settings belong to a user, who is not known until sign-in; what was read before that is not kept.
 let cachedFor: string | undefined;
 
-export const getBadgeSettings = (): BadgeSettings => {
+const NONE: BadgeSettings = { ...DEFAULTS, enabled: false };
+
+/** The user's settings, or none at all when the administrator switched the badges off. */
+export const getBadgeSettings = (): BadgeSettings => isFeatureEnabled('posterBadges') ? readSettings() : NONE;
+
+const readSettings = (): BadgeSettings => {
     // Read once per change: every poster asks for these, and a list can hold hundreds.
     const userId = currentSettings.currentUserId;
     if (cached && cachedFor === userId) return cached;

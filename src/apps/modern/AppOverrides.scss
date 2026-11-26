@@ -44,3 +44,10 @@ $mui-bp-xl: 1536px;
         }
     }
 }
+
+/* On a phone the header holds the buttons of the sidebar as well, so they are packed closer to stay on one row */
+@media (width <= 600px) {
+    .MuiAppBar-root .MuiIconButton-sizeLarge {
+        padding: 8px;
+    }
+}

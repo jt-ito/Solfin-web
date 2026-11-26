@@ -1,18 +1,18 @@
 import Stack from '@mui/material/Stack';
+import type { Theme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import React, { type FC } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { appRouter, PUBLIC_PATHS } from 'components/router/appRouter';
+import { hasSidebar } from 'components/featuresNav/featuresNav';
 import BaseToolbar from 'components/toolbar/AppToolbar';
 import ServerButton from 'components/toolbar/ServerButton';
+import { useApi } from 'hooks/useApi';
 
-import ActiveStreamsButton from './ActiveStreamsButton';
-import PrivateLibrariesButton from './PrivateLibrariesButton';
-import RandomButton from './RandomButton';
-import RemotePlayButton from './RemotePlayButton';
 import SettingsButton from './SettingsButton';
-import SyncPlayButton from './SyncPlayButton';
 import SearchButton from './SearchButton';
+import ToolButtons from './ToolButtons';
 import UserViewNav from './userViews/UserViewNav';
 
 interface AppToolbarProps {
@@ -27,6 +27,8 @@ const AppToolbar: FC<AppToolbarProps> = ({
     onDrawerButtonClick
 }) => {
     const location = useLocation();
+    const { user } = useApi();
+    const hasRoom = useMediaQuery((theme: Theme) => theme.breakpoints.up('md'));
 
     // The video osd does not show the standard toolbar
     if (location.pathname === '/video') return null;
@@ -37,15 +39,14 @@ const AppToolbar: FC<AppToolbarProps> = ({
     // Check if the current path is a public path to hide user content
     const isPublicPath = PUBLIC_PATHS.includes(location.pathname);
 
+    // With the sidebar on screen, its buttons are there and not here
+    const inSidebar = hasRoom && Boolean(user) && hasSidebar(location.pathname);
+
     return (
         <BaseToolbar
             buttons={!isPublicPath && (
                 <>
-                    <PrivateLibrariesButton />
-                    <ActiveStreamsButton />
-                    <RandomButton />
-                    <SyncPlayButton />
-                    <RemotePlayButton />
+                    {!inSidebar && <ToolButtons />}
                     <SettingsButton />
                     <SearchButton />
                 </>

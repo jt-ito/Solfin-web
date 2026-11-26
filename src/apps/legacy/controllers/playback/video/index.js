@@ -37,6 +37,7 @@ import { setBackdropTransparency, TRANSPARENCY_LEVEL } from 'components/backdrop
 import { pluginManager } from 'components/pluginManager';
 import toast from 'components/toast/toast';
 import { addBookmark, getBookmarks } from 'scripts/customization';
+import { isFeatureEnabled } from 'scripts/features';
 import { formatBookmarkTime } from 'scripts/customizationFormat';
 import { hidePauseScreen, updatePauseScreen } from 'scripts/pauseScreen';
 import { attachSmartPlayback } from 'scripts/smartPlayback';
@@ -546,7 +547,7 @@ export default function (view) {
     let bookmarkMarkersItemId;
 
     function loadBookmarkMarkers(item, force = true) {
-        if (!item?.Id) {
+        if (!item?.Id || !isFeatureEnabled('bookmarks')) {
             bookmarkMarkers = [];
             bookmarkMarkersItemId = undefined;
             return;
@@ -566,7 +567,7 @@ export default function (view) {
 
     function onBookmarkButtonClick() {
         const item = currentItem;
-        if (!item || !currentPlayer) return;
+        if (!item || !currentPlayer || !isFeatureEnabled('bookmarks')) return;
 
         const seconds = Math.floor(playbackManager.currentTime(currentPlayer) / 1000);
         addBookmark(item.Id, seconds)

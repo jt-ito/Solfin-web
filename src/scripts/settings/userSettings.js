@@ -73,6 +73,9 @@ const defaultComicsPlayerSettings = {
     pagesPerView: 1
 };
 
+// Set once a theme has been chosen or the old default has been dropped (see forgetOldDefault)
+const themeChosenKey = (name) => `${name}Chosen`;
+
 export class UserSettings {
     /**
      * Bind UserSettings instance to user.
@@ -526,10 +529,28 @@ export class UserSettings {
      */
     dashboardTheme(val) {
         if (val !== undefined) {
+            this.set(themeChosenKey('dashboardTheme'), 'true', false);
             return this.set('dashboardTheme', val);
         }
 
-        return this.get('dashboardTheme');
+        return this.forgetOldDefault('dashboardTheme', this.get('dashboardTheme'), true);
+    }
+
+    /**
+     * Nebula became the default theme, but the Display settings save the old default ("dark") whether or not it was
+     * chosen. A saved "dark" that was never chosen on purpose is forgotten once, so that the new default shows; after
+     * that, choosing Dark sticks.
+     * @param {string} name - The setting.
+     * @param {string|undefined} stored - What is saved.
+     * @param {boolean} onServer - Whether the setting is kept on the server.
+     * @return {string|undefined} The setting to use.
+     */
+    forgetOldDefault(name, stored, onServer) {
+        if (stored !== 'dark' || this.get(themeChosenKey(name), false) === 'true') return stored;
+
+        this.set(themeChosenKey(name), 'true', false);
+        this.set(name, '', onServer);
+        return '';
     }
 
     /**
@@ -552,10 +573,11 @@ export class UserSettings {
      */
     theme(val) {
         if (val !== undefined) {
+            this.set(themeChosenKey('appTheme'), 'true', false);
             return this.set('appTheme', val, false);
         }
 
-        return this.get('appTheme', false);
+        return this.forgetOldDefault('appTheme', this.get('appTheme', false), false);
     }
 
     /**

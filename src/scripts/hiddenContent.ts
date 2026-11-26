@@ -5,6 +5,9 @@
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import * as userSettings from 'scripts/settings/userSettings';
 
+import { isFeatureEnabled } from './features';
+import { invalidateHero } from './nebulaHero';
+
 export interface HiddenContentEntry {
     ItemId: string
     Name: string
@@ -32,7 +35,7 @@ const PIN_MEMORY_MS = 5 * 60 * 1000;
 let rememberedPin: string | undefined;
 let rememberedUntil = 0;
 
-export const isHiddenContentEnabled = () => userSettings.get(ENABLED_KEY, false) !== 'false';
+export const isHiddenContentEnabled = () => isFeatureEnabled('hiddenContent') && userSettings.get(ENABLED_KEY, false) !== 'false';
 
 export const setHiddenContentEnabled = (enabled: boolean) => {
     userSettings.set(ENABLED_KEY, enabled.toString(), false);
@@ -78,11 +81,12 @@ export const getHiddenContentInfo = (): Promise<HiddenContentInfo> => send('GET'
 
 export const listHiddenContent = (pin?: string): Promise<HiddenContentEntry[]> => send('GET', 'UserItems/Hidden', { pin, json: true });
 
-export const hideItem = (itemId: string) => send('POST', `UserItems/${itemId}/Hidden`);
+// What the carousel on the home page has must not show what was just hidden, or show again what was just unhidden
+export const hideItem = (itemId: string) => send('POST', `UserItems/${itemId}/Hidden`).finally(invalidateHero);
 
-export const unhideItem = (itemId: string, pin?: string) => send('DELETE', `UserItems/${itemId}/Hidden`, { pin });
+export const unhideItem = (itemId: string, pin?: string) => send('DELETE', `UserItems/${itemId}/Hidden`, { pin }).finally(invalidateHero);
 
-export const unhideAll = (pin?: string) => send('DELETE', 'UserItems/Hidden', { pin });
+export const unhideAll = (pin?: string) => send('DELETE', 'UserItems/Hidden', { pin }).finally(invalidateHero);
 
 export const setPin = (newPin: string, currentPin?: string) => send('POST', 'UserItems/Hidden/Pin', { body: { NewPin: newPin, CurrentPin: currentPin } });
 

@@ -30,6 +30,7 @@
     }
 
     .catchUpOverview {
+        white-space: pre-line;
         display: -webkit-box;
         overflow: hidden;
         line-clamp: 8;

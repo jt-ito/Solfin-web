@@ -1,30 +1,33 @@
-// The cover: pictures and synopses of unwatched episodes.
-.spoilerGuarded:not(.spoilerRevealed) {
-    .cardImageContainer,
-    .listItemImage,
-    .listItem-overview,
-    .listItem-bottomoverview {
-        filter: blur(14px);
-        transition: filter 0.2s;
+// Only while the guard is on (the class on the body follows the account's setting)
+body.spoilerGuardOn {
+    // The cover: pictures and synopses of unwatched episodes.
+    .spoilerGuarded:not(.spoilerRevealed) {
+        .cardImageContainer,
+        .listItemImage,
+        .listItem-overview,
+        .listItem-bottomoverview {
+            filter: blur(14px);
+            transition: filter 0.2s;
+        }
     }
-}
 
-.itemDetailPage.spoilerGuardedPage:not(.spoilerRevealed) {
-    .overview,
-    .detailImageContainer {
-        filter: blur(14px);
-        transition: filter 0.2s;
+    .itemDetailPage.spoilerGuardedPage:not(.spoilerRevealed) {
+        .overview,
+        .detailImageContainer {
+            filter: blur(14px);
+            transition: filter 0.2s;
+        }
     }
-}
 
-// A mouse reveals what it points at.
-@media (hover: hover) {
-    .spoilerGuarded:hover .cardImageContainer,
-    .spoilerGuarded:hover .listItemImage,
-    .spoilerGuarded .listItem-overview:hover,
-    .spoilerGuarded .listItem-bottomoverview:hover,
-    .itemDetailPage.spoilerGuardedPage .overview:hover,
-    .itemDetailPage.spoilerGuardedPage .detailImageContainer:hover {
-        filter: none;
+    // A mouse reveals what it points at.
+    @media (hover: hover) {
+        .spoilerGuarded:hover .cardImageContainer,
+        .spoilerGuarded:hover .listItemImage,
+        .spoilerGuarded .listItem-overview:hover,
+        .spoilerGuarded .listItem-bottomoverview:hover,
+        .itemDetailPage.spoilerGuardedPage .overview:hover,
+        .itemDetailPage.spoilerGuardedPage .detailImageContainer:hover {
+            filter: none;
+        }
     }
 }

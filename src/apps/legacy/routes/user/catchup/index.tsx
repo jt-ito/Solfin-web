@@ -16,6 +16,7 @@ import {
     undismiss,
     type CatchUpItem
 } from 'scripts/catchUp';
+import { overviewText } from 'scripts/catchUpFormat';
 
 import './catchUp.scss';
 
@@ -155,7 +156,7 @@ const CatchUpPage: FC = () => {
                                     {current.ProductionYear ? ` (${current.ProductionYear})` : ''}
                                 </h3>
                                 <div className='catchUpType'>{globalize.translate(current.Type === 'Series' ? 'Series' : 'Movie')}</div>
-                                <p className='catchUpOverview'>{current.Overview}</p>
+                                <p className='catchUpOverview'>{overviewText(current.Overview)}</p>
                                 <LinkButton href={`#/details?id=${current.Id}`} className='button-link'>
                                     {globalize.translate('CatchUpDetails')}
                                 </LinkButton>

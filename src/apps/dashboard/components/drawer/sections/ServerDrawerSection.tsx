@@ -3,6 +3,7 @@ import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import LibraryAdd from '@mui/icons-material/LibraryAdd';
 import Palette from '@mui/icons-material/Palette';
+import Tune from '@mui/icons-material/Tune';
 import People from '@mui/icons-material/People';
 import PlayCircle from '@mui/icons-material/PlayCircle';
 import Settings from '@mui/icons-material/Settings';
@@ -74,6 +75,14 @@ const ServerDrawerSection = () => {
                         <Settings />
                     </ListItemIcon>
                     <ListItemText primary={globalize.translate('General')} />
+                </ListItemLink>
+            </ListItem>
+            <ListItem disablePadding>
+                <ListItemLink to='/dashboard/features'>
+                    <ListItemIcon>
+                        <Tune />
+                    </ListItemIcon>
+                    <ListItemText primary={globalize.translate('TabFeatures')} />
                 </ListItemLink>
             </ListItem>
             <ListItemLink to='/dashboard/branding'>

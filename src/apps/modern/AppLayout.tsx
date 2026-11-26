@@ -7,10 +7,12 @@ import { Outlet, useLocation } from 'react-router-dom';
 import AppBody from 'components/AppBody';
 import CustomCss from 'components/CustomCss';
 import OffsetAppBar from 'components/OffsetAppBar';
+import FeaturesLayout from 'components/featuresNav/FeaturesLayout';
 import ThemeCss from 'components/ThemeCss';
 import { useApi } from 'hooks/useApi';
 
 import AppToolbar from './components/AppToolbar';
+import ToolButtons from './components/AppToolbar/ToolButtons';
 import AppDrawer, { isDrawerPath } from './components/drawers/AppDrawer';
 import LibraryToolbar from './features/libraries/components/LibraryToolbar';
 import { LibraryProvider } from './features/libraries/hooks/useLibrary';
@@ -71,7 +73,9 @@ export const Component = () => {
                     }}
                 >
                     <AppBody>
-                        <Outlet />
+                        <FeaturesLayout tools={<ToolButtons />}>
+                            <Outlet />
+                        </FeaturesLayout>
                     </AppBody>
                 </Box>
             </Box>

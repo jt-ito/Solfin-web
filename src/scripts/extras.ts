@@ -5,6 +5,7 @@
 import Events from 'utils/events';
 
 import { currentSettings } from './settings/userSettings';
+import { isFeatureEnabled, onFeaturesChange, type FeatureKey } from './features';
 import { parseShortcuts, toProgressMode, type ProgressMode, type ShortcutMap } from './extrasFormat';
 
 export type ExtraFlag =
@@ -25,7 +26,17 @@ const key = (name: string) => `extras.${name}`;
 // Off unless listed: these change what is on screen without being asked (a picture-in-picture window, a lock in the header).
 const OFF_BY_DEFAULT: ExtraFlag[] = [ 'autoPip', 'privateLibraries' ];
 
+// Extras the administrator can switch off for everyone (see scripts/features.ts)
+const SERVER_SWITCH: Partial<Record<ExtraFlag, FeatureKey>> = {
+    randomButton: 'randomButton',
+    privateLibraries: 'privateLibraries',
+    externalLinkIcons: 'linkBadges'
+};
+
 export const getFlag = (name: ExtraFlag): boolean => {
+    const feature = SERVER_SWITCH[name];
+    if (feature && !isFeatureEnabled(feature)) return false;
+
     const stored = currentSettings.get(key(name));
     return stored === 'true' || stored === 'false' ? stored === 'true' : !OFF_BY_DEFAULT.includes(name);
 };
@@ -57,8 +68,10 @@ export const onExtrasChange = (handler: () => void): (() => void) => {
     const loaded = () => handler();
     Events.on(currentSettings, 'change', listener);
     Events.on(currentSettings, 'displayPrefsLoaded', loaded);
+    const stopFeatures = onFeaturesChange(handler);
     return () => {
         Events.off(currentSettings, 'change', listener);
         Events.off(currentSettings, 'displayPrefsLoaded', loaded);
+        stopFeatures();
     };
 };

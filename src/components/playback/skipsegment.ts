@@ -11,6 +11,7 @@ import dom from 'utils/dom';
 import globalize from 'lib/globalize';
 import * as userSettings from 'scripts/settings/userSettings';
 import focusManager from 'components/focusManager';
+import { isFeatureEnabled } from 'scripts/features';
 import layoutManager from 'components/layoutManager';
 
 interface ShowOptions {
@@ -75,6 +76,10 @@ class SkipSegment extends PlaybackSubscriber {
         if (this.skipElement && this.currentSegment) {
             this.skipElement.innerHTML = globalize.translate('MediaSegmentSkipPrompt', globalize.translate(`MediaSegmentType.${this.currentSegment.Type}`));
             this.skipElement.innerHTML += '<span class="material-icons skip_next" aria-hidden="true"></span>';
+            // Toridame server: tells a segment found by the detection from one that comes from chapters
+            if ((this.currentSegment as MediaSegmentDto & { Detected?: boolean }).Detected && isFeatureEnabled('detectedSegmentTag')) {
+                this.skipElement.innerHTML += `<span class="skip-button-badge">${globalize.translate('MediaSegmentDetected')}</span>`;
+            }
         }
     }
 

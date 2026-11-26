@@ -11,11 +11,13 @@ import {
     forgetPin,
     getHiddenContentInfo,
     getRememberedPin,
+    isHiddenContentEnabled,
     isLockedOut,
     isWrongPin,
     listHiddenContent,
     rememberPin,
     removePin,
+    setHiddenContentEnabled,
     setPin,
     unhideAll,
     unhideItem,
@@ -23,6 +25,8 @@ import {
     type HiddenContentInfo
 } from 'scripts/hiddenContent';
 import { describeEntry, groupHiddenContent } from 'scripts/hiddenContentGroups';
+
+import EnableToggle from './EnableToggle';
 
 import './hiddenContent.scss';
 
@@ -168,6 +172,12 @@ const HiddenContentPage: FC = () => {
                 <div className='verticalSection'>
                     <h2 className='sectionTitle'>{globalize.translate('HiddenContent')}</h2>
                     <div className='fieldDescription'>{globalize.translate('HiddenContentHelp')}</div>
+                    <EnableToggle
+                        label={globalize.translate('HiddenContentEnable')}
+                        help={globalize.translate('HiddenContentEnableHelp')}
+                        read={isHiddenContentEnabled}
+                        write={setHiddenContentEnabled}
+                    />
                     <div className='fieldDescription'>{globalize.translate('HiddenContentCount', info.Count.toString(), info.Limit.toString())}</div>
                 </div>
 
