@@ -17,10 +17,23 @@ It is meant to be used with the [Solfin](https://github.com/jt-ito/Solfin) serve
 - Settings → Playback → **Watch history**: don't save my watch history, clear Continue Watching, clear all watch history.
 - **Remove from Continue Watching** for a single item: in the three-dots menu on a video, and in the multi-select menu you get from a long-press on a card.
 
+**Look and navigation**
+- The **Nebula** theme is the default (the stock themes are still there), and the Solfin icon is used for the favicon, logo and install icons.
+- A **features sidebar** on the home screen holds the extras (who is watching, random title, SyncPlay, cast, Seerr, Catch Up, downloads, bookmarks, activity, hidden content and private libraries), shown only for the features the server has switched on.
+- **Settings** are grouped into cards (account, interface, watching, library, this app, administration, session), and each row says what is inside. The same idea is used for the pages inside, and for the **dashboard** sidebar (Server, Media, People, Plugins, Advanced) and its pages.
+- **Settings → Extras:** per-user options for the Solfin features. The playback ones (hold for 2x speed, picture-in-picture when you switch tabs) are under Settings → Playback.
+
+**Features** (the server's Features page decides which are available)
+- Catch Up, bookmarks, hidden content (with an optional PIN), private libraries, an activity feed, poster badges, the account switcher and a random-title button.
+- Seerr search and requests, and a downloads page for Sonarr/Radarr.
+- External ratings, where to watch and TMDb reviews on title pages.
+- A **spoiler guard** that blurs details of episodes you have not reached.
+
 **Home and settings**
 - Hide a library from the home page without removing access to it.
 - A toggle to sync display settings across devices.
 - Dashboard → Libraries → Display has the server options for post-scan subtitle extraction and the broken-stream warning (both off by default).
+- Subtitles in ASS format are redrawn from scratch after a seek or rewind, and saved preferences no longer come back with old values after a reload.
 - A guard for the dashboard crash caused by `r.map is not a function`.
 
 ## Building
@@ -65,4 +78,4 @@ The history starts from an unmodified Jellyfin web 12.4 snapshot, followed by th
 
 GPL-2.0, as for Jellyfin. See [LICENSE](LICENSE). Jellyfin is a trademark of its respective owners.
 
-The icon is modified from the [Jellyfin](https://jellyfin.org) icon (center shape replaced with a setting sun, colors changed) and is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The Solfin name and icon are not Jellyfin's. The icon is modified from the [Jellyfin](https://jellyfin.org) icon (center shape replaced with a setting sun, colors changed) and is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
