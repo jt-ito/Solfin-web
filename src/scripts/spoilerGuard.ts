@@ -5,7 +5,7 @@
 import * as userSettings from 'scripts/settings/userSettings';
 import Events from 'utils/events';
 
-import { isSpoilerGuarded } from './spoilerGuardFormat';
+import { isOwnPicture, isSpoilerGuarded } from './spoilerGuardFormat';
 
 import './spoilerGuard.scss';
 
@@ -28,6 +28,10 @@ Events.on(userSettings.currentSettings, 'change', (_event: unknown, name?: strin
 export const withSpoilerClass = (item: GuardableItem, classes: string): string =>
     shouldGuardSpoilers(item) ? `${classes} spoilerGuarded` : classes;
 
+/** The class for a picture the guard leaves alone, because it is not the item's own. */
+export const pictureClass = (item: { Id?: string | null }, imgUrl: string | null | undefined): string =>
+    isOwnPicture(item.Id, imgUrl) ? '' : ' spoilerSafeImage';
+
 const COVERED = '.listItem-overview, .listItem-bottomoverview, .itemDetailPage .overview, .itemDetailPage .detailImageContainer';
 
 let installed = false;
@@ -43,7 +47,7 @@ export const installSpoilerReveal = () => {
         const target = event.target as Element | null;
         const covered = target?.closest(COVERED);
         const guarded = covered?.closest('.spoilerGuarded:not(.spoilerRevealed), .spoilerGuardedPage:not(.spoilerRevealed)');
-        if (!guarded) return;
+        if (!guarded || covered?.querySelector('.spoilerSafeImage')) return;
 
         guarded.classList.add('spoilerRevealed');
         event.preventDefault();

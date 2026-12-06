@@ -86,7 +86,7 @@ const readValues = (config: ConfigWithFeatures): FeatureValues =>
 
 /** The name shown for the features: a preset when they match it exactly, otherwise the preset they started from, customized. */
 const describe = (base: PresetName, values: FeatureValues) => {
-    // The preset it started from wins when it still matches, since Toridame and Auto-detect have the same features
+    // The preset it started from wins when it still matches, since Solfin and Auto-detect have the same features
     const matching = !isCustomized(base, values) ? base : PRESET_NAMES.find(name => !isCustomized(name, values));
     return {
         preset: matching ?? base,

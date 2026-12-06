@@ -6,7 +6,7 @@ import { isWebLink, type MenuLinkData } from './customizationFormat';
 export interface Customization {
     MenuLinks: MenuLinkData[]
     PauseScreenEnabled: boolean
-    /** Which Toridame features the administrator switched on, by name; a missing name counts as on. */
+    /** Which Solfin features the administrator switched on, by name; a missing name counts as on. */
     Features: Record<string, boolean>
 }
 

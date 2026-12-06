@@ -5,13 +5,16 @@ import ChevronRight from '@mui/icons-material/ChevronRight';
 import React from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 
+import globalize from 'lib/globalize';
+
 type WidgetProps = {
     title: string;
     href: string;
+    help: string;
     children: React.ReactNode;
 };
 
-const Widget = ({ title, href, children }: WidgetProps) => {
+const Widget = ({ title, href, help, children }: WidgetProps) => {
     return (
         <Box>
             <Button
@@ -21,14 +24,17 @@ const Widget = ({ title, href, children }: WidgetProps) => {
                 color='inherit'
                 endIcon={<ChevronRight />}
                 sx={{
-                    marginTop: 1,
-                    marginBottom: 1
+                    marginTop: 1
                 }}
             >
                 <Typography variant='h3' component='span'>
                     {title}
                 </Typography>
             </Button>
+
+            <Typography variant='body2' color='text.secondary' sx={{ marginBottom: 1 }}>
+                {globalize.translate(help)}
+            </Typography>
 
             {children}
         </Box>

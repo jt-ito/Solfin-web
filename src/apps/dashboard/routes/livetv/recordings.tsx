@@ -196,6 +196,9 @@ export const Component = () => {
                     <Form method='POST' onSubmit={onSubmit}>
                         <Stack spacing={3}>
                             <Typography variant='h1'>{globalize.translate('HeaderDVR')}</Typography>
+                            <Typography color='text.secondary'>
+                                {globalize.translate('DashboardHelpDvr')}
+                            </Typography>
 
                             {(!isSubmitting && actionData?.isSaved) && (
                                 <Alert severity='success'>

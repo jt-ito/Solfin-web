@@ -1,0 +1,73 @@
+.settingsGroup {
+    margin-bottom: 1.8em;
+
+    h2 {
+        margin: 0 0 0.6em 0.8em;
+        font-size: 0.9em;
+        font-weight: 600;
+        opacity: 0.65;
+    }
+}
+
+.settingsCard {
+    overflow: hidden;
+    border: 1px solid rgba(127, 127, 127, 0.2);
+    border-radius: 0.8em;
+    background: rgba(127, 127, 127, 0.07);
+}
+
+.settingsCard .settingsRow {
+    display: flex;
+    align-items: center;
+    gap: 0.9em;
+    width: 100%;
+    margin: 0;
+    padding: 0.7em 1em;
+    border-radius: 0 !important;
+    color: inherit;
+    text-align: start;
+    text-decoration: none;
+    font-weight: normal;
+
+    & + .settingsRow {
+        border-top: 1px solid rgba(127, 127, 127, 0.15);
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: rgba(127, 127, 127, 0.14);
+    }
+}
+
+.settingsRowIcon {
+    flex: none;
+    box-sizing: content-box;
+    width: 1.25em;
+    height: 1.25em;
+    padding: 0.5em;
+    border-radius: 0.55em;
+    background: rgba(127, 127, 127, 0.14);
+}
+
+.settingsRowText {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+
+    b {
+        font-weight: 600;
+    }
+
+    span {
+        font-size: 0.85em;
+        opacity: 0.65;
+    }
+}
+
+.settingsRowChevron {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+    opacity: 0.5;
+}

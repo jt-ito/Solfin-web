@@ -12,6 +12,7 @@ const ServerPathWidget = () => {
         <Widget
             title={globalize.translate('HeaderPaths')}
             href='/dashboard/settings'
+            help='DashboardHelpPaths'
         >
             <List sx={{ bgcolor: 'background.paper' }}>
                 <StorageListItem

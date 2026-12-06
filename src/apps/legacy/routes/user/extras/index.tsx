@@ -91,42 +91,42 @@ const ExtrasPage: FC = () => {
             shouldAutoFocus
         >
             <div className='padded-left padded-right padded-bottom-page'>
-                <Stack spacing={3} sx={{ maxWidth: '40em', margin: '0 auto' }}>
+                <Stack spacing={3} className='settingsCards' sx={{ maxWidth: '40em', margin: '0 auto' }}>
                     <Typography variant='h2'>{globalize.translate('Extras')}</Typography>
                     <Typography variant='body2' color='text.secondary'>{globalize.translate('ExtrasHelp')}</Typography>
 
-                    <Typography variant='h3'>{globalize.translate('ExtrasRandom')}</Typography>
-                    <FlagRow name='randomButton' label={globalize.translate('ExtrasRandomEnable')} help={globalize.translate('ExtrasRandomHelp')} value={flags.randomButton} onChange={onFlag} />
-                    <FlagRow name='randomUnwatched' label={globalize.translate('ExtrasRandomUnwatched')} value={flags.randomUnwatched} onChange={onFlag} />
-                    <FormControl fullWidth>
-                        <Select value={randomType} onChange={onRandomType} size='small' aria-label={globalize.translate('ExtrasRandomType')}>
-                            <MenuItem value='all'>{globalize.translate('ExtrasRandomAll')}</MenuItem>
-                            <MenuItem value='Movie'>{globalize.translate('Movies')}</MenuItem>
-                            <MenuItem value='Series'>{globalize.translate('Shows')}</MenuItem>
-                        </Select>
-                    </FormControl>
+                    <Stack component='section' spacing={2} className='verticalSection'>
+                        <Typography variant='h3'>{globalize.translate('ExtrasRandom')}</Typography>
+                        <FlagRow name='randomButton' label={globalize.translate('ExtrasRandomEnable')} help={globalize.translate('ExtrasRandomHelp')} value={flags.randomButton} onChange={onFlag} />
+                        <FlagRow name='randomUnwatched' label={globalize.translate('ExtrasRandomUnwatched')} value={flags.randomUnwatched} onChange={onFlag} />
+                        <FormControl fullWidth hiddenLabel>
+                            <Select value={randomType} onChange={onRandomType} size='small' aria-label={globalize.translate('ExtrasRandomType')}>
+                                <MenuItem value='all'>{globalize.translate('ExtrasRandomAll')}</MenuItem>
+                                <MenuItem value='Movie'>{globalize.translate('Movies')}</MenuItem>
+                                <MenuItem value='Series'>{globalize.translate('Shows')}</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </Stack>
 
-                    <Typography variant='h3'>{globalize.translate('ExtrasDetails')}</Typography>
-                    <FlagRow name='watchProgress' label={globalize.translate('ExtrasWatchProgress')} help={globalize.translate('ExtrasWatchProgressHelp')} value={flags.watchProgress} onChange={onFlag} />
-                    <FormControl fullWidth>
-                        <Select value={progressMode} onChange={onProgressMode} size='small' aria-label={globalize.translate('ExtrasWatchProgressMode')}>
-                            <MenuItem value='percent'>{globalize.translate('ExtrasProgressPercent')}</MenuItem>
-                            <MenuItem value='watched'>{globalize.translate('ExtrasProgressWatched')}</MenuItem>
-                            <MenuItem value='remaining'>{globalize.translate('ExtrasProgressRemaining')}</MenuItem>
-                        </Select>
-                    </FormControl>
-                    <FlagRow name='coloredRatings' label={globalize.translate('ExtrasColoredRatings')} help={globalize.translate('ExtrasColoredRatingsHelp')} value={flags.coloredRatings} onChange={onFlag} />
-                    <FlagRow name='externalLinkIcons' label={globalize.translate('ExtrasLinkIcons')} help={globalize.translate('ExtrasLinkIconsHelp')} value={flags.externalLinkIcons} onChange={onFlag} />
-
-                    <Typography variant='h3'>{globalize.translate('ExtrasPlayback')}</Typography>
-                    <FlagRow name='holdSpeed' label={globalize.translate('ExtrasHoldSpeed')} help={globalize.translate('ExtrasHoldSpeedHelp')} value={flags.holdSpeed} onChange={onFlag} />
-                    <FlagRow name='autoPip' label={globalize.translate('ExtrasAutoPip')} help={globalize.translate('ExtrasAutoPipHelp')} value={flags.autoPip} onChange={onFlag} />
+                    <Stack component='section' spacing={2} className='verticalSection'>
+                        <Typography variant='h3'>{globalize.translate('ExtrasDetails')}</Typography>
+                        <FlagRow name='watchProgress' label={globalize.translate('ExtrasWatchProgress')} help={globalize.translate('ExtrasWatchProgressHelp')} value={flags.watchProgress} onChange={onFlag} />
+                        <FormControl fullWidth hiddenLabel>
+                            <Select value={progressMode} onChange={onProgressMode} size='small' aria-label={globalize.translate('ExtrasWatchProgressMode')}>
+                                <MenuItem value='percent'>{globalize.translate('ExtrasProgressPercent')}</MenuItem>
+                                <MenuItem value='watched'>{globalize.translate('ExtrasProgressWatched')}</MenuItem>
+                                <MenuItem value='remaining'>{globalize.translate('ExtrasProgressRemaining')}</MenuItem>
+                            </Select>
+                        </FormControl>
+                        <FlagRow name='coloredRatings' label={globalize.translate('ExtrasColoredRatings')} help={globalize.translate('ExtrasColoredRatingsHelp')} value={flags.coloredRatings} onChange={onFlag} />
+                        <FlagRow name='externalLinkIcons' label={globalize.translate('ExtrasLinkIcons')} help={globalize.translate('ExtrasLinkIconsHelp')} value={flags.externalLinkIcons} onChange={onFlag} />
+                    </Stack>
 
                     {isAdmin && (
-                        <>
+                        <Stack component='section' spacing={2} className='verticalSection'>
                             <Typography variant='h3'>{globalize.translate('ExtrasAdmin')}</Typography>
                             <FlagRow name='activeStreams' label={globalize.translate('ExtrasActiveStreams')} help={globalize.translate('ExtrasActiveStreamsHelp')} value={flags.activeStreams} onChange={onFlag} />
-                        </>
+                        </Stack>
                     )}
                 </Stack>
             </div>

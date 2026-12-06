@@ -1,6 +1,6 @@
 /**
- * The Toridame features an administrator can switch on or off for everyone, and the two presets that set them all:
- * "Jellyfin" (none of them) and "Toridame" (all of them). The switches live in the server configuration.
+ * The Solfin features an administrator can switch on or off for everyone, and the two presets that set them all:
+ * "Jellyfin" (none of them) and "Solfin" (all of them). The switches live in the server configuration.
  */
 import Events from 'utils/events';
 
@@ -50,7 +50,7 @@ const everything = (value: boolean) => Object.fromEntries(FEATURES.map(f => [ f.
 export const PRESETS: Record<PresetName, FeatureValues> = {
     jellyfin: everything(false),
     toridame: everything(true),
-    // The features are the same as Toridame's; what differs is that the settings are tuned to the machine
+    // The features are the same as Solfin's; what differs is that the settings are tuned to the machine
     auto: everything(true)
 };
 

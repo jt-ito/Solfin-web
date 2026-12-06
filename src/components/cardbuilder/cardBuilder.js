@@ -45,7 +45,7 @@ import {
 } from './utils/builder';
 import { getBackdropShape, getPortraitShape, getSquareShape } from './utils/shape';
 import { getCardImageUrl } from './utils/url';
-import { withSpoilerClass, shouldGuardSpoilers } from 'scripts/spoilerGuard';
+import { withSpoilerClass, shouldGuardSpoilers, pictureClass } from 'scripts/spoilerGuard';
 
 const enableFocusTransform = !browser.slow && !browser.edge;
 
@@ -973,7 +973,7 @@ function buildCard(index, item, apiClient, options) {
         childCount: item.ChildCount,
         tagName: tagName,
         itemType: item.Type
-    }));
+    })) + pictureClass(item, imgUrl);
 
     const positionTicksData = item.UserData?.PlaybackPositionTicks ? (' data-positionticks="' + item.UserData.PlaybackPositionTicks + '"') : '';
     const collectionIdData = options.collectionId ? (' data-collectionid="' + options.collectionId + '"') : '';

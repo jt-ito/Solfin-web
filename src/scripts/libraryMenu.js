@@ -703,7 +703,7 @@ let navDrawerInstance;
 let mainDrawerButton;
 let headerHomeButton;
 let currentDrawerType;
-let documentTitle = 'Toridame';
+let documentTitle = 'Solfin';
 let pageTitleElement;
 let headerBackButton;
 let headerUserButton;

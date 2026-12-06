@@ -72,6 +72,9 @@ export const Component = () => {
                             <Typography variant='h1'>
                                 {globalize.translate('ButtonResume')}
                             </Typography>
+                            <Typography color='text.secondary'>
+                                {globalize.translate('DashboardHelpResume')}
+                            </Typography>
 
                             {!isSubmitting && actionData?.isSaved && (
                                 <Alert severity='success'>

@@ -85,6 +85,10 @@ export const Component = () => {
                 ) : (
                     <Form method='POST'>
                         <Stack spacing={3}>
+                            <Box>
+                                <Typography variant='h1'>{globalize.translate('LabelMetadata')}</Typography>
+                                <Typography color='text.secondary'>{globalize.translate('DashboardHelpMetadata')}</Typography>
+                            </Box>
                             {!isSubmitting && actionData?.isSaved && (
                                 <Alert severity='success'>
                                     {globalize.translate('SettingsSaved')}

@@ -86,6 +86,10 @@ export const Component = () => {
                     <Alert severity='error'>{globalize.translate('HeaderError')}</Alert>
                 ) : (
                     <Stack spacing={3}>
+                        <Box>
+                            <Typography variant='h1'>{globalize.translate('LiveTV')}</Typography>
+                            <Typography color='text.secondary'>{globalize.translate('DashboardHelpLiveTv')}</Typography>
+                        </Box>
                         <Typography variant='h2'>{globalize.translate('HeaderTunerDevices')}</Typography>
 
                         <Button

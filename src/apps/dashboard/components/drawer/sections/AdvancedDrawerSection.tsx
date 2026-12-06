@@ -28,7 +28,7 @@ const AdvancedDrawerSection = () => {
                     <ListItemIcon>
                         <Lan />
                     </ListItemIcon>
-                    <ListItemText primary={globalize.translate('TabNetworking')} />
+                    <ListItemText primary={globalize.translate('TabNetworking')} secondary={globalize.translate('DashboardHelpNetworking')} />
                 </ListItemLink>
             </ListItem>
             <ListItem disablePadding>
@@ -36,7 +36,7 @@ const AdvancedDrawerSection = () => {
                     <ListItemIcon>
                         <VpnKey />
                     </ListItemIcon>
-                    <ListItemText primary={globalize.translate('HeaderApiKeys')} />
+                    <ListItemText primary={globalize.translate('HeaderApiKeys')} secondary={globalize.translate('DashboardHelpKeys')} />
                 </ListItemLink>
             </ListItem>
             <ListItem disablePadding>
@@ -44,7 +44,7 @@ const AdvancedDrawerSection = () => {
                     <ListItemIcon>
                         <Backup />
                     </ListItemIcon>
-                    <ListItemText primary={globalize.translate('HeaderBackups')} />
+                    <ListItemText primary={globalize.translate('HeaderBackups')} secondary={globalize.translate('DashboardHelpBackups')} />
                 </ListItemLink>
             </ListItem>
             <ListItem disablePadding>
@@ -52,7 +52,7 @@ const AdvancedDrawerSection = () => {
                     <ListItemIcon>
                         <Article />
                     </ListItemIcon>
-                    <ListItemText primary={globalize.translate('TabLogs')} />
+                    <ListItemText primary={globalize.translate('TabLogs')} secondary={globalize.translate('DashboardHelpLogs')} />
                 </ListItemLink>
             </ListItem>
             <ListItem disablePadding>
@@ -60,7 +60,7 @@ const AdvancedDrawerSection = () => {
                     <ListItemIcon>
                         <Schedule />
                     </ListItemIcon>
-                    <ListItemText primary={globalize.translate('TabScheduledTasks')} />
+                    <ListItemText primary={globalize.translate('TabScheduledTasks')} secondary={globalize.translate('DashboardHelpTasks')} />
                 </ListItemLink>
             </ListItem>
         </List>

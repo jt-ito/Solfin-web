@@ -36,6 +36,7 @@ const ServerInfoWidget = ({
         <Widget
             title={globalize.translate('TabServer')}
             href='/dashboard/settings'
+            help='DashboardHelpServerInfo'
         >
             <Stack spacing={2}>
                 <Paper sx={{

@@ -150,6 +150,9 @@ export const Component = () => {
                                 </Alert>
                             )}
                             <Typography variant='h1'>{globalize.translate('TabNetworking')}</Typography>
+                            <Typography color='text.secondary'>
+                                {globalize.translate('DashboardHelpNetworking')}
+                            </Typography>
 
                             <Stack spacing={3}>
                                 <Typography variant='h2'>{globalize.translate('HeaderServerAddressSettings')}</Typography>

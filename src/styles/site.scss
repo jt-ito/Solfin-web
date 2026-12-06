@@ -28,7 +28,7 @@
     animation: fadein 0.5s, splashGlow 1.6s ease-in-out 0.5s infinite alternate;
     width: 30%;
     height: 30%;
-    background-image: url(@jellyfin/ux-web/icon-transparent.png);
+    background-image: url(../assets/solfin/icon-transparent.png);
     background-position: center center;
     background-repeat: no-repeat;
     background-size: contain;
@@ -41,7 +41,7 @@
 @media screen
     and (min-device-width: 992px) {
     .splashLogo {
-        background-image: url(@jellyfin/ux-web/banner-light.png);
+        background-image: url(../assets/solfin/banner-light.png);
     }
 }
 
@@ -191,4 +191,27 @@ form {
 .margin-auto-y {
     margin-top: auto;
     margin-bottom: auto;
+}
+
+/* The settings pages: every group of options in its own card, like the settings menu. */
+.settingsCards {
+    > .verticalSection,
+    > .qualitySections > .verticalSection,
+    &.MuiStack-root > .MuiStack-root {
+        box-sizing: border-box;
+        margin-bottom: 1.5em;
+        padding: 1.1em 1.1em 0.4em;
+        border: 1px solid rgba(127, 127, 127, 0.2);
+        border-radius: 0.8em;
+        background: rgba(127, 127, 127, 0.07);
+
+        > h2:first-child {
+            margin-top: 0;
+        }
+    }
+
+    &.MuiStack-root > .MuiStack-root {
+        margin-bottom: 0;
+        padding-bottom: 1.1em;
+    }
 }

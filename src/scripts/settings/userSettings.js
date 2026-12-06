@@ -33,6 +33,12 @@ function onSaveTimeout() {
     const self = this;
     self.saveTimeout = null;
     self.currentApiClient.updateDisplayPreferences(DISPLAY_PREFERENCES_ID, self.displayPrefs, self.currentUserId, CLIENT_ID);
+    // The cached copy outlives a reload, so it has to be marked as changed or the old values come back
+    queryClient.setQueryData(getDisplayPreferencesQuery(undefined, {
+        displayPreferencesId: DISPLAY_PREFERENCES_ID,
+        client: CLIENT_ID,
+        userId: self.currentUserId
+    }).queryKey, self.displayPrefs);
 }
 
 function saveServerPreferences(instance) {

@@ -282,6 +282,7 @@ export const Component = () => {
         <TablePage
             id='serverActivityPage'
             title={globalize.translate('HeaderActivity')}
+            subtitle={globalize.translate('DashboardHelpActivity')}
             className='mainAnimatedPage type-interior'
             table={table}
             isError={isUsersError || isLogEntriesError}

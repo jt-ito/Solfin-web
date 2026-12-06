@@ -10,6 +10,7 @@ import { MILLISECONDS_PER_MINUTE } from 'constants/time';
 import { getEpisodeListSettings, setEpisodeListSetting } from 'components/episodeList/episodeListSettings';
 import confirm from 'components/confirm/confirm';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
+import { getFlag, setFlag } from 'scripts/extras';
 import { ID as STILL_WATCHING_ID, StillWatchingConfiguration, StillWatchingOptions } from 'plugins/stillWatching/constants';
 
 import appSettings from '../../scripts/settings/appSettings';
@@ -273,6 +274,12 @@ function loadForm(context, user, userSettings, systemInfo, apiClient) {
         }
     });
     context.querySelector('.chkDisableWatchHistory').checked = user.Configuration.DisableWatchHistory || false;
+    // These two are only kept for whoever is signed in
+    context.querySelectorAll('.fldPlayerExtra').forEach(field => {
+        field.classList.toggle('hide', userId !== loggedInUserId);
+    });
+    context.querySelector('.chkHoldSpeed').checked = getFlag('holdSpeed');
+    context.querySelector('.chkAutoPip').checked = getFlag('autoPip');
     context.querySelector('.chkRememberAudioSelections').checked = user.Configuration.RememberAudioSelections || false;
     context.querySelector('.chkRememberSubtitleSelections').checked = user.Configuration.RememberSubtitleSelections || false;
     context.querySelector('.chkExternalVideoPlayer').checked = appSettings.enableSystemExternalPlayers();
@@ -349,6 +356,10 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
         setEpisodeListSetting(control.getAttribute('data-episodelist'), control.type === 'checkbox' ? control.checked : control.value);
     });
     user.Configuration.DisableWatchHistory = context.querySelector('.chkDisableWatchHistory').checked;
+    if (user.Id === apiClient.getCurrentUserId()) {
+        setFlag('holdSpeed', context.querySelector('.chkHoldSpeed').checked);
+        setFlag('autoPip', context.querySelector('.chkAutoPip').checked);
+    }
     user.Configuration.RememberAudioSelections = context.querySelector('.chkRememberAudioSelections').checked;
     user.Configuration.RememberSubtitleSelections = context.querySelector('.chkRememberSubtitleSelections').checked;
     user.Configuration.CastReceiverId = context.querySelector('.selectChromecastVersion').value;

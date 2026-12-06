@@ -7,6 +7,8 @@ import type { CardOptions } from 'types/cardOptions';
 
 import { getDefaultText } from './cardBuilder';
 import { CardShape } from './utils/shape';
+import { pictureClass } from 'scripts/spoilerGuard';
+
 import { getCardImageUrl } from './utils/url';
 
 /**
@@ -57,7 +59,7 @@ export function buildCardImage(
     }
 
     return (
-        `<div class="card ${shape}Card">
+        `<div class="card ${shape}Card${pictureClass(item, imgUrl)}">
     <div class="cardBox">
         <div class="cardScalable">
             <div class="cardPadder cardPadder-${shape}">

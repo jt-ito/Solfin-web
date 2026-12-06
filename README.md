@@ -1,8 +1,8 @@
-# Toridame Web
+# Solfin Web
 
-The web client for **Toridame**, a personal fork of [Jellyfin](https://github.com/jellyfin/jellyfin-web) based on **Jellyfin web 12.4**. It is not affiliated with or endorsed by the Jellyfin project.
+The web client for **Solfin**, a personal fork of [Jellyfin](https://github.com/jellyfin/jellyfin-web) based on **Jellyfin web 12.4**. It is not affiliated with or endorsed by the Jellyfin project.
 
-It is meant to be used with the [Toridame](https://github.com/jt-ito/Toridame) server. Some features here need the server's changes (the watch history controls and the dashboard options).
+It is meant to be used with the [Solfin](https://github.com/jt-ito/Toridame) server. Some features here need the server's changes (the watch history controls and the dashboard options).
 
 ## What's different from stock Jellyfin web 12.4
 
@@ -13,7 +13,7 @@ It is meant to be used with the [Toridame](https://github.com/jt-ito/Toridame) s
 - A built-in **episode list** that floats over the player instead of taking the screen: season chips, an expandable preview per episode, play, played and favorite buttons, a version switcher, and optional spoiler blur. It can coexist with the InPlayerEpisodePreview plugin, and it can be turned off entirely. Its other options are under Settings → Playback.
 - The modern layout's player header keeps long titles on one line with an ellipsis.
 
-**Watch history** (needs the Toridame server)
+**Watch history** (needs the Solfin server)
 - Settings → Playback → **Watch history**: don't save my watch history, clear Continue Watching, clear all watch history.
 - **Remove from Continue Watching** for a single item: in the three-dots menu on a video, and in the multi-select menu you get from a long-press on a card.
 
@@ -64,3 +64,5 @@ The history starts from an unmodified Jellyfin web 12.4 snapshot, followed by th
 ## License
 
 GPL-2.0, as for Jellyfin. See [LICENSE](LICENSE). Jellyfin is a trademark of its respective owners.
+
+The icon is modified from the [Jellyfin](https://jellyfin.org) icon (center shape replaced with a setting sun, colors changed) and is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

@@ -63,6 +63,9 @@ export const Component = () => {
                             <Typography variant='h1'>
                                 {globalize.translate('TabStreaming')}
                             </Typography>
+                            <Typography color='text.secondary'>
+                                {globalize.translate('DashboardHelpStreaming')}
+                            </Typography>
 
                             {!isSubmitting && actionData?.isSaved && (
                                 <Alert severity='success'>

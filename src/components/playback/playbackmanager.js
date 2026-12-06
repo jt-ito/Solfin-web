@@ -45,6 +45,10 @@ const SEEK_COALESCE_MS = 250;
 // The server stops an idle transcode after about a minute, so a stream paused longer than this has to be started over.
 const STALE_TRANSCODE_PAUSE_MS = 45000;
 
+// While a restarted stream loads it reports 0, so the position it restarts from is shown until it is within this of it.
+const RESTART_HOLD_SLACK_TICKS = 100000000;
+const RESTART_HOLD_MAX_MS = 30000;
+
 function enableLocalPlaylistManagement(player) {
     if (player.getPlaylist) {
         return false;
@@ -1679,6 +1683,7 @@ export class PlaybackManager {
             const playerData = getPlayerData(player);
             clearTimeout(playerData.pendingSeekTimer);
             playerData.pendingSeekTicks = null;
+            playerData.restartHoldTicks = null;
 
             changeStream(player, ticks);
         };
@@ -1719,8 +1724,40 @@ export class PlaybackManager {
                 return;
             }
 
-            changeStream(player, getCurrentTicks(player), {});
+            const ticks = getCurrentTicks(player);
+            const playerData = getPlayerData(player);
+            playerData.restartHoldTicks = ticks;
+            playerData.restartHoldUntil = Date.now() + RESTART_HOLD_MAX_MS;
+
+            changeStream(player, ticks, {});
         };
+
+        // A phone suspends the page, and the video with it, when the app is swiped away. Coming back, a video that was
+        // playing is resumed at once, restarting the stream first when the server has long since dropped it, instead of
+        // waiting for the play button.
+        let hiddenAt = 0;
+        let playingOnHide = false;
+        document.addEventListener('visibilitychange', () => {
+            const player = self._currentPlayer;
+
+            if (document.hidden) {
+                playingOnHide = Boolean(player && enableLocalPlaylistManagement(player) && getPlayerData(player).streamInfo && !player.paused());
+                hiddenAt = Date.now();
+                return;
+            }
+
+            if (!playingOnHide || !player) return;
+            playingOnHide = false;
+
+            if (!enableLocalPlaylistManagement(player) || !player.paused()) return;
+
+            if (Date.now() - hiddenAt > STALE_TRANSCODE_PAUSE_MS && self.playMethod(player) === 'Transcode') {
+                console.debug('[playbackManager] back after a long time away, restarting the stream');
+                self.restartStream(player);
+            } else {
+                self.unpause(player);
+            }
+        });
 
         // Returns true if the player can seek using native client-side seeking functions
         function canPlayerSeek(player) {
@@ -2316,9 +2353,19 @@ export class PlaybackManager {
 
             let playerTime = Math.floor(10000 * (player).currentTime());
 
-            const streamInfo = getPlayerData(player).streamInfo;
+            const playerData = getPlayerData(player);
+            const streamInfo = playerData.streamInfo;
             if (streamInfo) {
-                playerTime += getPlayerData(player).streamInfo.transcodingOffsetTicks || 0;
+                playerTime += streamInfo.transcodingOffsetTicks || 0;
+            }
+
+            // A restarted stream has not loaded yet and reports 0: keep showing where it picks up.
+            if (playerData.restartHoldTicks != null) {
+                if (playerTime < playerData.restartHoldTicks - RESTART_HOLD_SLACK_TICKS && Date.now() < playerData.restartHoldUntil) {
+                    return playerData.restartHoldTicks;
+                }
+
+                playerData.restartHoldTicks = null;
             }
 
             return playerTime;

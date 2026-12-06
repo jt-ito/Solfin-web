@@ -108,16 +108,14 @@ export const Component = () => {
                             }
                         }}
                     >
-                        <Typography
-                            variant='h1'
-                            component='span'
-                            sx={{
-                                flexGrow: 1,
-                                verticalAlign: 'middle'
-                            }}
-                        >
-                            {globalize.translate('TabPlugins')}
-                        </Typography>
+                        <Box sx={{ flexGrow: 1 }}>
+                            <Typography variant='h1' component='span'>
+                                {globalize.translate('TabPlugins')}
+                            </Typography>
+                            <Typography color='text.secondary'>
+                                {globalize.translate('DashboardHelpPlugins')}
+                            </Typography>
+                        </Box>
 
                         <Button
                             component={Link}

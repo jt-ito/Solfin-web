@@ -6,8 +6,8 @@ import DrawerHeaderLink from 'apps/modern/components/drawers/DrawerHeaderLink';
 import ResponsiveDrawer, { ResponsiveDrawerProps } from 'components/ResponsiveDrawer';
 
 import ServerDrawerSection from './sections/ServerDrawerSection';
-import DevicesDrawerSection from './sections/DevicesDrawerSection';
-import LiveTvDrawerSection from './sections/LiveTvDrawerSection';
+import PeopleDrawerSection from './sections/PeopleDrawerSection';
+import MediaDrawerSection from './sections/MediaDrawerSection';
 import AdvancedDrawerSection from './sections/AdvancedDrawerSection';
 import PluginDrawerSection from './sections/PluginDrawerSection';
 
@@ -27,8 +27,8 @@ const AppDrawer: FC<ResponsiveDrawerProps> = ({
             </ListItem>
         </List>
         <ServerDrawerSection />
-        <DevicesDrawerSection />
-        <LiveTvDrawerSection />
+        <MediaDrawerSection />
+        <PeopleDrawerSection />
         <PluginDrawerSection />
         <AdvancedDrawerSection />
     </ResponsiveDrawer>

@@ -9,7 +9,7 @@ import { useSystemInfo } from 'hooks/useSystemInfo';
 import globalize from 'lib/globalize';
 import ListItemLink from 'components/ListItemLink';
 
-import appIcon from '@jellyfin/ux-web/icon-transparent.png';
+import appIcon from 'assets/solfin/icon-transparent.png';
 
 const DrawerHeaderLink = () => {
     const { data: systemInfo } = useSystemInfo();
@@ -26,7 +26,7 @@ const DrawerHeaderLink = () => {
                 />
             </ListItemIcon>
             <ListItemText
-                primary={systemInfo?.ServerName || 'Toridame'}
+                primary={systemInfo?.ServerName || 'Solfin'}
                 secondary={hasUpdate ?
                     globalize.translate('UpdateAvailableVersion', latestRelease?.version) :
                     getDisplayVersion(systemInfo?.Version)}

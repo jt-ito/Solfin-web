@@ -76,7 +76,7 @@ class SkipSegment extends PlaybackSubscriber {
         if (this.skipElement && this.currentSegment) {
             this.skipElement.innerHTML = globalize.translate('MediaSegmentSkipPrompt', globalize.translate(`MediaSegmentType.${this.currentSegment.Type}`));
             this.skipElement.innerHTML += '<span class="material-icons skip_next" aria-hidden="true"></span>';
-            // Toridame server: tells a segment found by the detection from one that comes from chapters
+            // Solfin server: tells a segment found by the detection from one that comes from chapters
             if ((this.currentSegment as MediaSegmentDto & { Detected?: boolean }).Detected && isFeatureEnabled('detectedSegmentTag')) {
                 this.skipElement.innerHTML += `<span class="skip-button-badge">${globalize.translate('MediaSegmentDetected')}</span>`;
             }

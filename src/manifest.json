@@ -1,8 +1,8 @@
 {
-    "name": "Toridame",
+    "name": "Solfin",
     "description": "Personal media server",
     "lang": "en-US",
-    "short_name": "Toridame",
+    "short_name": "Solfin",
     "start_url": "index.html#/home",
     "theme_color": "#0b0b0d",
     "background_color": "#0b0b0d",
@@ -10,23 +10,23 @@
     "icons": [
         {
             "sizes": "192x192",
-            "src": "assets/toridame/icon-192.png",
+            "src": "assets/solfin/icon-192.png",
             "type": "image/png"
         },
         {
             "sizes": "512x512",
-            "src": "assets/toridame/icon-512.png",
+            "src": "assets/solfin/icon-512.png",
             "type": "image/png"
         },
         {
             "sizes": "192x192",
-            "src": "assets/toridame/icon-maskable-192.png",
+            "src": "assets/solfin/icon-maskable-192.png",
             "type": "image/png",
             "purpose": "maskable"
         },
         {
             "sizes": "512x512",
-            "src": "assets/toridame/icon-maskable-512.png",
+            "src": "assets/solfin/icon-maskable-512.png",
             "type": "image/png",
             "purpose": "maskable"
         }

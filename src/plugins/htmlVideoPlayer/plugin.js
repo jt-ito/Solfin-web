@@ -990,6 +990,7 @@ export class HtmlVideoPlayer {
             videoElement.removeEventListener('click', this.onClick);
             videoElement.removeEventListener('dblclick', this.onDblClick);
             videoElement.removeEventListener('waiting', this.onWaiting);
+            videoElement.removeEventListener('seeking', this.onSeeking);
             videoElement.removeEventListener('error', this.onError); // bound in htmlMediaHelper
 
             resetSrc(videoElement);
@@ -1052,6 +1053,16 @@ export class HtmlVideoPlayer {
         }
 
         Events.trigger(this, 'timeupdate');
+    };
+
+    /**
+     * @private
+     */
+    onSeeking = () => {
+        // ASS lines are drawn ahead of time into a buffer of limited size. The renderer only tidies it once the seek has
+        // finished, and on a slow seek (phones) it draws at the new position first, leaves the buffer full and then skips
+        // the lines that follow. Starting empty avoids that.
+        this.#currentAssRenderer?.resetRenderAheadCache(false);
     };
 
     /**
@@ -1854,6 +1865,7 @@ export class HtmlVideoPlayer {
                 videoElement.addEventListener('click', this.onClick);
                 videoElement.addEventListener('dblclick', this.onDblClick);
                 videoElement.addEventListener('waiting', this.onWaiting);
+                videoElement.addEventListener('seeking', this.onSeeking);
                 if (options.backdropUrl) {
                     videoElement.poster = options.backdropUrl;
                 }

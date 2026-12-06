@@ -4,6 +4,7 @@ import globalize from 'lib/globalize';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { useVirtualFolders } from 'apps/dashboard/features/libraries/api/useVirtualFolders';
 import useLiveTasks from 'apps/dashboard/features/tasks/hooks/useLiveTasks';
 import { useStartTask } from 'apps/dashboard/features/tasks/api/useStartTask';
@@ -62,6 +63,10 @@ export const Component = () => {
                     <Alert severity='error'>{globalize.translate('LibrariesLoadError')}</Alert>
                 ) : (
                     <Stack spacing={3} mt={2}>
+                        <Box>
+                            <Typography variant='h1'>{globalize.translate('HeaderLibraries')}</Typography>
+                            <Typography color='text.secondary'>{globalize.translate('DashboardHelpLibraries')}</Typography>
+                        </Box>
                         <Stack direction='row' alignItems={'center'} spacing={1.5}>
                             <Button
                                 startIcon={<Add />}

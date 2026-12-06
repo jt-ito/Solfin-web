@@ -175,6 +175,7 @@ const UserProfiles = () => {
                         btnTitle='ButtonAddUser'
                         btnIcon='add'
                     />
+                    <p className='fieldDescription'>{globalize.translate('DashboardHelpUsers')}</p>
                 </div>
 
                 <div className='localUsers itemsContainer vertical-wrap'>

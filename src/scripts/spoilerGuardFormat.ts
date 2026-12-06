@@ -13,3 +13,10 @@ export const isSpoilerGuarded = (item: GuardableItem, enabled: boolean): boolean
     && item.Type === 'Episode'
     && !item.UserData?.Played
     && !item.UserData?.PlaybackPositionTicks;
+
+/**
+ * Whether the picture drawn for an item is its own (for an episode, a still that can give away the story).
+ * Series and season artwork is not, and stays visible.
+ */
+export const isOwnPicture = (itemId: string | null | undefined, imgUrl: string | null | undefined): boolean =>
+    Boolean(itemId && imgUrl?.includes(`/Items/${itemId}/`));

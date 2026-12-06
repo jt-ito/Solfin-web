@@ -23,7 +23,7 @@ import cardBuilder from '../cardbuilder/cardBuilder';
 import './listview.scss';
 import '../../elements/emby-ratingbutton/emby-ratingbutton';
 import '../../elements/emby-playstatebutton/emby-playstatebutton';
-import { withSpoilerClass } from 'scripts/spoilerGuard';
+import { withSpoilerClass, pictureClass } from 'scripts/spoilerGuard';
 
 function getIndex(item, options) {
     if (options.index === 'disc') {
@@ -286,6 +286,8 @@ export function getListViewHtml(options) {
             if (!clickEntireItem) {
                 imageClass += ' itemAction';
             }
+
+            imageClass += pictureClass(item, imgUrl);
 
             const imageAction = playOnImageClick ? ItemAction.Link : action;
 

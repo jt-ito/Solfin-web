@@ -12,6 +12,7 @@ const DevicesWidget = () => {
         <Widget
             title={globalize.translate('HeaderDevices')}
             href='/dashboard/devices'
+            help='DashboardHelpWidgetDevices'
         >
             <Stack direction='row' flexWrap='wrap' gap={2}>
                 {devices?.map(device => (

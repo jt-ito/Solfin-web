@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { isFeatureEnabled, onFeaturesChange, type FeatureKey } from 'scripts/features';
 
-/** Whether the administrator has a Toridame feature switched on; follows the server's answer once it arrives. */
+/** Whether the administrator has a Solfin feature switched on; follows the server's answer once it arrives. */
 export const useFeature = (name: FeatureKey): boolean => {
     const [ value, setValue ] = useState(() => isFeatureEnabled(name));
 

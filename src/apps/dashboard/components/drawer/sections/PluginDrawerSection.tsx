@@ -41,7 +41,7 @@ const PluginDrawerSection = () => {
                 <ListItemIcon>
                     <Extension />
                 </ListItemIcon>
-                <ListItemText primary={globalize.translate('TabPlugins')} />
+                <ListItemText primary={globalize.translate('TabPlugins')} secondary={globalize.translate('DashboardHelpPlugins')} />
             </ListItemLink>
 
             {pagesInfo?.map(pageInfo => (

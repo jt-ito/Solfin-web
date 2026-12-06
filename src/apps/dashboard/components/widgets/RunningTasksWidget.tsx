@@ -24,6 +24,7 @@ const RunningTasksWidget = ({ tasks }: RunningTasksWidgetProps) => {
         <Widget
             title={globalize.translate('HeaderRunningTasks')}
             href='/dashboard/tasks'
+            help='DashboardHelpRunningTasks'
         >
             <Paper sx={{ padding: 2 }}>
                 <Stack spacing={2} maxWidth={'330px'}>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isSpoilerGuarded } from './spoilerGuardFormat';
+import { isOwnPicture, isSpoilerGuarded } from './spoilerGuardFormat';
 
 describe('spoiler guard', () => {
     it('covers unwatched episodes only when switched on', () => {
@@ -18,5 +18,11 @@ describe('spoiler guard', () => {
         for (const Type of [ 'Movie', 'Series', 'Season', 'Audio' ]) {
             expect(isSpoilerGuarded({ Type, UserData: { Played: false } }, true)).toBe(false);
         }
+    });
+
+    it('only counts the picture of the item itself, not series artwork', () => {
+        expect(isOwnPicture('ep', '/Items/ep/Images/Primary?tag=1')).toBe(true);
+        expect(isOwnPicture('ep', '/Items/series/Images/Thumb?tag=1')).toBe(false);
+        expect(isOwnPicture('ep', undefined)).toBe(false);
     });
 });

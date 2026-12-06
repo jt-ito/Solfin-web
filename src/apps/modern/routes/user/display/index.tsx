@@ -56,7 +56,7 @@ export default function UserDisplayPreferences() {
                     onSubmit={handleSubmitForm}
                     style={{ margin: 'auto' }}
                 >
-                    <Stack spacing={4}>
+                    <Stack spacing={3} className='settingsCards'>
                         <LocalizationPreferences
                             onChange={handleFieldChange}
                             values={values}

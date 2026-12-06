@@ -24,3 +24,9 @@ $drawer-width: 240px;
         padding-top: 0 !important;
     }
 }
+
+// The drawer is rendered outside the page, so this hangs off the body class
+.dashboardDocument .MuiDrawer-paper .MuiListItemText-secondary {
+    font-size: 0.75rem;
+    line-height: 1.35;
+}

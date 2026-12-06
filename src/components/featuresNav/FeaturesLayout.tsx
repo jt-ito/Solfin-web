@@ -12,15 +12,15 @@ import ListItemText from '@mui/material/ListItemText';
 import type { Theme } from '@mui/material/styles';
 import Tooltip from '@mui/material/Tooltip';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import React, { type FC, type PropsWithChildren, type ReactNode, useCallback, useEffect, useReducer, useState } from 'react';
+import React, { type FC, type PropsWithChildren, type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import ListItemLink from 'components/ListItemLink';
 import { useApi } from 'hooks/useApi';
 import globalize from 'lib/globalize';
-import { isFeatureEnabled, onFeaturesChange } from 'scripts/features';
 
-import { FEATURE_ITEMS, hasSidebar } from './featuresNav';
+import { hasSidebar } from './featuresNav';
+import { useFeatureNavItems } from './useFeatureNavItems';
 
 const COLLAPSED_WIDTH = 72;
 const EXPANDED_WIDTH = 260;
@@ -31,20 +31,15 @@ interface FeaturesSidebarProps {
 }
 
 const FeaturesSidebar: FC<FeaturesSidebarProps> = ({ topOffset, tools }) => {
-    const { user } = useApi();
     const { pathname } = useLocation();
     const [ expanded, setExpanded ] = useState(false);
-    const [ , refresh ] = useReducer((count: number) => count + 1, 0);
-    useEffect(() => onFeaturesChange(refresh), []);
+    const items = useFeatureNavItems();
 
     const toggle = useCallback(() => setExpanded(previous => !previous), []);
     const collapse = useCallback(() => setExpanded(false), []);
 
     // Choosing something, like on the TV, puts the sidebar away again
     useEffect(collapse, [ pathname, collapse ]);
-
-    const isAdmin = Boolean(user?.Policy?.IsAdministrator);
-    const items = FEATURE_ITEMS.filter(item => (!item.feature || isFeatureEnabled(item.feature)) && (!item.adminOnly || isAdmin));
 
     return (
         <>

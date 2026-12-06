@@ -89,6 +89,9 @@ export const Component = () => {
                         <Typography variant='h1'>
                             {globalize.translate('TabLogs')}
                         </Typography>
+                        <Typography color='text.secondary'>
+                            {globalize.translate('DashboardHelpLogs')}
+                        </Typography>
 
                         {!isSubmitting && actionData?.isSaved && (
                             <Alert severity='success'>

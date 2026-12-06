@@ -12,6 +12,7 @@ import { useApi } from 'hooks/useApi';
 
 import SettingsButton from './SettingsButton';
 import SearchButton from './SearchButton';
+import RemotePlayButton from './RemotePlayButton';
 import ToolButtons from './ToolButtons';
 import UserViewNav from './userViews/UserViewNav';
 
@@ -41,12 +42,14 @@ const AppToolbar: FC<AppToolbarProps> = ({
 
     // With the sidebar on screen, its buttons are there and not here
     const inSidebar = hasRoom && Boolean(user) && hasSidebar(location.pathname);
+    // On a phone they are in the menu, but for casting, which stays here
+    const inDrawer = !hasRoom && isDrawerAvailable && Boolean(user);
 
     return (
         <BaseToolbar
             buttons={!isPublicPath && (
                 <>
-                    {!inSidebar && <ToolButtons />}
+                    {!inSidebar && (inDrawer ? <RemotePlayButton /> : <ToolButtons />)}
                     <SettingsButton />
                     <SearchButton />
                 </>

@@ -24,6 +24,7 @@ const ActivityLogWidget = () => {
         <Widget
             title={globalize.translate('HeaderActivity')}
             href='/dashboard/activity?useractivity=true'
+            help='DashboardHelpWidgetActivity'
         >
             {isPending ? (
                 <Stack spacing={2}>

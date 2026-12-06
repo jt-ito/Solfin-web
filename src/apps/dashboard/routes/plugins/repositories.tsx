@@ -72,6 +72,9 @@ export const Component = () => {
                 ) : (
                     <Stack spacing={3}>
                         <Typography variant='h1'>{globalize.translate('TabRepositories')}</Typography>
+                        <Typography color='text.secondary'>
+                            {globalize.translate('DashboardHelpRepositories')}
+                        </Typography>
 
                         <Button
                             sx={{ alignSelf: 'flex-start' }}

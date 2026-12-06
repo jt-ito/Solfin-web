@@ -107,6 +107,9 @@ export const Component = () => {
                                 </Alert>
                             )}
                             <Typography variant='h1'>{globalize.translate('Display')}</Typography>
+                            <Typography color='text.secondary'>
+                                {globalize.translate('DashboardHelpLibraryDisplay')}
+                            </Typography>
                             <TextField
                                 name={'DateAddedBehavior'}
                                 label={globalize.translate('LabelDateAddedBehavior')}

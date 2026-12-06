@@ -18,7 +18,7 @@ export const isNewerVersion = (latest?: string | null, current?: string | null) 
 };
 
 /**
- * Latest Toridame release, fetched from GitHub by the browser. Admins only, since only they can act on it.
+ * Latest Solfin release, fetched from GitHub by the browser. Admins only, since only they can act on it.
  * Fails quietly (no result) if GitHub is unreachable.
  */
 export const useLatestRelease = () => {

@@ -3,6 +3,7 @@ import Page from 'components/Page';
 import globalize from 'lib/globalize';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { getCategories, getTasksByCategory } from '../../features/tasks/utils/tasks';
 import Loading from 'components/loading/LoadingComponent';
 import Tasks from '../../features/tasks/components/Tasks';
@@ -26,6 +27,10 @@ export const Component = () => {
             <Box className='content-primary'>
                 <Box className='readOnlyContent'>
                     <Stack spacing={3} mt={2}>
+                        <Box>
+                            <Typography variant='h1'>{globalize.translate('TabScheduledTasks')}</Typography>
+                            <Typography color='text.secondary'>{globalize.translate('DashboardHelpTasks')}</Typography>
+                        </Box>
                         {categories.map(category => {
                             return <Tasks
                                 key={category}

@@ -1,5 +1,5 @@
 import type { UserDto } from '@jellyfin/sdk/lib/generated-client/models/user-dto';
-import React, { useEffect, useMemo, useState, type FC } from 'react';
+import React, { useEffect, useMemo, useState, type FC, type PropsWithChildren } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { showAccountSwitcher } from 'components/accountSwitcher/accountSwitcher';
@@ -19,8 +19,40 @@ import Dashboard from 'utils/dashboard';
 import shell from 'scripts/shell';
 import keyboardNavigation from 'scripts/keyboardNavigation';
 
+import { Icon, type IconName } from 'components/settingsMenu/icons';
+import 'components/settingsMenu/settings.scss';
+
+interface RowProps {
+    icon: IconName
+    title: string
+    help: string
+    href?: string
+    onClick?: () => void
+    className?: string
+}
+
+const Row: FC<RowProps> = ({ icon, title, help, href, onClick, className = '' }) => (
+    <LinkButton href={href} onClick={onClick} className={`settingsRow ${className}`}>
+        <Icon name={icon} className='settingsRowIcon' />
+        <span className='settingsRowText'>
+            <b>{globalize.translate(title)}</b>
+            <span>{globalize.translate(help)}</span>
+        </span>
+        <Icon name='chevron' className='settingsRowChevron' />
+    </LinkButton>
+);
+
+const Group: FC<PropsWithChildren<{ title: string, className?: string }>> = ({ title, className = '', children }) => (
+    <div className={`settingsGroup ${className}`}>
+        <h2>{title}</h2>
+        <div className='settingsCard'>{children}</div>
+    </div>
+);
+
 const UserSettingsPage: FC = () => {
     const catchUp = useFeature('catchUp');
+    const activityFeed = useFeature('activityFeed');
+    const arr = useFeature('arr');
     const bookmarks = useFeature('bookmarks');
     const accountSwitcher = useFeature('accountSwitcher');
     const badges = useFeature('posterBadges');
@@ -57,6 +89,7 @@ const UserSettingsPage: FC = () => {
 
     // gamepad toggle unavailable on EdgeUWP, and smoothscroll unavailable on non-TV layout
     const isControlsPageEmpty = !keyboardNavigation.canEnableGamepad() && !layoutManager.tv;
+    const isAdmin = Boolean(isLoggedInUser && user.Policy?.IsAdministrator);
 
     return (
         <Page
@@ -66,529 +99,70 @@ const UserSettingsPage: FC = () => {
             shouldAutoFocus
         >
             <div className='padded-left padded-right padded-bottom-page padded-top'>
-                <div
-                    className='readOnlyContent'
-                    style={{
-                        margin: '0 auto'
-                    }}
-                >
-                    <div className='verticalSection verticalSection-extrabottompadding'>
-                        <h2
-                            className='sectionTitle headerUsername'
-                            style={{
-                                paddingLeft: '0.25em'
-                            }}
-                        >
-                            {user.Name}
-                        </h2>
-
-                        <LinkButton
-                            href={`#/userprofile?userId=${userId}`}
-                            className='lnkUserProfile listItem-border'
-                            style={{
-                                display: 'block',
-                                margin: 0,
-                                padding: 0
-                            }}
-                        >
-                            <div className='listItem'>
-                                <span className='material-icons listItemIcon listItemIcon-transparent person' aria-hidden='true' />
-                                <div className='listItemBody'>
-                                    <div className='listItemBodyText'>
-                                        {globalize.translate('Profile')}
-                                    </div>
-                                </div>
-                            </div>
-                        </LinkButton>
-
+                <div className='readOnlyContent' style={{ margin: '0 auto' }}>
+                    <Group title={user.Name || globalize.translate('HeaderUser')}>
+                        <Row icon='user' title='Profile' help='SettingsHelpProfile' href={`#/userprofile?userId=${userId}`} className='lnkUserProfile' />
                         {isQuickConnectEnabled && (
-                            <LinkButton
-                                href={`#/quickconnect?userId=${userId}`}
-                                className='lnkQuickConnectPreferences listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent phonelink_lock' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('QuickConnect')}
-                                        </div>
-                                    </div>
-                                </div>
-                            </LinkButton>
+                            <Row icon='smartphone' title='QuickConnect' help='SettingsHelpQuickConnect' href={`#/quickconnect?userId=${userId}`} className='lnkQuickConnectPreferences' />
                         )}
+                    </Group>
 
-                        <LinkButton
-                            href={`#/mypreferencesdisplay?userId=${userId}`}
-                            className='lnkDisplayPreferences listItem-border'
-                            style={{
-                                display: 'block',
-                                margin: 0,
-                                padding: 0
-                            }}
-                        >
-                            <div className='listItem'>
-                                <span className='material-icons listItemIcon listItemIcon-transparent tv' aria-hidden='true' />
-                                <div className='listItemBody'>
-                                    <div className='listItemBodyText'>
-                                        {globalize.translate('Display')}
-                                    </div>
-                                </div>
-                            </div>
-                        </LinkButton>
+                    <Group title={globalize.translate('SettingsGroupInterface')}>
+                        <Row icon='palette' title='Display' help='SettingsHelpDisplay' href={`#/mypreferencesdisplay?userId=${userId}`} className='lnkDisplayPreferences' />
+                        <Row icon='house' title='Home' help='SettingsHelpHome' href={`#/mypreferenceshome?userId=${userId}`} className='lnkHomePreferences' />
+                        {badges && <Row icon='tag' title='BadgesHeader' help='SettingsHelpBadges' href='#/badges' className='lnkBadges' />}
+                        <Row icon='sliders' title='Extras' help='SettingsHelpExtras' href='#/extras' className='lnkExtras' />
+                    </Group>
 
-                        <LinkButton
-                            href={`#/mypreferenceshome?userId=${userId}`}
-                            className='lnkHomePreferences listItem-border'
-                            style={{
-                                display: 'block',
-                                margin: 0,
-                                padding: 0
-                            }}
-                        >
-                            <div className='listItem'>
-                                <span className='material-icons listItemIcon listItemIcon-transparent home' aria-hidden='true' />
-                                <div className='listItemBody'>
-                                    <div className='listItemBodyText'>
-                                        {globalize.translate('Home')}
-                                    </div>
-                                </div>
-                            </div>
-                        </LinkButton>
-
-                        {catchUp && (
-                            <LinkButton
-                                href='#/catchup'
-                                className='lnkCatchUp listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent swipe' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('CatchUp')}
-                                        </div>
-                                    </div>
-                                </div>
-                            </LinkButton>
-                        )}
-
-                        <LinkButton
-                            href='#/activity'
-                            className='lnkActivity listItem-border'
-                            style={{
-                                display: 'block',
-                                margin: 0,
-                                padding: 0
-                            }}
-                        >
-                            <div className='listItem'>
-                                <span className='material-icons listItemIcon listItemIcon-transparent groups' aria-hidden='true' />
-                                <div className='listItemBody'>
-                                    <div className='listItemBodyText'>
-                                        {globalize.translate('ActivityFeed')}
-                                    </div>
-                                </div>
-                            </div>
-                        </LinkButton>
-
-                        <LinkButton
-                            href='#/extras'
-                            className='lnkExtras listItem-border'
-                            style={{
-                                display: 'block',
-                                margin: 0,
-                                padding: 0
-                            }}
-                        >
-                            <div className='listItem'>
-                                <span className='material-icons listItemIcon listItemIcon-transparent tune' aria-hidden='true' />
-                                <div className='listItemBody'>
-                                    <div className='listItemBodyText'>
-                                        {globalize.translate('Extras')}
-                                    </div>
-                                </div>
-                            </div>
-                        </LinkButton>
-
-                        {bookmarks && (
-                            <LinkButton
-                                href='#/bookmarks'
-                                className='lnkBookmarks listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent bookmarks' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('Bookmarks')}
-                                        </div>
-                                    </div>
-                                </div>
-                            </LinkButton>
-                        )}
-
-                        <LinkButton
-                            href='#/shortcuts'
-                            className='lnkShortcuts listItem-border'
-                            style={{
-                                display: 'block',
-                                margin: 0,
-                                padding: 0
-                            }}
-                        >
-                            <div className='listItem'>
-                                <span className='material-icons listItemIcon listItemIcon-transparent keyboard_command_key' aria-hidden='true' />
-                                <div className='listItemBody'>
-                                    <div className='listItemBodyText'>
-                                        {globalize.translate('ExtrasShortcuts')}
-                                    </div>
-                                </div>
-                            </div>
-                        </LinkButton>
-
-                        {badges && (
-                            <LinkButton
-                                href='#/badges'
-                                className='lnkBadges listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent sell' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('BadgesHeader')}
-                                        </div>
-                                    </div>
-                                </div>
-                            </LinkButton>
-                        )}
-
-                        {hiddenContent && (
-                            <LinkButton
-                                href='#/hiddencontent'
-                                className='lnkHiddenContent listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent visibility_off' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('HiddenContent')}
-                                        </div>
-                                    </div>
-                                </div>
-                            </LinkButton>
-                        )}
-
-                        {privateLibraries && (
-                            <LinkButton
-                                href='#/privatelibraries'
-                                className='lnkPrivateLibraries listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent lock' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('PrivateLibraries')}
-                                        </div>
-                                    </div>
-                                </div>
-                            </LinkButton>
-                        )}
-
-                        {isLoggedInUser && user.Policy?.IsAdministrator && (
-                            <LinkButton
-                                href='#/arr'
-                                className='lnkArr listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent download' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('ArrDownloads')}
-                                        </div>
-                                    </div>
-                                </div>
-                            </LinkButton>
-                        )}
-
-                        <LinkButton
-                            href={`#/mypreferencesplayback?userId=${userId}`}
-                            className='lnkPlaybackPreferences listItem-border'
-                            style={{
-                                display: 'block',
-                                margin: 0,
-                                padding: 0
-                            }}
-                        >
-                            <div className='listItem'>
-                                <span className='material-icons listItemIcon listItemIcon-transparent play_circle_filled' aria-hidden='true' />
-                                <div className='listItemBody'>
-                                    <div className='listItemBodyText'>
-                                        {globalize.translate('TitlePlayback')}
-                                    </div>
-                                </div>
-                            </div>
-                        </LinkButton>
-
-                        <LinkButton
-                            href={`#/mypreferencessubtitles?userId=${userId}`}
-                            className='lnkSubtitlePreferences listItem-border'
-                            style={{
-                                display: 'block',
-                                margin: 0,
-                                padding: 0
-                            }}
-                        >
-                            <div className='listItem'>
-                                <span className='material-icons listItemIcon listItemIcon-transparent closed_caption' aria-hidden='true' />
-                                <div className='listItemBody'>
-                                    <div className='listItemBodyText'>
-                                        {globalize.translate('Subtitles')}
-                                    </div>
-                                </div>
-                            </div>
-                        </LinkButton>
-
-                        {appHost.supports(AppFeature.DownloadManagement) && (
-                            <LinkButton
-                                onClick={shell.openDownloadManager}
-                                className='downloadManager listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent download' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('DownloadManager')}
-                                        </div>
-                                    </div>
-                                </div>
-                            </LinkButton>
-                        )}
-
-                        {appHost.supports(AppFeature.ClientSettings) && (
-                            <LinkButton
-                                onClick={shell.openClientSettings}
-                                className='clientSettings listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent devices_other' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('ClientSettings')}
-                                        </div>
-                                    </div>
-                                </div>
-                            </LinkButton>
-                        )}
-
+                    <Group title={globalize.translate('SettingsGroupWatching')}>
+                        <Row icon='play' title='TitlePlayback' help='SettingsHelpPlayback' href={`#/mypreferencesplayback?userId=${userId}`} className='lnkPlaybackPreferences' />
+                        <Row icon='captions' title='Subtitles' help='SettingsHelpSubtitles' href={`#/mypreferencessubtitles?userId=${userId}`} className='lnkSubtitlePreferences' />
+                        <Row icon='keyboard' title='ExtrasShortcuts' help='SettingsHelpShortcuts' href='#/shortcuts' className='lnkShortcuts' />
                         {isLoggedInUser && !browser.mobile && !isControlsPageEmpty && (
-                            <LinkButton
-                                href={`#/mypreferencescontrols?userId=${userId}`}
-                                className='lnkControlsPreferences listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent keyboard' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('Controls')}
-                                        </div>
-                                    </div>
-                                </div>
-                            </LinkButton>
+                            <Row icon='gamepad' title='Controls' help='SettingsHelpControls' href={`#/mypreferencescontrols?userId=${userId}`} className='lnkControlsPreferences' />
                         )}
-                    </div>
+                    </Group>
 
-                    {isLoggedInUser && user.Policy?.IsAdministrator && !layoutManager.tv && (
-                        <div className='adminSection verticalSection verticalSection-extrabottompadding'>
-                            <h2
-                                className='sectionTitle headerUsername'
-                                style={{
-                                    paddingLeft: '0.25em'
-                                }}
-                            >
-                                {globalize.translate('HeaderAdmin')}
-                            </h2>
+                    <Group title={globalize.translate('SettingsGroupLibrary')}>
+                        {catchUp && <Row icon='catchUp' title='CatchUp' help='SettingsHelpCatchUp' href='#/catchup' className='lnkCatchUp' />}
+                        {bookmarks && <Row icon='bookmark' title='Bookmarks' help='SettingsHelpBookmarks' href='#/bookmarks' className='lnkBookmarks' />}
+                        {activityFeed && <Row icon='activity' title='ActivityFeed' help='SettingsHelpActivity' href='#/activity' className='lnkActivity' />}
+                        {hiddenContent && <Row icon='eyeOff' title='HiddenContent' help='SettingsHelpHidden' href='#/hiddencontent' className='lnkHiddenContent' />}
+                        {privateLibraries && <Row icon='lock' title='PrivateLibraries' help='SettingsHelpPrivate' href='#/privatelibraries' className='lnkPrivateLibraries' />}
+                        {arr && isAdmin && <Row icon='download' title='ArrDownloads' help='SettingsHelpArr' href='#/arr' className='lnkArr' />}
+                    </Group>
 
-                            <LinkButton
-                                href='#/dashboard'
-                                className='listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent dashboard' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('TabDashboard')}
-                                        </div>
-                                    </div>
-                                </div>
-                            </LinkButton>
+                    {(appHost.supports(AppFeature.DownloadManagement) || appHost.supports(AppFeature.ClientSettings)) && (
+                        <Group title={globalize.translate('SettingsGroupApp')}>
+                            {appHost.supports(AppFeature.DownloadManagement) && (
+                                <Row icon='download' title='DownloadManager' help='SettingsHelpDownloads' onClick={shell.openDownloadManager} className='downloadManager' />
+                            )}
+                            {appHost.supports(AppFeature.ClientSettings) && (
+                                <Row icon='devices' title='ClientSettings' help='SettingsHelpClient' onClick={shell.openClientSettings} className='clientSettings' />
+                            )}
+                        </Group>
+                    )}
 
-                            <LinkButton
-                                href='#/metadata'
-                                className='listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent mode_edit' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('MetadataManager')}
-                                        </div>
-                                    </div>
-                                </div>
-                            </LinkButton>
-                        </div>
+                    {isAdmin && !layoutManager.tv && (
+                        <Group title={globalize.translate('HeaderAdmin')} className='adminSection'>
+                            <Row icon='dashboard' title='TabDashboard' help='SettingsHelpDashboard' href='#/dashboard' />
+                            <Row icon='pencil' title='MetadataManager' help='SettingsHelpMetadata' href='#/metadata' />
+                        </Group>
                     )}
 
                     {isLoggedInUser && (
-                        <div className='userSection verticalSection verticalSection-extrabottompadding'>
-                            <h2
-                                className='sectionTitle headerUsername'
-                                style={{
-                                    paddingLeft: '0.25em'
-                                }}
-                            >
-                                {globalize.translate('HeaderUser')}
-                            </h2>
-
+                        <Group title={globalize.translate('SettingsGroupSession')} className='userSection'>
                             {appHost.supports(AppFeature.MultiServer) && (
-                                <LinkButton
-                                    onClick={Dashboard.selectServer}
-                                    className='selectServer listItem-border'
-                                    style={{
-                                        display: 'block',
-                                        margin: 0,
-                                        padding: 0
-                                    }}
-                                >
-                                    <div className='listItem'>
-                                        <span className='material-icons listItemIcon listItemIcon-transparent storage' aria-hidden='true' />
-                                        <div className='listItemBody'>
-                                            <div className='listItemBodyText'>
-                                                {globalize.translate('SelectServer')}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </LinkButton>
+                                <Row icon='server' title='SelectServer' help='SettingsHelpServer' onClick={Dashboard.selectServer} className='selectServer' />
                             )}
-
                             {accountSwitcher && (
-                                <LinkButton
-                                    onClick={showAccountSwitcher}
-                                    className='btnSwitchAccount listItem-border'
-                                    style={{
-                                        display: 'block',
-                                        margin: 0,
-                                        padding: 0
-                                    }}
-                                >
-                                    <div className='listItem'>
-                                        <span className='material-icons listItemIcon listItemIcon-transparent switch_account' aria-hidden='true' />
-                                        <div className='listItemBody'>
-                                            <div className='listItemBodyText'>
-                                                {globalize.translate('SwitchAccount')}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </LinkButton>
+                                <Row icon='users' title='SwitchAccount' help='SettingsHelpSwitch' onClick={showAccountSwitcher} className='btnSwitchAccount' />
                             )}
-
-                            <LinkButton
-                                onClick={Dashboard.logout}
-                                className='btnLogout listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent exit_to_app' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('ButtonSignOut')}
-                                        </div>
-                                    </div>
-                                </div>
-                            </LinkButton>
-
+                            <Row icon='logOut' title='ButtonSignOut' help='SettingsHelpSignOut' onClick={Dashboard.logout} className='btnLogout' />
                             {appHost.supports(AppFeature.ExitMenu) && (
-                                <LinkButton
-                                    onClick={appHost.exit}
-                                    className='exitApp listItem-border'
-                                    style={{
-                                        display: 'block',
-                                        margin: 0,
-                                        padding: 0
-                                    }}
-                                >
-                                    <div className='listItem'>
-                                        <span className='material-icons listItemIcon listItemIcon-transparent close' aria-hidden='true' />
-                                        <div className='listItemBody'>
-                                            <div className='listItemBodyText'>
-                                                {globalize.translate('ButtonExitApp')}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </LinkButton>
+                                <Row icon='power' title='ButtonExitApp' help='SettingsHelpExit' onClick={appHost.exit} className='exitApp' />
                             )}
-                        </div>
+                        </Group>
                     )}
                 </div>
             </div>

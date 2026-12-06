@@ -24,6 +24,7 @@ const AlertsLogWidget = () => {
         <Widget
             title={globalize.translate('Alerts')}
             href='/dashboard/activity?useractivity=false'
+            help='DashboardHelpAlerts'
         >
             <List sx={{ bgcolor: 'background.paper' }}>
                 {alerts?.Items?.map(entry => (
