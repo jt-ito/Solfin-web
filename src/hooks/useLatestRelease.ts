@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useApi } from './useApi';
 
-const LATEST_RELEASE_URL = 'https://api.github.com/repos/jt-ito/Toridame/releases/latest';
+const LATEST_RELEASE_URL = 'https://api.github.com/repos/jt-ito/Solfin/releases/latest';
 
 const parse = (version?: string | null) => (version ?? '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
 

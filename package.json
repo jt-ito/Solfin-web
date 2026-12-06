@@ -2,7 +2,7 @@
   "name": "jellyfin-web",
   "version": "12.4.1",
   "description": "Web interface for Jellyfin",
-  "repository": "https://github.com/jt-ito/Toridame-web",
+  "repository": "https://github.com/jt-ito/Solfin-web",
   "license": "GPL-2.0-or-later",
   "devDependencies": {
     "@babel/core": "7.29.7",

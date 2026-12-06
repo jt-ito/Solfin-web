@@ -2,7 +2,7 @@
 
 The web client for **Solfin**, a personal fork of [Jellyfin](https://github.com/jellyfin/jellyfin-web) based on **Jellyfin web 12.4**. It is not affiliated with or endorsed by the Jellyfin project.
 
-It is meant to be used with the [Solfin](https://github.com/jt-ito/Toridame) server. Some features here need the server's changes (the watch history controls and the dashboard options).
+It is meant to be used with the [Solfin](https://github.com/jt-ito/Solfin) server. Some features here need the server's changes (the watch history controls and the dashboard options).
 
 ## What's different from stock Jellyfin web 12.4
 
