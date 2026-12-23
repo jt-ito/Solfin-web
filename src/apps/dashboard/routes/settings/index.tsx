@@ -46,6 +46,7 @@ type ServerConfigurationWithMaintenance = {
     TmdbReviewsEnabled?: boolean;
     TmdbApiKey?: string;
     ArrEnabled?: boolean;
+    ArchiveOnDeleteEnabled?: boolean;
     SonarrUrl?: string;
     SonarrApiKey?: string;
     RadarrUrl?: string;
@@ -89,6 +90,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     maintenance.SearchAliases = formData.get('SearchAliases')?.toString() ?? '';
     maintenance.PauseScreenEnabled = formData.get('PauseScreenEnabled')?.toString() === 'on';
     maintenance.ArrEnabled = formData.get('ArrEnabled')?.toString() === 'on';
+    maintenance.ArchiveOnDeleteEnabled = formData.get('ArchiveOnDeleteEnabled')?.toString() === 'on';
     for (const field of [ 'SonarrUrl', 'SonarrApiKey', 'RadarrUrl', 'RadarrApiKey' ] as const) {
         maintenance[field] = formData.get(field)?.toString().trim() ?? '';
     }
@@ -508,6 +510,24 @@ export const Component = () => {
                                 helperText={globalize.translate('LabelArrApiKeyHelp')}
                                 defaultValue={maintenance.RadarrApiKey}
                             />
+
+                            <Typography variant='h2'>{globalize.translate('HeaderArchive')}</Typography>
+
+                            <Typography variant='body2' color='text.secondary'>
+                                {globalize.translate('ArchiveOnDeleteHelp')}
+                            </Typography>
+
+                            <FormControl>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            name='ArchiveOnDeleteEnabled'
+                                            defaultChecked={maintenance.ArchiveOnDeleteEnabled}
+                                        />
+                                    }
+                                    label={globalize.translate('ArchiveOnDeleteEnable')}
+                                />
+                            </FormControl>
 
                             <Typography variant='h2'>{globalize.translate('HeaderMaintenance')}</Typography>
 

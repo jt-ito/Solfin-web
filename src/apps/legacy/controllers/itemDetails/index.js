@@ -271,11 +271,11 @@ function renderVideoSelections(page, mediaSources) {
     }).join('');
     select.setAttribute('disabled', 'disabled');
 
-    if (tracks.length) {
-        page.querySelector('.selectVideoContainer').classList.remove('hide');
-    } else {
-        page.querySelector('.selectVideoContainer').classList.add('hide');
+    if (!tracks.length) {
+        select.innerHTML = `<option value="-1">${escapeHtml(globalize.translate('NoVideoTrack'))}</option>`;
     }
+
+    page.querySelector('.selectVideoContainer').classList.remove('hide');
 }
 
 function renderAudioSelections(page, mediaSources) {
@@ -299,11 +299,12 @@ function renderAudioSelections(page, mediaSources) {
         select.setAttribute('disabled', 'disabled');
     }
 
-    if (tracks.length) {
-        page.querySelector('.selectAudioContainer').classList.remove('hide');
-    } else {
-        page.querySelector('.selectAudioContainer').classList.add('hide');
+    // Without a track no value is sent, which leaves the choice to the player as before
+    if (!tracks.length) {
+        select.innerHTML = `<option value="">${escapeHtml(globalize.translate('NoAudioTrack'))}</option>`;
     }
+
+    page.querySelector('.selectAudioContainer').classList.remove('hide');
 }
 
 function renderSubtitleSelections(page, mediaSources) {
@@ -318,7 +319,8 @@ function renderSubtitleSelections(page, mediaSources) {
     const selectedId = mediaSource.DefaultSubtitleStreamIndex == null ? -1 : mediaSource.DefaultSubtitleStreamIndex;
 
     let selected = selectedId === -1 ? ' selected' : '';
-    select.innerHTML = '<option value="-1">' + globalize.translate('Off') + '</option>' + tracks.map(function (v) {
+    const offLabel = globalize.translate(tracks.length ? 'Off' : 'NoSubtitleTrack');
+    select.innerHTML = '<option value="-1">' + offLabel + '</option>' + tracks.map(function (v) {
         selected = v.Index === selectedId ? ' selected' : '';
         return `<option value="${v.Index}" ${selected}>${escapeHtml(v.DisplayTitle)}</option>`;
     }).join('');
@@ -329,11 +331,7 @@ function renderSubtitleSelections(page, mediaSources) {
         select.setAttribute('disabled', 'disabled');
     }
 
-    if (tracks.length) {
-        page.querySelector('.selectSubtitlesContainer').classList.remove('hide');
-    } else {
-        page.querySelector('.selectSubtitlesContainer').classList.add('hide');
-    }
+    page.querySelector('.selectSubtitlesContainer').classList.remove('hide');
 }
 
 function reloadPlayButtons(page, item) {

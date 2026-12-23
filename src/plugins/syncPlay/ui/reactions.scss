@@ -1,0 +1,95 @@
+.syncPlayReactions {
+    position: fixed;
+    right: 1em;
+    bottom: 11em; // above the playback controls
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.6em;
+    pointer-events: none; // only what can be pressed takes clicks
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        color: #fff;
+        background: transparent;
+        cursor: pointer;
+        font: inherit;
+        pointer-events: auto;
+    }
+
+    svg {
+        width: 1.4em;
+        height: 1.4em;
+    }
+}
+
+.syncPlayReactionsToggle.syncPlayReactionsToggle {
+    width: 3em;
+    height: 3em;
+    border-radius: 50%;
+    background: rgba(20, 20, 24, 0.85);
+}
+
+.syncPlayReactionsPanel,
+.syncPlayReactionsBubble {
+    background: rgba(20, 20, 24, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1em;
+    color: #fff;
+}
+
+.syncPlayReactionsPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    padding: 0.6em;
+    max-height: 50vh;
+    overflow-y: auto;
+    pointer-events: auto;
+
+    .syncPlayReactionsMute {
+        justify-content: flex-start;
+        gap: 0.6em;
+        padding: 0.45em 0.6em;
+        border-radius: 0.7em;
+    }
+}
+
+.syncPlayReactionsEmojis {
+    display: grid;
+    grid-template-columns: repeat(4, 2.8em);
+
+    button {
+        height: 2.8em;
+        font-size: 1em;
+        border-radius: 0.7em;
+    }
+}
+
+.syncPlayReactionsBubble {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.3em 0.9em;
+    animation: syncPlayReactionIn 0.25s ease-out;
+}
+
+.syncPlayReactionsEmoji {
+    font-size: 1.8em;
+}
+
+@keyframes syncPlayReactionIn {
+    from {
+        opacity: 0;
+        transform: translateY(1em);
+    }
+}
+
+.syncPlayReactions.syncPlayReactions button:hover,
+.syncPlayReactions.syncPlayReactions button:focus-visible {
+    background: rgba(139, 92, 246, 0.35);
+}

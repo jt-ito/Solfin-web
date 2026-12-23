@@ -29,7 +29,7 @@ export const getCustomization = (): Promise<Customization> => {
     if (!client) return Promise.resolve({ MenuLinks: [], PauseScreenEnabled: false, Features: {} });
 
     const serverId = client.serverId();
-    if (cached?.serverId !== serverId) {
+    if (!cached || cached.serverId !== serverId) {
         cached = {
             serverId,
             promise: client.ajax({ type: 'GET', url: client.getUrl('Customization'), dataType: 'json' })

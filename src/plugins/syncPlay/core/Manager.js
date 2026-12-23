@@ -4,6 +4,7 @@
  */
 
 import * as Helper from './Helper';
+import { mountReactions, unmountReactions } from '../ui/reactions';
 import TimeSyncCore from './timeSync/TimeSyncCore';
 import PlaybackCore from './PlaybackCore';
 import QueueCore from './QueueCore';
@@ -362,6 +363,8 @@ class Manager {
      * @param {boolean} showMessage Display message.
      */
     enableSyncPlay(apiClient, groupInfo, showMessage = false) {
+        mountReactions(apiClient, () => this.groupInfo?.Participants);
+
         if (this.isSyncPlayEnabled()) {
             if (groupInfo.GroupId === this.groupInfo.GroupId) {
                 console.debug(`SyncPlay enableSyncPlay: group ${this.groupInfo.GroupId} already joined.`);
@@ -403,6 +406,8 @@ class Manager {
      * @param {boolean} showMessage Display message.
      */
     disableSyncPlay(showMessage = false) {
+        unmountReactions();
+
         this.syncPlayEnabledAt = null;
         this.syncPlayReady = false;
         this.followingGroupPlayback = true;

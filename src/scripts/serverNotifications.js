@@ -1,4 +1,5 @@
 import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
+import { showReaction } from '../plugins/syncPlay/ui/reactions';
 
 import alert from 'components/alert';
 import focusManager from 'components/focusManager';
@@ -123,6 +124,7 @@ function processGeneralCommand(cmd, apiClient) {
             inputManager.handleCommand('search');
             return;
         case 'DisplayMessage':
+            if (showReaction(cmd.Arguments)) return;
             displayMessage(cmd);
             break;
         case 'ToggleOsd':

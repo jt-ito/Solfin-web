@@ -285,7 +285,7 @@ const UserNew = () => {
                             />
                         ))}
                     </AccessContainer>
-                    <div>
+                    <div style={{ marginTop: '1.5em' }}>
                         <Button
                             type='submit'
                             className='raised button-submit block'

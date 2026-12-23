@@ -2,6 +2,11 @@
     max-width: 40em;
     margin: 0 auto;
 
+    // Explanations stand apart from the field, count or next explanation under them
+    .verticalSection > .fieldDescription {
+        margin-bottom: 1em;
+    }
+
     .hiddenContentGroup {
         margin: 1.2em 0;
     }

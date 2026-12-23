@@ -73,7 +73,8 @@ export const Component = () => {
                     }}
                 >
                     <AppBody>
-                        <FeaturesLayout tools={<ToolButtons />}>
+                        {/* The header is one toolbar high, two on library pages */}
+                        <FeaturesLayout topOffset={isLibraryPath(location.pathname) ? '96px' : '48px'} tools={<ToolButtons />}>
                             <Outlet />
                         </FeaturesLayout>
                     </AppBody>

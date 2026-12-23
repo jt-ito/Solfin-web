@@ -5,6 +5,8 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -15,6 +17,16 @@ import Loading from 'components/loading/LoadingComponent';
 import { ActionData } from 'types/actionData';
 import { queryClient } from 'utils/query/queryClient';
 
+// Kept on the server configuration; the SDK types do not know it yet
+type AdaptiveBitrate = Record<string, number | boolean> & { Enabled: boolean };
+
+const DEVICES = [
+    ['Tv', 'LabelAdaptiveTv'],
+    ['Tablet', 'LabelAdaptiveTablet'],
+    ['Phone', 'LabelAdaptivePhone'],
+    ['Web', 'LabelAdaptiveWeb']
+] as const;
+
 export const action = async ({ request }: ActionFunctionArgs) => {
     const api = ServerConnections.getApi();
     if (!api) throw new Error('No Api instance available');
@@ -24,6 +36,17 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const bitrateLimit = formData.get('StreamingBitrateLimit')?.toString();
     config.RemoteClientBitrateLimit = Math.trunc(1e6 * parseFloat(bitrateLimit || '0'));
+
+    const adaptive = (config as { AdaptiveBitrate?: AdaptiveBitrate }).AdaptiveBitrate;
+    if (adaptive) {
+        adaptive.Enabled = formData.get('AdaptiveEnabled') === 'on';
+        for (const key of Object.keys(adaptive).filter(name => name !== 'Enabled')) {
+            const value = parseFloat(formData.get(`Adaptive${key}`)?.toString() || '');
+            if (!Number.isNaN(value)) {
+                adaptive[key] = key === 'ReservePercent' ? Math.round(value) : value;
+            }
+        }
+    }
 
     await getSystemApi(api)
         .updateConfiguration({ serverConfiguration: config });
@@ -47,6 +70,19 @@ export const Component = () => {
     if (isConfigurationPending) {
         return <Loading />;
     }
+
+    const adaptive = (defaultConfiguration as { AdaptiveBitrate?: AdaptiveBitrate } | undefined)?.AdaptiveBitrate;
+    const number = (key: string, label: string, max: number, help?: string) => (
+        <TextField
+            type='number'
+            name={`Adaptive${key}`}
+            label={label}
+            helperText={help}
+            defaultValue={adaptive?.[key] || ''}
+            fullWidth
+            slotProps={{ htmlInput: { min: 0, max, step: 'any' } }}
+        />
+    );
 
     return (
         <Page
@@ -88,6 +124,29 @@ export const Component = () => {
                                     }
                                 }}
                             />
+                            {adaptive && (
+                                <>
+                                    <Typography variant='h2'>
+                                        {globalize.translate('HeaderAdaptiveBitrate')}
+                                    </Typography>
+                                    <Typography color='text.secondary'>
+                                        {globalize.translate('AdaptiveBitrateHelp')}
+                                    </Typography>
+                                    <FormControlLabel
+                                        control={<Checkbox name='AdaptiveEnabled' defaultChecked={adaptive.Enabled} />}
+                                        label={globalize.translate('LabelAdaptiveEnabled')}
+                                    />
+                                    {number('UploadMbps', globalize.translate('LabelAdaptiveUpload'), 100000, globalize.translate('LabelAdaptiveUploadHelp'))}
+                                    {number('ReservePercent', globalize.translate('LabelAdaptiveReserve'), 90)}
+                                    {DEVICES.map(([ key, label ]) => (
+                                        <Stack key={key} direction='row' spacing={2}>
+                                            {number(`${key}MaxMbps`, globalize.translate('LabelAdaptiveMax', globalize.translate(label)), 1000)}
+                                            {number(`${key}MinMbps`, globalize.translate('LabelAdaptiveMin', globalize.translate(label)), 1000)}
+                                        </Stack>
+                                    ))}
+                                </>
+                            )}
+
                             <Button
                                 type='submit'
                                 size='large'

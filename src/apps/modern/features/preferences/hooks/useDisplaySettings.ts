@@ -18,12 +18,14 @@ interface UseDisplaySettingsParams {
     userId?: string | null;
 }
 
-export function useDisplaySettings({ userId }: UseDisplaySettingsParams) {
+export function useDisplaySettings({ userId: requestedUserId }: UseDisplaySettingsParams) {
     const [loading, setLoading] = useState(true);
     const [userSettings, setUserSettings] = useState<UserSettings>();
     const [displaySettings, setDisplaySettings] = useState<DisplaySettingsValues>();
     const { __legacyApiClient__, user: currentUser } = useApi();
     const { defaultTheme } = useThemes();
+    // Without one in the address the page is about whoever is signed in
+    const userId = requestedUserId || currentUser?.Id;
 
     useEffect(() => {
         if (!userId || !currentUser || !__legacyApiClient__) {

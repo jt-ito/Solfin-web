@@ -172,10 +172,7 @@ export const Component = () => {
                                         marginRight: '-1rem',
                                         paddingLeft: '1rem',
                                         paddingRight: '1rem',
-                                        paddingBottom: {
-                                            xs: 1,
-                                            md: 0.5
-                                        },
+                                        paddingBottom: 1.5,
                                         overflowX: 'auto'
                                     }}
                                 >

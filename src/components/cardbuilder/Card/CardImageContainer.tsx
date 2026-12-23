@@ -1,3 +1,4 @@
+import globalize from 'lib/globalize';
 import React, { type FC } from 'react';
 import Box from '@mui/material/Box';
 import classNames from 'classnames';
@@ -46,6 +47,10 @@ const CardImageContainer: FC<CardImageContainerProps> = ({
                     <Box className='cardIndicators'>
                         {cardOptions.missingIndicator !== false
                             && indicator.getMissingIndicator()}
+
+                        {(item as { IsArchived?: boolean }).IsArchived && (
+                            <Box className='missingIndicator'>{globalize.translate('LabelArchived')}</Box>
+                        )}
 
                         {indicator.getTimerIndicator()}
                         {indicator.getTypeIndicator()}

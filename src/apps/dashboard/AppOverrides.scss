@@ -19,6 +19,11 @@ $drawer-width: 240px;
         position: unset !important;
     }
 
+    // Keeps headings and buttons off the line under the header
+    .type-interior:not(.metadataEditorPage) > .content-primary {
+        padding-top: 1.5em !important;
+    }
+
     // Fix the padding of the metadata editor
     .metadataEditorPage {
         padding-top: 0 !important;

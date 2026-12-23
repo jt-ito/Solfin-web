@@ -6,6 +6,7 @@ import toast from 'components/toast/toast';
 import Button from 'elements/emby-button/Button';
 import LinkButton from 'elements/emby-button/LinkButton';
 import globalize from 'lib/globalize';
+import layoutManager from 'components/layoutManager';
 import {
     dismiss,
     getPosterUrl,
@@ -170,7 +171,7 @@ const CatchUpPage: FC = () => {
                         </div>
 
                         <div className='fieldDescription'>
-                            {globalize.translate('CatchUpKeys')} {globalize.translate('CatchUpLeft', queue.length.toString())}
+                            {!layoutManager.mobile && globalize.translate('CatchUpKeys')} {globalize.translate('CatchUpLeft', queue.length.toString())}
                         </div>
                     </>
                 ) : (

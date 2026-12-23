@@ -86,7 +86,9 @@
 
 .listItemButton {
     margin: 0;
-    display: inline-block;
+    display: inline-flex; // inline-block would undo the icon centering of .paper-icon-button-light
+    align-items: center;
+    justify-content: center;
     vertical-align: middle;
     flex-shrink: 0;
     contain: layout style;

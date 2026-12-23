@@ -1,3 +1,4 @@
+import globalize from 'lib/globalize';
 import datetime from '../../scripts/datetime';
 import itemHelper from '../itemHelper';
 import '../../elements/emby-progressbar/emby-progressbar';
@@ -127,6 +128,12 @@ export function getTimerIndicator(item) {
     return '<span class="material-icons timerIndicator indicatorIcon fiber_manual_record" aria-hidden="true"></span>';
 }
 
+export function getArchivedIndicator(item) {
+    return item.IsArchived ?
+        '<div class="missingIndicator">' + globalize.translate('LabelArchived') + '</div>' :
+        '';
+}
+
 export function getSyncIndicator(item) {
     if (item.SyncPercent === 100) {
         return '<div class="syncIndicator indicator fullSyncIndicator"><span class="material-icons indicatorIcon file_download" aria-hidden="true"></span></div>';
@@ -176,6 +183,7 @@ export default {
     getTimerIndicator: getTimerIndicator,
     enablePlayedIndicator: enablePlayedIndicator,
     getSyncIndicator: getSyncIndicator,
+    getArchivedIndicator: getArchivedIndicator,
     getTypeIndicator: getTypeIndicator,
     getMissingIndicator: getMissingIndicator
 };

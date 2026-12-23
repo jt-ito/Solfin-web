@@ -44,8 +44,8 @@ export function buildCardImage(
     const { blurhash, imgUrl } = image;
 
     let cardPadderIcon = '';
-    // TV Channel logos are transparent so skip the placeholder to avoid overlapping
-    if (imgUrl && item.Type !== BaseItemKind.TvChannel) {
+    // The icon shows where there is no picture. TV channel logos are transparent, so they get none behind them
+    if (!imgUrl || item.Type !== BaseItemKind.TvChannel) {
         cardPadderIcon = getDefaultText(item, {
             // Always use an icon
             defaultCardImageIcon: 'folder',

@@ -22,6 +22,8 @@ import globalize from 'lib/globalize';
 import { hasSidebar } from './featuresNav';
 import { useFeatureNavItems } from './useFeatureNavItems';
 
+import './featuresNav.scss';
+
 const COLLAPSED_WIDTH = 72;
 const EXPANDED_WIDTH = 260;
 
@@ -52,7 +54,8 @@ const FeaturesSidebar: FC<FeaturesSidebarProps> = ({ topOffset, tools }) => {
                     className={expanded ? 'featuresSidebar featuresSidebarExpanded' : 'featuresSidebar'}
                     aria-label={globalize.translate('Features')}
                     sx={{
-                        position: 'absolute',
+                        // Fixed, so that it does not scroll away with the older pages, which scroll the window
+                        position: 'fixed',
                         top: 0,
                         bottom: 0,
                         left: 0,
@@ -135,7 +138,17 @@ const FeaturesLayout: FC<PropsWithChildren<{ topOffset?: string, tools?: ReactNo
     if (!user || !hasRoom || !hasSidebar(pathname)) return <Box sx={{ display: 'contents' }}>{children}</Box>;
 
     return (
-        <Box sx={{ position: 'absolute', inset: 0, display: 'flex' }}>
+        // The older pages are drawn beside this layout, not inside it: nothing empty here may take their clicks
+        <Box
+            sx={{
+                position: 'absolute',
+                inset: 0,
+                display: 'flex',
+                pointerEvents: 'none',
+                '& > *': { pointerEvents: 'auto' },
+                '& > :last-child:empty': { pointerEvents: 'none' }
+            }}
+        >
             <FeaturesSidebar topOffset={topOffset} tools={tools} />
             <Box sx={{ position: 'relative', flexGrow: 1, minWidth: 0, overflowX: 'hidden', overflowY: 'auto' }}>
                 {children}

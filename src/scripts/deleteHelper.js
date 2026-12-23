@@ -6,6 +6,7 @@ import confirm from 'components/confirm/confirm';
 import { appRouter } from 'components/router/appRouter';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
+import { getCustomization } from './customization';
 
 function alertText(options) {
     return alert(options);
@@ -54,7 +55,14 @@ export function deleteItem(options) {
 
     const apiClient = ServerConnections.getApiClient(item.ServerId);
 
-    return confirm(getDeletionConfirmContent(item)).then(function () {
+    // With archiving on, the first delete of a video only frees its disk space
+    const archivable = ['Movie', 'Episode', 'Season', 'Series'].includes(item.Type) && !item.IsArchived;
+    const content = getCustomization().then(({ Features }) => (archivable && Features.archiveOnDelete ?
+        { ...getDeletionConfirmContent(item), text: globalize.translate('ConfirmArchiveItem') } :
+        getDeletionConfirmContent(item)
+    ));
+
+    return content.then(confirm).then(function () {
         return apiClient.deleteItem(item.Id).then(function () {
             if (options.navigate) {
                 if (parentId) {
