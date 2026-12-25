@@ -1,3 +1,4 @@
+import { appRouter } from '../../components/router/appRouter';
 import { AppFeature } from 'constants/appFeature';
 import { PluginType } from 'constants/pluginType';
 import { MediaError } from 'types/mediaError';
@@ -55,6 +56,8 @@ function requireHlsPlayer(callback) {
         hls.DefaultConfig.lowLatencyMode = false;
         hls.DefaultConfig.backBufferLength = Infinity;
         hls.DefaultConfig.liveBackBufferLength = 90;
+        // The worker inside the library does not survive minification
+        hls.DefaultConfig.workerPath = `${appRouter.baseUrl()}/libraries/hls.worker.js?v=${hls.version}`;
         window.Hls = hls;
         callback();
     });

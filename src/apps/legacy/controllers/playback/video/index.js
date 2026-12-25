@@ -1,6 +1,7 @@
 import escapeHtml from 'escape-html';
 
 import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
+import { getTrickplayTile } from 'apps/legacy/features/playback/utils/trickplay';
 import { AppFeature } from 'constants/appFeature';
 import { PluginType } from 'constants/pluginType';
 import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from 'constants/time';
@@ -1565,26 +1566,21 @@ export default function (view) {
         }
 
         // Update trickplay values
-        const currentTimeMs = positionTicks / 10_000;
-        const currentTile = Math.floor(currentTimeMs / trickplayInfo.Interval);
-
-        const tileSize = trickplayInfo.TileWidth * trickplayInfo.TileHeight;
-        const tileOffset = currentTile % tileSize;
-        const index = Math.floor(currentTile / tileSize);
-
-        const tileOffsetX = tileOffset % trickplayInfo.TileWidth;
-        const tileOffsetY = Math.floor(tileOffset / trickplayInfo.TileWidth);
-        const offsetX = -(tileOffsetX * trickplayInfo.Width);
-        const offsetY = -(tileOffsetY * trickplayInfo.Height);
-
-        const imgSrc = apiClient.getUrl('Videos/' + item.Id + '/Trickplay/' + trickplayInfo.Width + '/' + index + '.jpg', {
+        const tile = getTrickplayTile(trickplayInfo, positionTicks);
+        const getSheetUrl = index => apiClient.getUrl('Videos/' + item.Id + '/Trickplay/' + trickplayInfo.Width + '/' + index + '.jpg', {
             ApiKey: apiClient.accessToken(),
             MediaSourceId: mediaSourceId
         });
 
-        chapterThumb.style.backgroundImage = `url('${imgSrc}')`;
-        chapterThumb.style.backgroundPositionX = offsetX + 'px';
-        chapterThumb.style.backgroundPositionY = offsetY + 'px';
+        chapterThumb.style.backgroundImage = `url('${getSheetUrl(tile.sheet)}')`;
+        chapterThumb.style.backgroundPositionX = -tile.x + 'px';
+        chapterThumb.style.backgroundPositionY = -tile.y + 'px';
+
+        // Have the sheets on both sides ready, or the preview is blank for a moment when crossing over to them
+        trickplaySheets = [tile.sheet, tile.sheet - 1, tile.sheet + 1]
+            .filter(index => index >= 0 && index <= tile.lastSheet)
+            .map(getSheetUrl)
+            .map(url => trickplaySheets.find(sheet => sheet.src === url) || Object.assign(new Image(), { src: url }));
 
         chapterThumbText.textContent = datetime.getDisplayRunningTime(positionTicks);
         chapterThumbName.textContent = chapter?.Name || '';
@@ -1701,6 +1697,7 @@ export default function (view) {
     let playbackStartTimeTicks = 0;
     let subtitleSyncOverlay;
     let trickplayResolution = null;
+    let trickplaySheets = [];
     const nowPlayingVolumeSlider = view.querySelector('.osdVolumeSlider');
     const nowPlayingVolumeSliderContainer = view.querySelector('.osdVolumeSliderContainer');
     const nowPlayingPositionSlider = view.querySelector('.osdPositionSlider');

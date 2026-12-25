@@ -18,6 +18,11 @@
         margin: 0;
     }
 
+    .button-submit,
+    .btnCancel {
+        justify-content: center;
+    }
+
     .heroLibrariesList {
         overflow-y: auto;
     }

@@ -261,7 +261,11 @@ export function destroyFlvPlayer(instance) {
 
 export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, reject) {
     hls.on(Hls.Events.MANIFEST_PARSED, function () {
-        playWithPromise(elem, onErrorFn).then(resolve, function () {
+        playWithPromise(elem, onErrorFn).then(function (result) {
+            // It plays: errors from here on are for the player, nobody listens to this promise any more
+            if (reject) reject = null;
+            resolve(result);
+        }, function () {
             if (reject) {
                 reject();
                 reject = null;
@@ -272,9 +276,26 @@ export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, r
     hls.on(Hls.Events.ERROR, function (event, data) {
         console.error('HLS Error: Type: ' + data.type + ' Details: ' + (data.details || '') + ' Fatal: ' + (data.fatal || false));
 
+        // The server says the rest of the file is missing. hls.js keeps asking while the loaded part plays to its end.
+        if (data.response?.code === 503 && data.networkDetails?.getResponseHeader?.('X-File-Incomplete')) {
+            if (!data.fatal && elem.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) return;
+
+            hls.destroy();
+            if (reject) {
+                reject(MediaError.FILE_INCOMPLETE);
+                reject = null;
+            } else {
+                onErrorInternal(instance, MediaError.FILE_INCOMPLETE);
+            }
+
+            return;
+        }
+
         // try to recover network error
         if (data.type === Hls.ErrorTypes.NETWORK_ERROR
                 && data.response?.code && data.response.code >= 400
+                // The server is starting up: hls.js asks again by itself and only gives up after a while
+                && (data.response.code !== 503 || data.fatal)
         ) {
             console.debug('hls.js response error code: ' + data.response.code);
 
@@ -339,7 +360,23 @@ export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, r
     });
 }
 
-export function onEndedInternal(instance, elem, onErrorFn) {
+/**
+ * Whether the browser jumped to the end because the rest of the file is missing. It does not report an error for that,
+ * the position just leaps to the length the file claims to have.
+ * @param {HTMLMediaElement} elem
+ * @param {{time: number, at: number}|null} last The position before, and when that was.
+ */
+export function isFileCutOff(elem, last) {
+    if (!last || !elem.ended) return false;
+
+    // While the page sleeps on a phone the video goes on without reporting its position
+    const played = (Date.now() - last.at) / 1000 * elem.playbackRate;
+    const missing = elem.currentTime - last.time - played;
+    // The length often counts a subtitle or audio track that is a little longer than the video
+    return missing > Math.max(30, elem.duration * 0.05);
+}
+
+export function onEndedInternal(instance, elem, onErrorFn, errorCode) {
     elem.removeEventListener('error', onErrorFn);
 
     resetSrc(elem);
@@ -352,7 +389,7 @@ export function onEndedInternal(instance, elem, onErrorFn) {
         src: instance._currentSrc
     };
 
-    Events.trigger(instance, 'stopped', [stopInfo]);
+    Events.trigger(instance, 'stopped', [errorCode || stopInfo]);
 
     instance._currentTime = null;
     instance._currentSrc = null;

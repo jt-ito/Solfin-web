@@ -27,6 +27,7 @@ import {
     applySrc,
     resetSrc,
     playWithPromise,
+    isFileCutOff,
     onEndedInternal,
     saveVolume,
     seekOnPlaybackStart,
@@ -125,6 +126,8 @@ function requireHlsPlayer(callback) {
         hls.DefaultConfig.lowLatencyMode = false;
         hls.DefaultConfig.backBufferLength = Infinity;
         hls.DefaultConfig.liveBackBufferLength = 90;
+        // The worker inside the library does not survive minification
+        hls.DefaultConfig.workerPath = `${appRouter.baseUrl()}/libraries/hls.worker.js?v=${hls.version}`;
         window.Hls = hls;
         callback();
     });
@@ -287,6 +290,11 @@ export class HtmlVideoPlayer {
      */
     #customSecondaryTrackIndex;
     /**
+     * The lines of the browser's own text tracks, which are emptied when another stream loads.
+     * @type {TextTrackCue[][]}
+     */
+    #keptCues = [];
+    /**
      * @type {boolean | undefined}
      */
     #showTrackOffset;
@@ -346,6 +354,15 @@ export class HtmlVideoPlayer {
      * @type {number | null | undefined}
      */
     #currentTime;
+    /**
+     * The last position the video really played, and when
+     * @type {{time: number, at: number} | null}
+     */
+    #lastPlayed = null;
+    /**
+     * @type {boolean} The end of the file is missing
+     */
+    #isCutOff = false;
     /**
      * When the media element last paused, or null while it plays.
      * @type {number | null | undefined}
@@ -510,6 +527,8 @@ export class HtmlVideoPlayer {
         this.#timeUpdated = false;
 
         this.#currentTime = null;
+        this.#lastPlayed = null;
+        this.#isCutOff = false;
         this.#pausedAt = null;
 
         if (options.resetSubtitleOffset !== false) this.resetSubtitleOffset();
@@ -611,6 +630,10 @@ export class HtmlVideoPlayer {
 
         // Another audio track or a burned-in subtitle reloads the stream: keep the picture up meanwhile
         holdFrame(elem);
+        const cues = Array.from(elem.textTracks || [], textTrack => Array.from(textTrack.cues || []));
+        if (cues.some(trackCues => trackCues.length)) {
+            this.#keptCues = cues;
+        }
 
         destroyHlsPlayer(this);
         destroyFlvPlayer(this);
@@ -1026,7 +1049,7 @@ export class HtmlVideoPlayer {
          */
         const elem = e.target;
         this.destroyCustomTrack(elem);
-        onEndedInternal(this, elem, this.onError);
+        onEndedInternal(this, elem, this.onError, this.#isCutOff && `.${MediaError.FILE_INCOMPLETE}`);
     };
 
     /**
@@ -1046,7 +1069,12 @@ export class HtmlVideoPlayer {
             this.ensureValidVideo(elem);
         }
 
+        // Stay where it stopped, so it does not count as watched
+        this.#isCutOff = isFileCutOff(elem, this.#lastPlayed);
+        if (this.#isCutOff) return;
+
         this.#currentTime = time;
+        this.#lastPlayed = { time, at: Date.now() };
 
         const currentPlayOptions = this._currentPlayOptions;
         // Not sure yet how this is coming up null since we never null it out, but it is causing app crashes
@@ -1062,7 +1090,10 @@ export class HtmlVideoPlayer {
     /**
      * @private
      */
-    onSeeking = () => {
+    onSeeking = (e) => {
+        this.#lastPlayed = { time: e.target.currentTime, at: Date.now() };
+        this.#isCutOff = false;
+
         // ASS lines are drawn ahead of time into a buffer of limited size. The renderer only tidies it once the seek has
         // finished, and on a slow seek (phones) it draws at the new position first, leaves the buffer full and then skips
         // the lines that follow. Starting empty avoids that.
@@ -1396,10 +1427,21 @@ export class HtmlVideoPlayer {
 
         // skip if already playing this track
         if (targetTrackIndex === track.Index) {
+            // Loading another stream (audio track, quality) empties the browser's own text tracks and turns them off
+            const textTrackIndex = this.isSecondaryTrack(targetTextTrackIndex) ? SECONDARY_TEXT_TRACK_INDEX : PRIMARY_TEXT_TRACK_INDEX;
+            const textTrack = videoElement.textTracks?.[textTrackIndex];
+            const isDrawnByBrowser = !this.#currentAssRenderer && !this.#currentBitmapSubRenderer && !this.#videoSubtitlesElem;
+            if (isDrawnByBrowser && textTrack?.label.includes('manualTrack')) {
+                textTrack.mode = 'showing';
+                if (!textTrack.cues?.length) {
+                    for (const cue of this.#keptCues[textTrackIndex] || []) textTrack.addCue(cue);
+                }
+            }
             return;
         }
 
         this.resetSubtitleOffset();
+        this.#keptCues = [];
         const item = this._currentPlayOptions.item;
 
         this.destroyCustomTrack(videoElement, targetTextTrackIndex);
@@ -2017,7 +2059,7 @@ export class HtmlVideoPlayer {
 
             // The saved time only moves on timeupdate, so it is stale while seeking or when the page was in the
             // background. Prefer the element, which already reports the seek target.
-            if (mediaElement.currentTime) {
+            if (mediaElement.currentTime && !this.#isCutOff) {
                 return mediaElement.currentTime * 1000;
             }
 

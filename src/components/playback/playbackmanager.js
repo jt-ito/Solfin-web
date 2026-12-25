@@ -15,6 +15,7 @@ import appSettings from '../../scripts/settings/appSettings';
 import itemHelper from '../itemHelper';
 import { pluginManager } from '../pluginManager';
 import PlayQueueManager from './playqueuemanager';
+import { prepareStream } from './prepareStream';
 import * as userSettings from '../../scripts/settings/userSettings';
 import globalize from '../../lib/globalize';
 import loading from '../loading/loading';
@@ -1355,7 +1356,7 @@ export class PlaybackManager {
             }
 
             if (self.playMethod(player) === 'Transcode' || !player.canSetAudioStreamIndex()) {
-                changeStream(player, getCurrentTicks(player), { AudioStreamIndex: index });
+                switchStream(player, { AudioStreamIndex: index });
                 getPlayerData(player).audioStreamIndex = index;
             } else {
                 // See if the player supports the track without transcoding
@@ -1364,7 +1365,7 @@ export class PlaybackManager {
                         player.setAudioStreamIndex(index);
                         getPlayerData(player).audioStreamIndex = index;
                     } else {
-                        changeStream(player, getCurrentTicks(player), { AudioStreamIndex: index });
+                        switchStream(player, { AudioStreamIndex: index });
                         getPlayerData(player).audioStreamIndex = index;
                     }
                 });
@@ -1442,7 +1443,7 @@ export class PlaybackManager {
                 promise.then(function (bitrate) {
                     appSettings.maxStreamingBitrate(endpointInfo.IsInNetwork, mediaType, bitrate);
 
-                    changeStream(player, getCurrentTicks(player), {
+                    switchStream(player, {
                         MaxStreamingBitrate: bitrate
                     });
                 });
@@ -1554,7 +1555,7 @@ export class PlaybackManager {
             if (currentStream && !newStream) {
                 if (getDeliveryMethod(currentStream) === 'Encode' || (getDeliveryMethod(currentStream) === 'Embed' && currentPlayMethod === 'Transcode')) {
                     // Need to change the transcoded stream to remove subs
-                    changeStream(player, getCurrentTicks(player), { SubtitleStreamIndex: -1 });
+                    switchStream(player, { SubtitleStreamIndex: -1 });
                 }
             } else if (!currentStream && newStream) {
                 if (getDeliveryMethod(newStream) === 'External') {
@@ -1563,21 +1564,21 @@ export class PlaybackManager {
                     selectedTrackElementIndex = index;
                 } else {
                     // Need to change the transcoded stream to add subs
-                    changeStream(player, getCurrentTicks(player), { SubtitleStreamIndex: index });
+                    switchStream(player, { SubtitleStreamIndex: index });
                 }
             } else if (currentStream && newStream) {
                 // Switching tracks
                 // We can handle this clientside if the new track is external or the new track is embedded and we're not transcoding
                 if (getDeliveryMethod(newStream) === 'External' || (getDeliveryMethod(newStream) === 'Embed' && currentPlayMethod !== 'Transcode')) {
-                    selectedTrackElementIndex = index;
-
-                    // But in order to handle this client side, if the previous track is being added via transcoding, we'll have to remove it
-                    if (getDeliveryMethod(currentStream) !== 'External' && getDeliveryMethod(currentStream) !== 'Embed') {
-                        changeStream(player, getCurrentTicks(player), { SubtitleStreamIndex: -1 });
+                    if (getDeliveryMethod(currentStream) === 'External' || getDeliveryMethod(currentStream) === 'Embed') {
+                        selectedTrackElementIndex = index;
+                    } else {
+                        // The previous track is part of the picture. The new stream comes without it and starts with the new track.
+                        switchStream(player, { SubtitleStreamIndex: index });
                     }
                 } else {
                     // Need to change the transcoded stream to add subs
-                    changeStream(player, getCurrentTicks(player), { SubtitleStreamIndex: index });
+                    switchStream(player, { SubtitleStreamIndex: index });
                 }
             }
 
@@ -1786,7 +1787,13 @@ export class PlaybackManager {
             return player.duration();
         }
 
-        function changeStream(player, ticks, params) {
+        // Changes the tracks or the quality. The stream that plays now goes on until the server has the new one ready.
+        function switchStream(player, params) {
+            changeStream(player, getCurrentTicks(player), params, true);
+        }
+
+        // Resolves when the new stream was handed to the player, rejects when the server could not be asked for it
+        async function changeStream(player, ticks, params, keepPlaying) {
             if (canPlayerSeek(player) && params == null) {
                 player.currentTime(parseInt(ticks / 10000, 10));
                 return;
@@ -1794,14 +1801,21 @@ export class PlaybackManager {
 
             params = params || {};
 
-            const liveStreamId = getPlayerData(player).streamInfo.liveStreamId;
-            const lastMediaInfoQuery = getPlayerData(player).streamInfo.lastMediaInfoQuery;
+            const playerData = getPlayerData(player);
+            const previousStreamInfo = playerData.streamInfo;
+            const liveStreamId = previousStreamInfo.liveStreamId;
+            const lastMediaInfoQuery = previousStreamInfo.lastMediaInfoQuery;
+
+            // A later change, a stop or another item makes this one obsolete
+            const request = Symbol('changeStream');
+            playerData.changeStreamRequest = request;
+            const isObsolete = () => playerData.changeStreamRequest !== request || playerData.streamInfo !== previousStreamInfo;
 
             const playSessionId = self.playSessionId(player);
 
             const currentItem = self.currentItem(player);
 
-            player.getDeviceProfile(currentItem, {
+            await player.getDeviceProfile(currentItem, {
                 isRetry: params.EnableDirectPlay === false
             }).then(function (deviceProfile) {
                 const audioStreamIndex = params.AudioStreamIndex == null ? getPlayerData(player).audioStreamIndex : params.AudioStreamIndex;
@@ -1831,7 +1845,9 @@ export class PlaybackManager {
                     allowAudioStreamCopy: params.AllowAudioStreamCopy
                 };
 
-                getPlaybackInfo(player, apiClient, currentItem, deviceProfile, currentMediaSource.Id, liveStreamId, options).then(function (result) {
+                return getPlaybackInfo(player, apiClient, currentItem, deviceProfile, currentMediaSource.Id, liveStreamId, options).then(async function (result) {
+                    if (isObsolete()) return;
+
                     if (validatePlaybackInfoResult(self, result)) {
                         // Changing streams requests only the active source; keep the version availability flag.
                         result.MediaSources[0].hasAlternateVersions = currentMediaSource.hasAlternateVersions;
@@ -1853,7 +1869,30 @@ export class PlaybackManager {
                         getPlayerData(player).audioStreamIndex = audioStreamIndex;
                         getPlayerData(player).maxStreamingBitrate = maxBitrate;
 
-                        changeStreamToUrl(apiClient, player, playSessionId, streamInfo);
+                        if (!keepPlaying || liveStreamId) {
+                            changeStreamToUrl(apiClient, player, playSessionId, streamInfo);
+                            return;
+                        }
+
+                        await prepareStream(streamInfo.url, (ticks || 0) / 10000000);
+                        // Tracks the browser switches by itself do not start another change, but the new stream does not know them
+                        const isOtherTrackChosen = playerData.subtitleStreamIndex !== subtitleStreamIndex || playerData.audioStreamIndex !== audioStreamIndex;
+                        if (isObsolete() || isOtherTrackChosen) {
+                            if (streamInfo.playSessionId) apiClient.stopActiveEncodings(streamInfo.playSessionId);
+                            if (!isObsolete()) switchStream(player, {});
+                            return;
+                        }
+
+                        // The video went on meanwhile. Other streams than HLS start at the position they were asked for.
+                        if (!streamInfo.transcodingOffsetTicks) {
+                            streamInfo.playerStartPositionTicks = getCurrentTicks(player);
+                        }
+
+                        const wasPaused = player.paused();
+                        playerData.isChangingStream = true;
+                        await setSrcIntoPlayer(apiClient, player, streamInfo);
+                        if (wasPaused && playerData.streamInfo === streamInfo) player.pause();
+                        if (playSessionId) apiClient.stopActiveEncodings(playSessionId);
                     }
                 });
             });
@@ -3607,7 +3646,14 @@ export class PlaybackManager {
 
             const streamInfo = error.streamInfo || getPlayerData(player).streamInfo;
 
-            if (streamInfo?.url) {
+            const stopWithError = function () {
+                Events.trigger(self, 'playbackerror', [errorType]);
+
+                onPlaybackStopped.call(player, e, `.${errorType}`);
+            };
+
+            // Converting does not bring back a part of the file that is not there
+            if (streamInfo?.url && errorType !== MediaError.FILE_INCOMPLETE) {
                 const isAlreadyFallbacking = streamInfo.url.toLowerCase().includes('transcodereasons');
                 const currentlyPreventsVideoStreamCopy = streamInfo.url.toLowerCase().indexOf('allowvideostreamcopy=false') !== -1;
                 const currentlyPreventsAudioStreamCopy = streamInfo.url.toLowerCase().indexOf('allowaudiostreamcopy=false') !== -1;
@@ -3624,15 +3670,18 @@ export class PlaybackManager {
                         EnableDirectStream: tryVideoStreamCopy,
                         AllowVideoStreamCopy: tryVideoStreamCopy,
                         AllowAudioStreamCopy: currentlyPreventsAudioStreamCopy || currentlyPreventsVideoStreamCopy ? false : null
+                    }).catch(function () {
+                        // The server is gone. Without this the player stays open with nothing in it.
+                        if (!streamInfo.ended && getPlayerData(player).streamInfo === streamInfo) {
+                            stopWithError();
+                        }
                     });
 
                     return;
                 }
             }
 
-            Events.trigger(self, 'playbackerror', [errorType]);
-
-            onPlaybackStopped.call(player, e, `.${errorType}`);
+            stopWithError();
         }
 
         function onPlaybackStopped(e, displayErrorCode) {
@@ -3667,6 +3716,11 @@ export class PlaybackManager {
             if (streamInfo && isServerItem(streamInfo.item)) {
                 if (player.supportsProgress === false && state.PlayState && !state.PlayState.PositionTicks) {
                     state.PlayState.PositionTicks = streamInfo.item.RunTimeTicks;
+                }
+
+                // It never got to play, so keep the place it was to start from
+                if (errorOccurred && state.PlayState && !state.PlayState.PositionTicks) {
+                    state.PlayState.PositionTicks = streamInfo.playerStartPositionTicks;
                 }
 
                 // only used internally as a safeguard to avoid reporting other events to the server after playback stopped

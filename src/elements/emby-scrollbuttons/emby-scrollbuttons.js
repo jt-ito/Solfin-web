@@ -164,7 +164,8 @@ EmbyScrollButtonsPrototype.attachedCallback = function () {
     });
 
     requestAnimationFrame(() => {
-        this.scrollHandler();
+        // Gone again when the page was left within the same frame
+        this.scrollHandler?.();
     });
 };
 
