@@ -1882,6 +1882,13 @@ export class PlaybackManager {
 
             playerData.streamInfo = streamInfo;
 
+            // Until the new stream has loaded the player reports 0. Another change made meanwhile, such as the quality
+            // and then the audio track, would start over from the beginning.
+            if (streamInfo.playerStartPositionTicks) {
+                playerData.restartHoldTicks = streamInfo.playerStartPositionTicks;
+                playerData.restartHoldUntil = Date.now() + RESTART_HOLD_MAX_MS;
+            }
+
             return player.play(streamInfo).then(function () {
                 playerData.isChangingStream = false;
                 streamInfo.started = true;
@@ -1935,9 +1942,19 @@ export class PlaybackManager {
                         Ids: firstItem.ChannelId
                     });
                 case BaseItemKind.Playlist:
+                    // Asking for the children of the playlist leaves out items that are in it more than once
+                    if (!options.shuffle) {
+                        const apiClient = ServerConnections.getApiClient(serverId);
+                        return apiClient.getJSON(apiClient.getUrl(`Playlists/${firstItem.Id}/Items`, {
+                            UserId: apiClient.getCurrentUserId(),
+                            Limit: 300,
+                            Fields: [ItemFields.Chapters, ItemFields.MediaSources, ItemFields.Trickplay]
+                        }));
+                    }
+
                     return getItemsForPlayback(serverId, {
                         ParentId: firstItem.Id,
-                        SortBy: options.shuffle ? SortBy : undefined
+                        SortBy
                     });
                 case BaseItemKind.MusicArtist:
 

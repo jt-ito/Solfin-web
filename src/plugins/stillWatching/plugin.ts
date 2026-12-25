@@ -1,6 +1,7 @@
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 
 import confirm from 'components/confirm/confirm';
+import { MILLISECONDS_PER_SECOND } from 'constants/time';
 import globalize from 'lib/globalize';
 import inputManager from 'scripts/inputManager';
 import { currentSettings as userSettings } from 'scripts/settings/userSettings';
@@ -12,6 +13,9 @@ import { ID, StillWatchingConfiguration, StillWatchingOptions } from './constant
 const SUPPORTED_ITEM_TYPES: Set<BaseItemKind> = new Set([
     BaseItemKind.Episode
 ]);
+
+/** Input within this time means there is someone in front of the screen. */
+const ACTIVE_USER_MS = 60 * MILLISECONDS_PER_SECOND;
 
 class StillWatchingPlugin extends PreplayInterceptPlugin {
     name = 'Still Watching';
@@ -60,6 +64,13 @@ class StillWatchingPlugin extends PreplayInterceptPlugin {
             // number of items.
             && (idleTime >= duration || this.playedItems.size >= count)
         ) {
+            // Someone who just pressed a button, such as "next episode", is clearly still watching.
+            if (idleTime < ACTIVE_USER_MS) {
+                this.resetSession();
+                this.playedItems.add(id);
+                return;
+            }
+
             return confirm({
                 text: globalize.translate('ConfirmStillWatching'),
                 cancelText: globalize.translate('StopWatching'),

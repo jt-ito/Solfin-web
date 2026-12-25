@@ -235,9 +235,13 @@ export default class ConnectionManager {
                     updateServerInfo(server, systemInfo);
                     return Promise.resolve();
                 },
-                () => {
-                    server.UserId = null;
-                    server.AccessToken = null;
+                (err) => {
+                    // Only the server can say the token is no good. A timeout or a server that is still
+                    // starting says nothing about it, so keep the user signed in.
+                    if (err?.status === 401 || err?.status === 403) {
+                        server.UserId = null;
+                        server.AccessToken = null;
+                    }
                     return Promise.resolve();
                 }
             );

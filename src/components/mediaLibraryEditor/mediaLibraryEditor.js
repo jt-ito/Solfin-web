@@ -202,8 +202,15 @@ function initEditor(dlg, options) {
     renderLibrary(dlg, options);
     dlg.querySelector('.btnAddFolder').addEventListener('click', onAddButtonClick);
     dlg.querySelector('.folderList').addEventListener('click', onListItemClick);
-    dlg.querySelector('.btnSubmit').addEventListener('click', onEditLibrary);
-    libraryoptionseditor.embed(dlg.querySelector('.libraryOptions'), options.library.CollectionType, options.library.LibraryOptions);
+    const btnSubmit = dlg.querySelector('.btnSubmit');
+    btnSubmit.addEventListener('click', onEditLibrary);
+    btnSubmit.disabled = true;
+    libraryoptionseditor.embed(dlg.querySelector('.libraryOptions'), options.library.CollectionType, options.library.LibraryOptions).then(() => {
+        btnSubmit.disabled = false;
+    }, err => {
+        console.error('[mediaLibraryEditor] failed to load library options', err);
+        toast(globalize.translate('ErrorDefault'));
+    });
 }
 
 function onDialogClosed() {

@@ -6,6 +6,7 @@ import { PlaybackSubscriber } from 'apps/legacy/features/playback/utils/playback
 import type { PlaybackManager } from 'components/playback/playbackmanager';
 import { MILLISECONDS_PER_SECOND, TICKS_PER_MILLISECOND } from 'constants/time';
 import browser from 'scripts/browser';
+import inputManager from 'scripts/inputManager';
 import shell from 'scripts/shell';
 import type { ItemDto } from 'types/base/models/item-dto';
 import type { PlayerState } from 'types/playbackStopInfo';
@@ -72,6 +73,9 @@ class MediaSessionSubscriber extends PlaybackSubscriber {
     }
 
     private onMediaSessionAction(details: MediaSessionActionDetails) {
+        // Media keys and headset buttons do not reach the page as input
+        inputManager.notify();
+
         switch (details.action) {
             case 'pause':
                 return this.playbackManager.pause(this.player);

@@ -328,7 +328,9 @@ body { color: var(--nb-text); }
 .detailsGroupItem .focuscontainer-x { font-size: 0 !important; }
 .detailsGroupItem .focuscontainer-x a { font-size: .85rem !important; margin: .15em .3em .15em 0 !important; }
 /* Listas de ajustes como filas suaves */
-.listItem-border { display: block; border-radius: 12px !important; border-bottom: 0 !important; margin: 2px 0 !important; transition: background .15s ease; }
+.listItem-border { border-radius: 12px !important; border-bottom: 0 !important; margin: 2px 0 !important; transition: background .15s ease; }
+/* Menu links around a row; a row itself stays flex, or its parts end up below each other */
+.listItem-border:not(.listItem) { display: block; }
 .listItem-border:hover { background: rgba(255,255,255,.06) !important; }
 .listItem-border .listItemIcon { background: rgba(255,255,255,.07); border-radius: 10px; padding: .35em; }
 /* Formularios MUI (12.x) */

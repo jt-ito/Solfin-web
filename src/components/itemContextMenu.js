@@ -520,11 +520,16 @@ function executeCommand(item, id, options) {
                 break;
             }
             case 'copy-stream': {
-                const downloadHref = getLibraryApi(api).getDownloadUrl({ itemId });
-                copy(downloadHref).then(() => {
-                    toast(globalize.translate('CopyStreamURLSuccess'));
+                // A link made for passing on: this one file, for a day, without the login token
+                apiClient.ajax({ type: 'POST', url: apiClient.getUrl(`Items/${itemId}/ShareLink`), dataType: 'json' }).then(path => {
+                    const shareHref = apiClient.getUrl(path);
+                    return copy(shareHref).then(() => {
+                        toast(globalize.translate('CopyStreamURLSuccess'));
+                    }).catch(() => {
+                        prompt(globalize.translate('CopyStreamURL'), shareHref);
+                    });
                 }).catch(() => {
-                    prompt(globalize.translate('CopyStreamURL'), downloadHref);
+                    toast(globalize.translate('ErrorDefault'));
                 });
                 getResolveFunction(resolve, id)();
                 break;

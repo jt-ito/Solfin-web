@@ -47,6 +47,7 @@ type ServerConfigurationWithMaintenance = {
     TmdbApiKey?: string;
     ArrEnabled?: boolean;
     ArchiveOnDeleteEnabled?: boolean;
+    RequireSignInForMedia?: boolean;
     SonarrUrl?: string;
     SonarrApiKey?: string;
     RadarrUrl?: string;
@@ -91,6 +92,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     maintenance.PauseScreenEnabled = formData.get('PauseScreenEnabled')?.toString() === 'on';
     maintenance.ArrEnabled = formData.get('ArrEnabled')?.toString() === 'on';
     maintenance.ArchiveOnDeleteEnabled = formData.get('ArchiveOnDeleteEnabled')?.toString() === 'on';
+    maintenance.RequireSignInForMedia = formData.get('RequireSignInForMedia')?.toString() === 'on';
     for (const field of [ 'SonarrUrl', 'SonarrApiKey', 'RadarrUrl', 'RadarrApiKey' ] as const) {
         maintenance[field] = formData.get(field)?.toString().trim() ?? '';
     }
@@ -526,6 +528,24 @@ export const Component = () => {
                                         />
                                     }
                                     label={globalize.translate('ArchiveOnDeleteEnable')}
+                                />
+                            </FormControl>
+
+                            <Typography variant='h2'>{globalize.translate('HeaderMediaAccess')}</Typography>
+
+                            <Typography variant='body2' color='text.secondary'>
+                                {globalize.translate('RequireSignInForMediaHelp')}
+                            </Typography>
+
+                            <FormControl>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            name='RequireSignInForMedia'
+                                            defaultChecked={maintenance.RequireSignInForMedia}
+                                        />
+                                    }
+                                    label={globalize.translate('RequireSignInForMedia')}
                                 />
                             </FormControl>
 

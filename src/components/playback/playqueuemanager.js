@@ -1,11 +1,24 @@
 import { randomInt } from '../../utils/number.ts';
 
 let currentId = 0;
-function addUniquePlaylistItemId(item) {
-    if (!item.PlaylistItemId) {
-        item.PlaylistItemId = 'playlistItem' + currentId;
-        currentId++;
-    }
+// Returns the items with an id that is unique in the queue. An item that is in a playlist twice comes with the same id
+// both times, and looking up the second one would then find the first and play it forever.
+function withUniqueIds(items, queued = []) {
+    const usedIds = new Set(queued.map(item => item.PlaylistItemId));
+
+    return items.map(item => {
+        if (item.PlaylistItemId && usedIds.has(item.PlaylistItemId)) {
+            item = { ...item, PlaylistItemId: null };
+        }
+
+        if (!item.PlaylistItemId) {
+            item.PlaylistItemId = 'playlistItem' + currentId;
+            currentId++;
+        }
+
+        usedIds.add(item.PlaylistItemId);
+        return item;
+    });
 }
 
 function findPlaylistIndex(playlistItemId, list) {
@@ -31,23 +44,13 @@ class PlayQueueManager {
     }
 
     setPlaylist(items) {
-        items = items.slice(0);
-
-        for (let i = 0, length = items.length; i < length; i++) {
-            addUniquePlaylistItemId(items[i]);
-        }
-
         this._currentPlaylistItemId = null;
-        this._playlist = items;
+        this._playlist = withUniqueIds(items);
         this._repeatMode = 'RepeatNone';
     }
 
     queue(items) {
-        for (let i = 0, length = items.length; i < length; i++) {
-            addUniquePlaylistItemId(items[i]);
-
-            this._playlist.push(items[i]);
-        }
+        this._playlist.push(...withUniqueIds(items, this._playlist));
     }
 
     shufflePlaylist() {
@@ -85,9 +88,7 @@ class PlayQueueManager {
     }
 
     queueNext(items) {
-        for (let i = 0, length = items.length; i < length; i++) {
-            addUniquePlaylistItemId(items[i]);
-        }
+        items = withUniqueIds(items, this._playlist);
 
         let currentIndex = this.getCurrentPlaylistIndex();
 
