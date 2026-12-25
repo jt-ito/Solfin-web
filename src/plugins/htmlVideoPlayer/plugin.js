@@ -44,6 +44,7 @@ import { setBackdropTransparency, TRANSPARENCY_LEVEL } from '../../components/ba
 import Events from '../../utils/events.ts';
 import { includesAny } from '../../utils/container.ts';
 import { isHls } from '../../utils/mediaSource.ts';
+import { holdFrame } from './holdFrame';
 
 const NATIVE_UNSUPPORTED_SUBTITLE_CODECS = ['ssa', 'ass', 'pgssub', 'dvdsub', 'vobsub'];
 const ASS_SUBTITLE_CODECS = ['ssa', 'ass'];
@@ -607,6 +608,9 @@ export class HtmlVideoPlayer {
         if (seconds) {
             val += `#t=${seconds}`;
         }
+
+        // Another audio track or a burned-in subtitle reloads the stream: keep the picture up meanwhile
+        holdFrame(elem);
 
         destroyHlsPlayer(this);
         destroyFlvPlayer(this);
