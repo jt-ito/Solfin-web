@@ -48,6 +48,7 @@ const PluginDrawerSection = () => {
                 <ListItemLink
                     key={pageInfo.PluginId}
                     to={`/${Dashboard.getPluginUrl(pageInfo.Name)}`}
+                    searchText={pageInfo.DisplayName || ''}
                 >
                     <ListItemIcon>
                         <Icon>{pageInfo.MenuIcon ?? 'folder'}</Icon>

@@ -92,7 +92,7 @@ function onClick(e) {
                     previousIndex: previousIndex
                 }
             }));
-        }, 120);
+        }, 0);
 
         if (tabs.scroller) {
             tabs.scroller.toCenter(tabButton, false);

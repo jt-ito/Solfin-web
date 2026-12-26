@@ -15,6 +15,15 @@ interface CardImageUrlParams {
     shape?: CardShape;
 }
 
+/** Pictures are asked for in steps of this many pixels. */
+const WIDTH_STEP = 80;
+
+/**
+ * Rounds a width up to the next step. The server keeps every size it has made, and making one takes it about 20 times
+ * longer than sending it, so windows and screens of nearly the same width should ask for the same picture.
+ */
+export const roundImageWidth = (width: number) => Math.ceil(width / WIDTH_STEP) * WIDTH_STEP;
+
 // eslint-disable-next-line sonarjs/cognitive-complexity
 export function getCardImageUrl({
     api,
@@ -156,14 +165,16 @@ export function getCardImageUrl({
         }
 
         const dpr = window?.devicePixelRatio || 1;
+        const fillWidth = width ? roundImageWidth(width * dpr) : undefined;
+        const fillHeight = height && width && fillWidth ? height * fillWidth / width : (height && height * dpr);
 
         imgUrl = getImageApi(api).getItemImageUrlById(
             itemId,
             imgType,
             {
                 // Dimensions must be rounded or the API will reject the request
-                fillHeight: height ? Math.ceil(height * dpr) : undefined,
-                fillWidth: width ? Math.ceil(width * dpr) : undefined,
+                fillHeight: fillHeight ? Math.ceil(fillHeight) : undefined,
+                fillWidth,
                 quality: 96,
                 tag: imgTag
             }

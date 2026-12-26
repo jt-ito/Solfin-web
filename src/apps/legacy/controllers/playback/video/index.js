@@ -1882,6 +1882,7 @@ export default function (view) {
         destroySubtitleSync();
     });
     let lastPointerDown = 0;
+    let lastPointerType;
     /* eslint-disable-next-line compat/compat */
     dom.addEventListener(view, window.PointerEvent ? 'pointerdown' : 'click', function (e) {
         if (dom.parentWithClass(e.target, ['videoOsdBottom', 'upNextContainer'])) {
@@ -1890,6 +1891,7 @@ export default function (view) {
         }
 
         const pointerType = e.pointerType || (layoutManager.mobile ? 'touch' : 'mouse');
+        lastPointerType = pointerType;
         const now = new Date().getTime();
 
         switch (pointerType) {
@@ -1902,19 +1904,7 @@ export default function (view) {
                 break;
 
             case 'mouse':
-                if (!e.button) {
-                    if (playPauseClickTimeout) {
-                        clearTimeout(playPauseClickTimeout);
-                        playPauseClickTimeout = 0;
-                    } else {
-                        playPauseClickTimeout = setTimeout(function() {
-                            playbackManager.playPause(currentPlayer);
-                            showOsd();
-                            playPauseClickTimeout = 0;
-                        }, 300);
-                    }
-                }
-
+                // Handled when the button is let go, as holding it down can mean something else
                 break;
 
             default:
@@ -1923,6 +1913,32 @@ export default function (view) {
         }
     }, {
         passive: true
+    });
+
+    const togglePlayback = () => {
+        playbackManager.playPause(currentPlayer);
+        showOsd();
+    };
+
+    // Pauses at once. The second click of a double click, which is for full screen, takes it back.
+    // In a group that would pause it for everybody, so there the second click is waited for.
+    dom.addEventListener(view, 'click', (e) => {
+        if (e.button || lastPointerType !== 'mouse' || dom.parentWithClass(e.target, ['videoOsdBottom', 'upNextContainer'])) return;
+
+        const inGroup = pluginManager.firstOfType(PluginType.SyncPlay)?.instance?.Manager.isSyncPlayEnabled();
+
+        if (playPauseClickTimeout) {
+            clearTimeout(playPauseClickTimeout);
+            playPauseClickTimeout = 0;
+            if (!inGroup) togglePlayback();
+            return;
+        }
+
+        if (!inGroup) togglePlayback();
+        playPauseClickTimeout = setTimeout(() => {
+            playPauseClickTimeout = 0;
+            if (inGroup) togglePlayback();
+        }, 300);
     });
 
     dom.addEventListener(view, 'dblclick', (e) => {

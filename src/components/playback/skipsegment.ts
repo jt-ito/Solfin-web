@@ -11,6 +11,7 @@ import dom from 'utils/dom';
 import globalize from 'lib/globalize';
 import * as userSettings from 'scripts/settings/userSettings';
 import focusManager from 'components/focusManager';
+import { getSkipButton } from 'scripts/customization';
 import { isFeatureEnabled } from 'scripts/features';
 import layoutManager from 'components/layoutManager';
 
@@ -38,6 +39,7 @@ function onHideComplete(this: HTMLButtonElement) {
 class SkipSegment extends PlaybackSubscriber {
     private skipElement: HTMLButtonElement | null;
     private currentSegment: MediaSegmentDto | null | undefined;
+    private isHiddenEarly = false;
     private hideTimeout: ReturnType<typeof setTimeout> | null | undefined;
 
     constructor(playbackManager: PlaybackManager) {
@@ -108,8 +110,9 @@ class SkipSegment extends PlaybackSubscriber {
             requestAnimationFrame(() => {
                 elem.classList.remove('skip-button-hidden');
 
-                if (!options.keep) {
-                    this.hideTimeout = setTimeout(this.hideSkipButton.bind(this), 8000);
+                const { HideSeconds: seconds } = getSkipButton();
+                if (!options.keep && seconds > 0) {
+                    this.hideTimeout = setTimeout(this.hideSkipButton.bind(this), seconds * 1000);
                 }
             });
         }
@@ -141,13 +144,13 @@ class SkipSegment extends PlaybackSubscriber {
 
     onOsdChanged(_e: Event, isOpen: boolean) {
         if (this.currentSegment) {
-            if (isOpen) {
+            if (isOpen && !this.isHiddenEarly) {
                 this.showSkipButton({
                     animate: false,
                     keep: true,
                     focus: false
                 });
-            } else if (!this.hideTimeout) {
+            } else if (!this.hideTimeout && getSkipButton().HideSeconds > 0) {
                 this.hideSkipButton();
             }
         }
@@ -164,6 +167,7 @@ class SkipSegment extends PlaybackSubscriber {
         }
         if (!this.currentSegment) {
             this.currentSegment = segment;
+            this.isHiddenEarly = false;
 
             this.createSkipElement();
 
@@ -179,6 +183,15 @@ class SkipSegment extends PlaybackSubscriber {
     onPlayerTimeUpdate() {
         if (this.currentSegment) {
             const time = this.playbackManager.currentTime(this.player) * TICKS_PER_MILLISECOND;
+
+            const { HideBeforeEndSeconds: early } = getSkipButton();
+            const isAlmostOver = early > 0 && time >= (this.currentSegment.EndTicks ?? 0) - early * TICKS_PER_SECOND;
+
+            if (isAlmostOver && !this.isHiddenEarly) {
+                this.isHiddenEarly = true;
+                this.clearHideTimeout();
+                this.hideSkipButton();
+            }
 
             if (!isInSegment(this.currentSegment, time)) {
                 this.currentSegment = null;

@@ -96,6 +96,33 @@ function getItem(button) {
     return apiClient.getItem(apiClient.getCurrentUserId(), id);
 }
 
+// Opening a menu needs the whole item. Fetching it starts when the button is pressed down, so it is there, or nearly, when
+// it is let go. Used once and only for a short while, so the menu never shows an old state.
+const EARLY_ITEM_MS = 2000;
+let earlyItem;
+
+function onMenuButtonDown(e) {
+    const button = e.button ? null : e.target.closest?.('[data-action="menu"]');
+    const card = button && dom.parentWithAttribute(button, 'data-id');
+    if (!card) return;
+
+    const promise = getItem(card);
+    promise.catch(() => { /* reported when the menu asks for it */ });
+    earlyItem = { id: card.getAttribute('data-id'), time: Date.now(), promise };
+}
+
+if (window.PointerEvent) {
+    dom.addEventListener(document, 'pointerdown', onMenuButtonDown, { passive: true });
+}
+
+function takeItem(card) {
+    const early = earlyItem;
+    earlyItem = null;
+
+    const id = dom.parentWithAttribute(card, 'data-id').getAttribute('data-id');
+    return early?.id === id && Date.now() - early.time < EARLY_ITEM_MS ? early.promise : getItem(card);
+}
+
 function notifyRefreshNeeded(childElement, itemsContainer) {
     itemsContainer = itemsContainer || dom.parentWithAttribute(childElement, 'is', 'emby-itemscontainer');
 
@@ -109,7 +136,10 @@ function notifyRefreshNeeded(childElement, itemsContainer) {
 }
 
 function showContextMenu(card, options = {}) {
-    getItem(card).then(item => {
+    // Load the item menu component while the item is on its way
+    const loadMenu = import('./itemContextMenu');
+
+    takeItem(card).then(item => {
         const playlistId = card.getAttribute('data-playlistid');
         const collectionId = card.getAttribute('data-collectionid');
 
@@ -135,8 +165,7 @@ function showContextMenu(card, options = {}) {
         const apiClient = ServerConnections.getApiClient(item.ServerId);
 
         Promise.all([
-            // Import the item menu component
-            import('./itemContextMenu'),
+            loadMenu,
             // Fetch the current user
             apiClient?.getCurrentUser(),
             // Fetch playlist perms if item is a child of a playlist

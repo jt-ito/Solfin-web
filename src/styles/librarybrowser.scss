@@ -1121,8 +1121,9 @@ div.itemDetailGalleryLink.defaultCardBackground {
     }
 }
 
-.detailVerticalSection .emby-scrollbuttons {
-    padding-top: 0.4em;
+.detailVerticalSection .emby-scrollbuttons,
+.sectionTitle-cards ~ .emby-scrollbuttons {
+    padding-top: 0.3em;
 }
 
 .layout-tv .detailVerticalSection {

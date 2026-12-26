@@ -51,7 +51,7 @@ const SearchInput: FC<SearchInputProps> = ({
     ...props
 }) => {
     return (
-        <SearchContainer>
+        <SearchContainer className='searchInput'>
             <SearchIconWrapper>
                 <Search />
             </SearchIconWrapper>

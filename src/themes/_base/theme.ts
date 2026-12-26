@@ -34,6 +34,18 @@ export const DEFAULT_COLOR_SCHEME: ColorSystemOptions = {
 
 /** The default customizations to the default MUI theme. */
 export const DEFAULT_THEME_OPTIONS: ThemeOptions = {
+    // About half of the defaults: things that open should be there at once
+    transitions: {
+        duration: {
+            shortest: 80,
+            shorter: 100,
+            short: 120,
+            standard: 150,
+            complex: 180,
+            enteringScreen: 110,
+            leavingScreen: 80
+        }
+    },
     typography: {
         fontFamily: '"Noto Sans", sans-serif',
         button: {
@@ -91,6 +103,12 @@ export const DEFAULT_THEME_OPTIONS: ThemeOptions = {
                 root: {
                     fontSize: '1rem'
                 }
+            }
+        },
+        MuiMenu: {
+            defaultProps: {
+                // By default the time grows with the height of the menu
+                transitionDuration: 90
             }
         },
         MuiTextField: {

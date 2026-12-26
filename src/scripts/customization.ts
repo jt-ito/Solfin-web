@@ -8,7 +8,19 @@ export interface Customization {
     PauseScreenEnabled: boolean
     /** Which Solfin features the administrator switched on, by name; a missing name counts as on. */
     Features: Record<string, boolean>
+    SkipButton: SkipButton
 }
+
+/** How the skip button behaves for everyone. */
+export interface SkipButton {
+    HideSeconds: number
+    HideBeforeEndSeconds: number
+    AutoSkipIntros: boolean
+    AutoSkipCredits: boolean
+}
+
+const DEFAULT_SKIP_BUTTON: SkipButton = { HideSeconds: 8, HideBeforeEndSeconds: 0, AutoSkipIntros: false, AutoSkipCredits: false };
+let skipButton = DEFAULT_SKIP_BUTTON;
 
 const getClient = () => {
     const client = ServerConnections.currentApiClient();
@@ -23,29 +35,41 @@ export const resetCustomization = () => {
     cached = undefined;
 };
 
+const emptyCustomization = (): Customization => ({ MenuLinks: [], PauseScreenEnabled: false, Features: {}, SkipButton: DEFAULT_SKIP_BUTTON });
+
 /** Asked once per server and page load; a failure gives the empty customization rather than breaking the page. */
 export const getCustomization = (): Promise<Customization> => {
     const client = ServerConnections.currentApiClient();
-    if (!client) return Promise.resolve({ MenuLinks: [], PauseScreenEnabled: false, Features: {} });
+    if (!client) return Promise.resolve(emptyCustomization());
 
     const serverId = client.serverId();
     if (!cached || cached.serverId !== serverId) {
         cached = {
             serverId,
             promise: client.ajax({ type: 'GET', url: client.getUrl('Customization'), dataType: 'json' })
-                .then((result: Customization) => ({
-                    MenuLinks: (result?.MenuLinks ?? []).filter(link => isWebLink(link.Url)),
-                    PauseScreenEnabled: !!result?.PauseScreenEnabled,
-                    Features: result?.Features ?? {}
-                }))
+                .then((result: Customization) => {
+                    skipButton = { ...DEFAULT_SKIP_BUTTON, ...result?.SkipButton };
+                    return {
+                        MenuLinks: (result?.MenuLinks ?? []).filter(link => isWebLink(link.Url)),
+                        PauseScreenEnabled: !!result?.PauseScreenEnabled,
+                        Features: result?.Features ?? {},
+                        SkipButton: skipButton
+                    };
+                })
                 .catch((err: unknown) => {
                     console.debug('[customization] could not load', err);
-                    return { MenuLinks: [], PauseScreenEnabled: false, Features: {} };
+                    return emptyCustomization();
                 })
         };
     }
 
     return cached.promise;
+};
+
+/** What the server last said about the skip button, without waiting for it. */
+export const getSkipButton = (): SkipButton => {
+    void getCustomization();
+    return skipButton;
 };
 
 export interface Bookmark {

@@ -9,13 +9,19 @@ function onClick() {
     const serverId = button.getAttribute('data-serverid');
     const apiClient = ServerConnections.getApiClient(serverId);
 
-    if (!button.classList.contains('playstatebutton-played')) {
-        apiClient.markPlayed(apiClient.getCurrentUserId(), id, new Date());
-        setState(button, true);
-    } else {
+    const played = !button.classList.contains('playstatebutton-played');
+
+    // Shown at once, and taken back if the server does not accept it
+    setState(button, played);
+
+    const request = played ?
+        apiClient.markPlayed(apiClient.getCurrentUserId(), id, new Date()) :
         apiClient.markUnplayed(apiClient.getCurrentUserId(), id, new Date());
-        setState(button, false);
-    }
+
+    request.catch(err => {
+        console.error('[emby-playstatebutton] failed to update the played state', err);
+        if (button.getAttribute('data-id') === id) setState(button, !played);
+    });
 }
 
 function onUserDataChanged({ Data }, button) {

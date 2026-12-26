@@ -158,8 +158,8 @@ export function show(options: Options) {
         dialogOptions.modal = false;
         dialogOptions.entryAnimation = options.entryAnimation;
         dialogOptions.exitAnimation = options.exitAnimation;
-        dialogOptions.entryAnimationDuration = options.entryAnimationDuration || 140;
-        dialogOptions.exitAnimationDuration = options.exitAnimationDuration || 100;
+        dialogOptions.entryAnimationDuration = options.entryAnimationDuration || 80;
+        dialogOptions.exitAnimationDuration = options.exitAnimationDuration || 60;
         dialogOptions.autoFocus = false;
     }
 

@@ -5,6 +5,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { type ActionFunctionArgs, Form, useActionData, useNavigation } from 'react-router-dom';
 import { QUERY_KEY, useConfiguration } from 'hooks/useConfiguration';
 import Page from 'components/Page';
+import TaskRunner from 'apps/dashboard/features/tasks/components/TaskRunner';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -60,6 +61,16 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     };
 };
 
+/** Makes the next run of the task do the finished videos as well. */
+const redoAll = async () => {
+    const api = ServerConnections.getApi();
+    if (!api) throw new Error('No Api instance available');
+    const { data: config } = await getSystemApi(api).getConfiguration();
+    // The switch is an addition of our server
+    config.TrickplayOptions = { ...config.TrickplayOptions, ...{ RedoOnNextRun: true } };
+    await getSystemApi(api).updateConfiguration({ serverConfiguration: config });
+};
+
 export const Component = () => {
     const navigation = useNavigation();
     const actionData = useActionData() as ActionData | undefined;
@@ -94,6 +105,15 @@ export const Component = () => {
                                     {globalize.translate('SettingsSaved')}
                                 </Alert>
                             )}
+
+                            <TaskRunner
+                                taskKey='RefreshTrickplayImages'
+                                runText={globalize.translate('TrickplayRun')}
+                                redoText={globalize.translate('TrickplayRedo')}
+                                help={globalize.translate('TrickplayRunHelp')}
+                                redoWarning={globalize.translate('TrickplayRedoConfirm')}
+                                onRedo={redoAll}
+                            />
 
                             <FormControl>
                                 <FormControlLabel

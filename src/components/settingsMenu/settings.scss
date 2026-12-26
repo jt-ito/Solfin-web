@@ -71,3 +71,63 @@
     height: 1.1em;
     opacity: 0.5;
 }
+
+.settingsSearch {
+    position: sticky;
+    z-index: 2;
+    top: 0.8em;
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    margin-bottom: 1.2em;
+    padding: 0 1em;
+    border: 1px solid rgba(127, 127, 127, 0.3);
+    border-radius: 0.8em;
+    background: rgba(24, 24, 29, 0.92);
+    color: #ececf1;
+
+    &:focus-within {
+        border-color: rgb(139, 92, 246);
+    }
+
+    svg {
+        flex: none;
+        width: 1.2em;
+        height: 1.2em;
+        opacity: 0.65;
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+        padding: 0.8em 0;
+        border: 0;
+        outline: none !important; /* The frame around it shows the focus */
+        background: none;
+        color: inherit;
+        font: inherit;
+    }
+}
+
+.settingsSearchNone:not(:empty) {
+    margin: 0 0 1.2em 0.8em;
+}
+
+.settingsCard .settingsSearchMatch {
+    background: rgba(139, 92, 246, 0.2);
+    box-shadow: inset 3px 0 0 rgb(139, 92, 246);
+
+    em {
+        overflow: hidden;
+        margin-top: 0.15em;
+        font-size: 0.85em;
+        font-style: normal;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.settingsCard .settingsSearchMiss {
+    opacity: 0.35;
+}

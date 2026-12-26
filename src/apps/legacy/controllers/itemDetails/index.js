@@ -2111,13 +2111,16 @@ export default function (view, params) {
 
     function onMoreCommandsClick() {
         const button = this;
-        let selectedItem = view.querySelector('.selectSource').value || currentItem.Id;
+        const selectedId = view.querySelector('.selectSource').value || currentItem.Id;
 
         const apiClient = getApiClient();
 
-        apiClient.getItem(apiClient.getCurrentUserId(), selectedItem).then(function (item) {
-            selectedItem = item;
+        // The page has its item already, only another version of it has to be fetched
+        const getSelectedItem = selectedId === currentItem.Id ?
+            Promise.resolve(currentItem) :
+            apiClient.getItem(apiClient.getCurrentUserId(), selectedId);
 
+        getSelectedItem.then(function (selectedItem) {
             apiClient.getCurrentUser().then(function (user) {
                 itemContextMenu.show(getContextMenuOptions(selectedItem, user, button))
                     .then(function (result) {
@@ -2125,7 +2128,7 @@ export default function (view, params) {
                             const parentId = selectedItem.SeasonId || selectedItem.SeriesId || selectedItem.ParentId;
 
                             if (parentId) {
-                                appRouter.showItem(parentId, item.ServerId);
+                                appRouter.showItem(parentId, selectedItem.ServerId);
                             } else {
                                 appRouter.goHome();
                             }

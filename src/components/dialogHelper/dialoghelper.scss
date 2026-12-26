@@ -52,13 +52,13 @@
 
     to {
         opacity: 0;
-        transform: scale(0.5);
+        transform: scale(0.92);
     }
 }
 
 @keyframes scaleup {
     from {
-        transform: scale(0.5);
+        transform: scale(0.92);
         opacity: 0;
     }
 
@@ -149,7 +149,7 @@
     right: 0 !important;
     margin: 0 !important;
     z-index: 999998 !important;
-    transition: opacity ease-out 0.2s;
+    transition: opacity ease-out 0.1s;
     will-change: opacity;
 }
 

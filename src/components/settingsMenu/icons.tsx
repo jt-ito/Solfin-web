@@ -28,6 +28,7 @@ const PATHS = {
     devices: <><path d='M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8M10 19v-3.96 3.15M7 19h5' /><rect width='6' height='10' x='16' y='12' rx='2' /></>,
     dashboard: <><rect width='7' height='9' x='3' y='3' rx='1' /><rect width='7' height='5' x='14' y='3' rx='1' /><rect width='7' height='9' x='14' y='12' rx='1' /><rect width='7' height='5' x='3' y='16' rx='1' /></>,
     pencil: <path d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4' />,
+    search: <><circle cx='11' cy='11' r='8' /><path d='m21 21-4.3-4.3' /></>,
     chevron: <path d='m9 18 6-6-6-6' />
 };
 

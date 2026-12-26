@@ -9,7 +9,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import type { Theme } from '@mui/material/styles';
+import { type Theme, ThemeProvider } from '@mui/material/styles';
 import Tooltip from '@mui/material/Tooltip';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import React, { type FC, type PropsWithChildren, type ReactNode, useCallback, useEffect, useState } from 'react';
@@ -26,6 +26,14 @@ import './featuresNav.scss';
 
 const COLLAPSED_WIDTH = 72;
 const EXPANDED_WIDTH = 260;
+
+// The tools bring their own tooltips; those must not cover the button next to theirs
+const withTooltips = (placement: 'right' | 'bottom') => (theme: Theme): Theme => ({
+    ...theme,
+    components: { ...theme.components, MuiTooltip: { ...theme.components?.MuiTooltip, defaultProps: { placement } } }
+});
+const withTooltipsBeside = withTooltips('right');
+const withTooltipsBelow = withTooltips('bottom');
 
 interface FeaturesSidebarProps {
     topOffset: string
@@ -103,7 +111,7 @@ const FeaturesSidebar: FC<FeaturesSidebarProps> = ({ topOffset, tools }) => {
                                     px: expanded ? 1 : 0
                                 }}
                             >
-                                {tools}
+                                <ThemeProvider theme={expanded ? withTooltipsBelow : withTooltipsBeside}>{tools}</ThemeProvider>
                             </Box>
                             <Divider sx={{ my: 1 }} />
                         </>

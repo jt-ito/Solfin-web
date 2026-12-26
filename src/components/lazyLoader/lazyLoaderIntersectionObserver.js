@@ -14,7 +14,8 @@ export class LazyLoader {
                 });
             },
             {
-                rootMargin: '50%',
+                // A whole screen ahead, so pictures are there before they are scrolled to
+                rootMargin: '100%',
                 threshold: 0
             });
 

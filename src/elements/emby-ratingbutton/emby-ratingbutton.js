@@ -14,10 +14,19 @@ function onClick() {
     const isFavorite = this.getAttribute('data-isfavorite') === 'true';
     const userId = apiClient.getCurrentUserId();
 
+    const likes = button.getAttribute('data-likes');
+
+    // Shown at once, and taken back if the server does not accept it
+    setState(button, likes, !isFavorite);
+
     apiClient.updateFavoriteStatus(userId, id, !isFavorite)
         .then(userData => {
             setState(button, userData.Likes, userData.IsFavorite);
             void queryClient.invalidateQueries({ queryKey: ['User', userId, 'Items'] });
+        })
+        .catch(err => {
+            console.error('[emby-ratingbutton] failed to update the favorite status', err);
+            if (button.getAttribute('data-id') === id) setState(button, likes, isFavorite);
         });
 }
 

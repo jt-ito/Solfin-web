@@ -286,6 +286,8 @@ body { color: var(--nb-text); }
 .dialog.opened { animation: nbPop .28s var(--nb-ease); }
 @keyframes nbPop { from { opacity: 0; transform: scale(.96) translateY(8px); } to { opacity: 1; transform: none; } }
 .dialogBackdropOpened { background: rgba(0,0,0,.55) !important; backdrop-filter: blur(6px); }
+/* Menus are shaded behind and blurred themselves: blurring the whole page as well makes them slow to open */
+.dialogBackdropOpened:has(+ .dialogContainer > .actionSheet) { backdrop-filter: none; }
 
 /* Listas */
 .listItem { border-radius: 14px !important; transition: background .15s ease; }
@@ -590,12 +592,13 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-even
 .itemDetailsGroup .label { font-size: .78em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--nb-muted) !important; }
 
 /* ---------- Etiquetas al final, más discretas ---------- */
-.detailSection .itemTags { margin: .2em 0 .5em !important; opacity: .85; }
+/* rem: the font size of these two rows is 0 (above), which makes a margin in em 0 as well */
+.detailSection .itemTags { margin: .2rem 0 .5rem !important; opacity: .85; }
 .detailSection .itemTags a { font-size: .78rem !important; background: transparent !important; color: var(--nb-muted) !important; }
 .detailSection .itemTags a::before { content: "#"; opacity: .6; margin-right: 1px; }
 .detailSection .itemTags a:hover { color: #fff !important; }
 .detailSection .itemExternalLinks a { font-size: .78rem !important; }
-.detailSection .itemExternalLinks { margin-bottom: 1.2em !important; }
+.detailSection .itemExternalLinks { margin-bottom: 1.2rem !important; }
 
 /* ---------- Ribbon: datos con separadores suaves ---------- */
 .detailRibbon .itemMiscInfo { gap: .2em; align-items: center; }
@@ -629,6 +632,15 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-even
 .trackSelections .selectLabel { position: relative; z-index: 1; pointer-events: none; transform: translateY(-.7em); }
 .trackSelections .selectContainer::before { pointer-events: none; }
 .trackSelections select { color-scheme: dark; display: flex; align-items: center; }
+/* The text of such a select is in an element of its own, which text-overflow doesn't reach but a limit of one line does */
+@supports (appearance: base-select) {
+  .trackSelections .selectContainer select.detailTrackSelect {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; white-space: normal; word-break: break-all;
+    /* The other lines are still drawn below it: the room for text is one line high, and the rest is cut off */
+    overflow: clip !important; overflow-clip-margin: content-box; padding-top: 2.83em !important; padding-bottom: 1.2em !important;
+  }
+  .trackSelections .selectContainer select.detailTrackSelect option { word-break: normal; }
+}
 .trackSelections select::picker-icon { display: none; }
 .trackSelections select::picker(select) {
   margin-top: 10px; padding: 6px; min-width: anchor-size(width); max-width: 34em;
@@ -636,7 +648,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-even
   border: 1px solid rgba(255,255,255,.1); border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.6);
   color: var(--nb-text); font-family: 'Inter', sans-serif;
   opacity: 0; transform: translateY(-6px) scale(.98);
-  transition: opacity .18s ease, transform .18s var(--nb-ease), overlay .18s allow-discrete, display .18s allow-discrete;
+  transition: opacity .09s ease, transform .09s var(--nb-ease), overlay .09s allow-discrete, display .09s allow-discrete;
 }
 .trackSelections select:open::picker(select) { opacity: 1; transform: none; }
 @starting-style { .trackSelections select:open::picker(select) { opacity: 0; transform: translateY(-6px) scale(.98); } }
@@ -790,7 +802,7 @@ select { color-scheme: dark; }
   .nbHero-nav { display: none; }
   .nbHero-dots { left: 0; right: 0; justify-content: center; bottom: 4%; }
 }
-.trackSelections select { width: 100% !important; min-width: 0; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3.2em), transparent calc(100% - 1.6em)); mask-image: linear-gradient(to right, #000 calc(100% - 3.2em), transparent calc(100% - 1.6em)); }
+.trackSelections select { width: 100% !important; min-width: 0; }
 .trackSelections select::picker(select) { position-area: block-end span-inline-end; position-try-fallbacks: flip-block; }
 .videoOsdBottom :focus-visible, .osdHeader :focus-visible { outline: none !important; box-shadow: 0 0 0 2px rgba(var(--nb-a2-rgb),.7) !important; }
 .videoOsdBottom :focus:not(:focus-visible) { outline: none !important; }
@@ -1406,6 +1418,63 @@ html.layout-desktop body:not(:has(.backdropImage.displayingBackdropImage)) .item
         filter: none !important;
         box-shadow: none !important;
     }
+}
+
+/* The menu scrolls behind it, so it needs a background, but the same one */
+.MuiDrawer-paper .drawerSearch {
+    background: #0e0e12 !important;
+}
+
+/* The search of the dashboard, like the one of the library */
+.searchInput {
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+
+    &:hover {
+        border-color: rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.07) !important;
+    }
+
+    &:focus-within {
+        border-color: rgba(var(--nb-a1-rgb), 0.7);
+        box-shadow: 0 0 0 3px rgba(var(--nb-a1-rgb), 0.18);
+    }
+
+    .MuiSvgIcon-root {
+        color: var(--nb-muted);
+        font-size: 1.3rem;
+    }
+
+    &:focus-within .MuiSvgIcon-root {
+        color: var(--nb-a2);
+    }
+
+    .MuiInputBase-input::placeholder {
+        color: var(--nb-muted);
+        opacity: 1;
+    }
+
+    input::-webkit-search-cancel-button {
+        filter: grayscale(1) brightness(1.7);
+    }
+}
+
+.MuiListItemButton-root.settingsSearchMatch {
+    background: rgba(var(--nb-a1-rgb), 0.2) !important;
+    box-shadow: inset 3px 0 0 rgb(var(--nb-a1-rgb)) !important;
+}
+
+.MuiTooltip-tooltip {
+    padding: 6px 12px !important;
+    border: 1px solid var(--nb-line);
+    border-radius: 10px !important;
+    background: rgba(24, 24, 30, 0.96) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    color: var(--nb-text) !important;
+    font-size: 0.8rem !important;
 }
 
 /* stylelint-enable no-descending-specificity */

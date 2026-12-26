@@ -386,7 +386,7 @@ function removeBackdrop(dlg) {
         backdrop.classList.remove('dialogBackdropOpened');
 
         // this is not firing animationend
-        setTimeout(onAnimationFinish, 300);
+        setTimeout(onAnimationFinish, 120);
         return;
     }
 
@@ -440,8 +440,8 @@ export function createDialog(options = {}) {
     const exitAnimation = options.exitAnimation || defaultExitAnimation;
 
     // If it's not fullscreen then lower the default animation speed to make it open really fast
-    const entryAnimationDuration = options.entryAnimationDuration || (options.size !== 'fullscreen' ? 180 : 280);
-    const exitAnimationDuration = options.exitAnimationDuration || (options.size !== 'fullscreen' ? 120 : 220);
+    const entryAnimationDuration = options.entryAnimationDuration || (options.size !== 'fullscreen' ? 110 : 160);
+    const exitAnimationDuration = options.exitAnimationDuration || (options.size !== 'fullscreen' ? 80 : 110);
 
     dlg.animationConfig = {
         // scale up

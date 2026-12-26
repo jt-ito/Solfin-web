@@ -367,15 +367,17 @@ const playAfterOpening = () => {
     }
     if (!id || !window.location.hash.includes(`id=${id}`)) return;
 
-    const playButton = document.querySelector<HTMLElement>('.itemDetailPage:not(.hide) .mainDetailButtons .btnPlay:not(.hide)');
-    if (!playButton) return;
+    // The page keeps the buttons of the last title until the new one is there, so look whose they are
+    const buttons = document.querySelector<HTMLElement>('.itemDetailPage:not(.hide) .mainDetailButtons');
+    const playButton = buttons?.querySelector<HTMLElement>('.btnPlay:not(.hide)');
+    if (!playButton || !buttons?.querySelector(`[data-id="${id}"]`)) return;
 
     try {
         sessionStorage.removeItem(AUTOPLAY_KEY);
     } catch {
         // Nothing to undo
     }
-    setTimeout(() => playButton.click(), 350);
+    playButton.click();
 };
 
 export const startNebulaHero = () => {

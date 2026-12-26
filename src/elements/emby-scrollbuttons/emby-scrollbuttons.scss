@@ -2,7 +2,8 @@
     position: absolute;
     top: 0;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
+    gap: 8px;
     min-width: 104px;
     min-height: 24px;
     padding-top: 0.85em;
@@ -17,6 +18,16 @@
     [dir="rtl"] & {
         left: 0;
     }
+}
+
+/* Fits on the line of the section title: a bigger button hangs over the cards below */
+.emby-scrollbuttons-button.paper-icon-button-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
 }
 
 .emby-scrollbuttons-button > .material-icons {
