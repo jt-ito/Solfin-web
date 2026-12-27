@@ -5,6 +5,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import LimitField from 'apps/dashboard/components/LimitField';
 import { useLocalizationOptions } from 'apps/dashboard/features/settings/api/useLocalizationOptions';
 import Loading from 'components/loading/LoadingComponent';
 import Page from 'components/Page';
@@ -653,32 +654,18 @@ export const Component = () => {
 
                             <Typography variant='h2'>{globalize.translate('HeaderPerformance')}</Typography>
 
-                            <TextField
+                            <LimitField
                                 name='LibraryScanFanoutConcurrency'
-                                type='number'
                                 label={globalize.translate('LibraryScanFanoutConcurrency')}
-                                helperText={globalize.translate('LibraryScanFanoutConcurrencyHelp')}
-                                defaultValue={config.LibraryScanFanoutConcurrency || ''}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 0,
-                                        step: 1
-                                    }
-                                }}
+                                help={globalize.translate('LibraryScanFanoutConcurrencyHelp')}
+                                value={config.LibraryScanFanoutConcurrency}
                             />
 
-                            <TextField
+                            <LimitField
                                 name='ParallelImageEncodingLimit'
-                                type='number'
                                 label={globalize.translate('LabelParallelImageEncodingLimit')}
-                                helperText={globalize.translate('LabelParallelImageEncodingLimitHelp')}
-                                defaultValue={config.ParallelImageEncodingLimit || ''}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 0,
-                                        step: 1
-                                    }
-                                }}
+                                help={globalize.translate('LabelParallelImageEncodingLimitHelp')}
+                                value={config.ParallelImageEncodingLimit}
                             />
 
                             <Button type='submit' size='large'>

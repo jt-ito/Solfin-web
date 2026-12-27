@@ -5,6 +5,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { type ActionFunctionArgs, Form, useActionData, useNavigation } from 'react-router-dom';
 import { QUERY_KEY, useConfiguration } from 'hooks/useConfiguration';
 import Page from 'components/Page';
+import LimitField from 'apps/dashboard/components/LimitField';
 import TaskRunner from 'apps/dashboard/features/tasks/components/TaskRunner';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -48,6 +49,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     options.Qscale = parseInt(data.Qscale.toString() || '4', 10);
     options.JpegQuality = parseInt(data.JpegQuality.toString() || '90', 10);
     options.ProcessThreads = parseInt(data.TrickplayThreads.toString() || '1', 10);
+    // An addition of our server
+    Object.assign(options, { VideosAtOnce: parseInt(data.VideosAtOnce.toString() || '0', 10) });
 
     await getSystemApi(api)
         .updateConfiguration({ serverConfiguration: config });
@@ -281,6 +284,14 @@ export const Component = () => {
                                         required: true
                                     }
                                 }}
+                            />
+
+                            <LimitField
+                                name='VideosAtOnce'
+                                label={globalize.translate('LabelTrickplayVideosAtOnce')}
+                                help={globalize.translate('LabelTrickplayVideosAtOnceHelp')}
+                                value={(defaultConfig.TrickplayOptions as { VideosAtOnce?: number } | undefined)?.VideosAtOnce}
+                                max={8}
                             />
 
                             <Button

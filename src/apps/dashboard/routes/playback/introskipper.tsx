@@ -22,6 +22,7 @@ import Typography from '@mui/material/Typography';
 import React from 'react';
 import { type ActionFunctionArgs, Form, Link as RouterLink, useActionData, useNavigation } from 'react-router-dom';
 
+import LimitField, { useMachineLimits } from 'apps/dashboard/components/LimitField';
 import { type IntroField, type IntroOptions, SECTIONS, isPattern, readForm } from 'apps/dashboard/features/introskipper/fields';
 import { invalidateVirtualFolders } from 'apps/dashboard/features/libraries/api/invalidateVirtualFolders';
 import { useVirtualFolders } from 'apps/dashboard/features/libraries/api/useVirtualFolders';
@@ -109,11 +110,20 @@ const Field = ({ field, value }: { field: IntroField, value: IntroOptions[string
     const label = globalize.translate(`IntroOption${name}`);
     const help = globalize.translate(`IntroOption${name}Help`);
 
+    const { data: limits } = useMachineLimits();
+
+    if (type === 'limit') {
+        return <LimitField name={name} label={label} help={help} value={Number(value)} max={field.max} />;
+    }
+
     if (type === 'check') {
         return (
             <FormControl>
                 <FormControlLabel control={<Checkbox name={name} defaultChecked={Boolean(value)} />} label={label} />
                 <FormHelperText>{help}</FormHelperText>
+                {name === 'UseGraphicsCard' && limits?.GraphicsCard === false && (
+                    <Alert severity='info'>{globalize.translate('LimitNoCard')}</Alert>
+                )}
             </FormControl>
         );
     }

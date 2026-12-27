@@ -1,6 +1,7 @@
 /** The options of the detection, in the order of the page. Their texts are IntroOption[name] and IntroOption[name]Help. */
 export type IntroField = { name: string } & (
     { type: 'check' | 'text' | 'pattern' | 'list' | 'priority' }
+    | { type: 'limit', max: number }
     | { type: 'number', min: number, max: number, normal: number, step?: number }
 );
 
@@ -122,13 +123,13 @@ export const SECTIONS: { title: string, fields: IntroField[] }[] = [
     {
         title: 'IntroSectionSpeed',
         fields: [
-            { name: 'FilesAtOnce', type: 'number', min: 1, max: 8, normal: 1 },
-            { name: 'SeasonsAtOnce', type: 'number', min: 1, max: 8, normal: 2 },
-            { name: 'DecodersAtOnce', type: 'number', min: 0, max: 16, normal: 0 },
-            { name: 'FfmpegThreads', type: 'number', min: 0, max: 64, normal: 0 },
+            { name: 'FilesAtOnce', type: 'limit', max: 8 },
+            { name: 'SeasonsAtOnce', type: 'limit', max: 8 },
+            { name: 'DecodersAtOnce', type: 'limit', max: 16 },
+            { name: 'FfmpegThreads', type: 'limit', max: 64 },
             { name: 'ReadTimeoutSeconds', type: 'number', min: 0, max: 3600, normal: 0 },
             { name: 'ProcessPriority', type: 'priority' },
-            { name: 'HardwareDecoding', type: 'check' }
+            { name: 'UseGraphicsCard', type: 'check' }
         ]
     },
     {
@@ -151,7 +152,7 @@ export const readForm = (form: FormData, options: IntroOptions): IntroOptions =>
             result[field.name] = form.has(field.name);
         } else if (field.type === 'list') {
             result[field.name] = text.split('\n').map(line => line.trim()).filter(Boolean);
-        } else if (field.type !== 'number') {
+        } else if (field.type !== 'number' && field.type !== 'limit') {
             result[field.name] = text;
         } else if (text && Number.isFinite(Number(text))) {
             result[field.name] = Number(text);
