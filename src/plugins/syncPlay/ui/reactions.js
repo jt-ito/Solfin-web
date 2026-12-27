@@ -1,14 +1,21 @@
 /**
  * Emoji reactions of a SyncPlay group: a button to send one, the incoming ones floating up, and muting of all of them
- * or of one person's. Muting is only for this viewer.
+ * or of one person's. Muting is only for this viewer. Hands are sent in the skin tone picked in the panel, which is saved
+ * with the account; holding one offers the other tones for that one time.
  */
 import globalize from '../../../lib/globalize';
+import * as userSettings from '../../../scripts/settings/userSettings';
 
 import './reactions.scss';
 
 const HEADER = 'SyncPlayReaction';
 // The server refuses anything that is not on its own list, which is this one
-const EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '👏', '🔥', '🎉'];
+const EMOJIS = ['👍', '👎', '👏', '💪', '🖕', '❤️', '🔥', '🎉', '😂', '😭', '😢', '😮', '😱', '🤬', '🥱', '😴'];
+const HANDS = ['👍', '👎', '👏', '💪', '🖕'];
+// None (yellow), then light to dark
+const TONES = ['', '\u{1F3FB}', '\u{1F3FC}', '\u{1F3FD}', '\u{1F3FE}', '\u{1F3FF}'];
+const TONE_SETTING = 'reactionSkinTone';
+const HOLD_MS = 450;
 const SHOWN_MS = 3500;
 
 /*
@@ -31,6 +38,9 @@ const muted = new Set();
 let mutedAll = false;
 let root = null;
 let context = null;
+let closeTones = null;
+
+const defaultTone = () => TONES[userSettings.get(TONE_SETTING)] || '';
 
 function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -49,22 +59,116 @@ function muteRow(label, isMuted, onToggle) {
     return row;
 }
 
+function send(emoji) {
+    const apiClient = context.apiClient;
+    apiClient.ajax({
+        type: 'POST',
+        url: apiClient.getUrl('SyncPlay/Reaction'),
+        data: JSON.stringify({ Emoji: emoji }),
+        contentType: 'application/json'
+    }).catch(error => console.error('SyncPlay: could not send the reaction', error));
+}
+
+/** One button for each skin tone of a hand. */
+function toneButtons(hand, onPick) {
+    return TONES.map((tone, index) => {
+        const button = element('button', '', hand + tone);
+        button.type = 'button';
+        button.addEventListener('click', () => onPick(index));
+        return button;
+    });
+}
+
+/** The menu over a hand that is held, to send it in another tone just once. */
+function openTones(anchor, hand) {
+    closeTones?.();
+
+    const menu = element('div', 'syncPlayReactionsTones');
+    const onPointerDown = e => !menu.contains(e.target) && closeTones();
+    const onKeyDown = e => {
+        if (e.key !== 'Escape') return;
+        e.stopImmediatePropagation(); // it would leave the player
+        closeTones();
+        anchor.focus();
+    };
+    closeTones = () => {
+        menu.remove();
+        window.removeEventListener('pointerdown', onPointerDown, true);
+        window.removeEventListener('keydown', onKeyDown, true);
+        closeTones = null;
+    };
+
+    menu.append(...toneButtons(hand, index => {
+        send(hand + TONES[index]);
+        closeTones();
+    }));
+    root.append(menu);
+
+    const at = anchor.getBoundingClientRect();
+    const left = at.left + (at.width - menu.offsetWidth) / 2;
+    const above = at.top - menu.offsetHeight - 6;
+    menu.style.left = `${Math.max(8, Math.min(left, window.innerWidth - menu.offsetWidth - 8))}px`;
+    menu.style.top = `${above >= 8 ? above : at.bottom + 6}px`;
+
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('keydown', onKeyDown, true);
+    menu.firstChild.focus();
+}
+
+function onHold(button, action) {
+    let timer;
+    let held = false;
+    const stop = () => clearTimeout(timer);
+
+    button.addEventListener('pointerdown', e => {
+        held = false;
+        stop();
+        if (e.button) return; // the right button has the event below
+        timer = setTimeout(() => {
+            held = true;
+            action();
+        }, HOLD_MS);
+    });
+    for (const name of ['pointerup', 'pointerleave', 'pointercancel']) button.addEventListener(name, stop);
+    // Right click, the menu key, and a long press on Android
+    button.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        stop();
+        if (!held) action();
+    });
+    // Letting go of a held button also counts as a click
+    button.addEventListener('click', e => {
+        if (held) e.stopImmediatePropagation();
+        held = false;
+    });
+}
+
 function renderPanel(panel) {
+    closeTones?.();
     const emojis = element('div', 'syncPlayReactionsEmojis');
     for (const emoji of EMOJIS) {
-        const button = element('button', '', emoji);
+        const isHand = HANDS.includes(emoji);
+        const text = isHand ? emoji + defaultTone() : emoji;
+        const button = element('button', '', text);
         button.type = 'button';
-        button.addEventListener('click', () => {
-            const apiClient = context.apiClient;
-            apiClient.ajax({
-                type: 'POST',
-                url: apiClient.getUrl('SyncPlay/Reaction'),
-                data: JSON.stringify({ Emoji: emoji }),
-                contentType: 'application/json'
-            }).catch(error => console.error('SyncPlay: could not send the reaction', error));
-        });
+        if (isHand) {
+            button.title = globalize.translate('SkinToneHint');
+            onHold(button, () => openTones(button, emoji));
+        }
+        button.addEventListener('click', () => send(text));
         emojis.append(button);
     }
+
+    const tones = element('div', 'syncPlayReactionsDefaultTone');
+    tones.setAttribute('role', 'group');
+    tones.setAttribute('aria-label', globalize.translate('LabelDefaultSkinTone'));
+    tones.append(...toneButtons('👍', index => {
+        userSettings.set(TONE_SETTING, String(index));
+        renderPanel(panel);
+    }));
+    [...tones.children].forEach((button, index) => {
+        button.setAttribute('aria-pressed', String(TONES[index] === defaultTone()));
+    });
 
     const me = context.apiClient._currentUser?.Name;
     const others = (context.participants() || []).filter(name => name !== me);
@@ -72,6 +176,8 @@ function renderPanel(panel) {
     panel.textContent = '';
     panel.append(
         emojis,
+        element('div', 'syncPlayReactionsLabel', globalize.translate('LabelDefaultSkinTone')),
+        tones,
         muteRow(globalize.translate('LabelMuteAllReactions'), mutedAll, () => {
             mutedAll = !mutedAll;
             renderPanel(panel);
@@ -101,6 +207,7 @@ export function mountReactions(apiClient, participants) {
     toggle.setAttribute('aria-label', toggle.title);
     toggle.innerHTML = SMILE;
     toggle.addEventListener('click', () => {
+        closeTones?.();
         if (panel.classList.toggle('hide')) return;
         renderPanel(panel);
     });
@@ -109,6 +216,7 @@ export function mountReactions(apiClient, participants) {
 }
 
 export function unmountReactions() {
+    closeTones?.();
     root?.remove();
     root = null;
     muted.clear();

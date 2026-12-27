@@ -574,6 +574,8 @@
             "IntroOptionCreditsEndOffsetHelp",
             "IntroOptionCreditsStartOffset",
             "IntroOptionCreditsStartOffsetHelp",
+            "IntroOptionDecodersAtOnce",
+            "IntroOptionDecodersAtOnceHelp",
             "IntroOptionEndSnapSeconds",
             "IntroOptionEndSnapSecondsHelp",
             "IntroOptionExcludedPaths",

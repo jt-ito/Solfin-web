@@ -18,6 +18,8 @@ export const useVirtualFolders = () => {
     return useQuery({
         queryKey: [ QUERY_KEY ],
         queryFn: ({ signal }) => fetchVirtualFolders(api!, { signal }),
-        enabled: !!api
+        enabled: !!api,
+        // Forms are filled in with this once, so it has to be what the server has now and never a copy from before
+        gcTime: 0
     });
 };

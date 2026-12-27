@@ -46,6 +46,7 @@ import Events from '../../utils/events.ts';
 import { includesAny } from '../../utils/container.ts';
 import { isHls } from '../../utils/mediaSource.ts';
 import { holdFrame } from './holdFrame';
+import { canLevelVolume, setVolumeLeveling } from './volumeLeveler';
 
 const NATIVE_UNSUPPORTED_SUBTITLE_CODECS = ['ssa', 'ass', 'pgssub', 'dvdsub', 'vobsub'];
 const ASS_SUBTITLE_CODECS = ['ssa', 'ass'];
@@ -676,6 +677,7 @@ export class HtmlVideoPlayer {
         if (crossOrigin) {
             elem.crossOrigin = crossOrigin;
         }
+        this.#applyVolumeLeveling();
 
         if (enableHlsJsPlayerForCodecs(options.mediaSource, 'Video') && isHls(options.mediaSource)) {
             return this.setSrcWithHlsJs(elem, options, val);
@@ -2038,6 +2040,10 @@ export class HtmlVideoPlayer {
         list.push('SetAspectRatio');
         list.push('SecondarySubtitles');
 
+        if (canLevelVolume()) {
+            list.push('VolumeLeveling');
+        }
+
         return list;
     }
 
@@ -2321,6 +2327,21 @@ export class HtmlVideoPlayer {
         if (mediaElement) {
             return Math.min(Math.round(Math.pow(mediaElement.volume, 1 / 3) * 100), 100);
         }
+    }
+
+    #applyVolumeLeveling() {
+        const mediaSource = this._currentPlayOptions?.mediaSource;
+        // The browser gives no sound to work with for a video of another site
+        if (!this.#mediaElement || !canLevelVolume() || mediaSource?.IsRemote) return;
+
+        const channels = mediaSource?.MediaStreams?.find(i => i.Index === mediaSource.DefaultAudioStreamIndex)?.Channels;
+        setVolumeLeveling(this.#mediaElement, userSettings.enableVolumeLeveling(), channels || 2)
+            .catch(err => console.error('[HtmlVideoPlayer] failed to even out the volume', err));
+    }
+
+    setVolumeLeveling(enabled) {
+        userSettings.enableVolumeLeveling(enabled);
+        this.#applyVolumeLeveling();
     }
 
     volumeUp() {

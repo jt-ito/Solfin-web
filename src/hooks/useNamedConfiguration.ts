@@ -22,6 +22,8 @@ export const useNamedConfiguration = <ConfigType = NamedConfiguration>(key: stri
     return useQuery({
         queryKey: [ QUERY_KEY, key ],
         queryFn: ({ signal }) => fetchNamedConfiguration(api!, key, { signal }) as ConfigType,
-        enabled: !!api
+        enabled: !!api,
+        // Forms are filled in with this once, so it has to be what the server has now and never a copy from before
+        gcTime: 0
     });
 };

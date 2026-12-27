@@ -17,6 +17,9 @@ export declare global {
     }
 
     const __COMMIT_SHA__: string;
+    /** The hash of the build, from webpack itself. */
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const __webpack_hash__: string;
     const __JF_BUILD_VERSION__: string;
     const __PACKAGE_JSON_NAME__: string;
     const __PACKAGE_JSON_VERSION__: string;

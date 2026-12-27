@@ -1,6 +1,7 @@
 import actionsheet from '../actionSheet/actionSheet';
 import { playbackManager } from '../playback/playbackmanager';
 import globalize from 'lib/globalize';
+import * as userSettings from 'scripts/settings/userSettings';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import qualityoptions from '../qualityOptions';
 
@@ -203,6 +204,14 @@ function showWithUser(options, player, user) {
         });
     }
 
+    if (player.supports?.('VolumeLeveling') && !playbackManager.currentMediaSource(player)?.IsRemote) {
+        menuItems.push({
+            name: globalize.translate('NormalizeVolume'),
+            id: 'volumeleveling',
+            asideText: globalize.translate(userSettings.enableVolumeLeveling() ? 'On' : 'Off')
+        });
+    }
+
     if (options.quality && supportedCommands.includes('SetMaxStreamingBitrate')
             && user?.Policy?.EnableVideoPlaybackTranscoding) {
         const secondaryQualityText = getQualitySecondaryText(player);
@@ -270,6 +279,9 @@ function handleSelectedOption(id, options, player) {
             return showAspectRatioMenu(player, options.positionTo);
         case 'playbackrate':
             return showPlaybackRateMenu(player, options.positionTo);
+        case 'volumeleveling':
+            player.setVolumeLeveling(!userSettings.enableVolumeLeveling());
+            return Promise.resolve();
         case 'repeatmode':
             return showRepeatModeMenu(player, options.positionTo);
         case 'stats':

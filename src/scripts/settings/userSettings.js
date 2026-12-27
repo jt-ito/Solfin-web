@@ -295,6 +295,19 @@ export class UserSettings {
     }
 
     /**
+     * Get or set whether loud and quiet parts of videos are evened out. Stays on the device, as it depends on the speakers.
+     * @param {boolean|undefined} val - Flag to even out the volume or undefined.
+     * @return {boolean} Whether the volume is evened out.
+     */
+    enableVolumeLeveling(val) {
+        if (val !== undefined) {
+            return this.set('enableVolumeLeveling', val.toString(), false);
+        }
+
+        return toBoolean(this.get('enableVolumeLeveling', false), false);
+    }
+
+    /**
      * Get or set 'Enable Audio Normalization' state.
      * @param {string|undefined} val - Flag to enable 'Enable Audio Normalization' or undefined.
      * @return {string} 'Enable Audio Normalization' state.
@@ -858,6 +871,7 @@ export const allowedAudioChannels = currentSettings.allowedAudioChannels.bind(cu
 export const preferFmp4HlsContainer = currentSettings.preferFmp4HlsContainer.bind(currentSettings);
 export const limitSegmentLength = currentSettings.limitSegmentLength.bind(currentSettings);
 export const enableCinemaMode = currentSettings.enableCinemaMode.bind(currentSettings);
+export const enableVolumeLeveling = currentSettings.enableVolumeLeveling.bind(currentSettings);
 export const selectAudioNormalization = currentSettings.selectAudioNormalization.bind(currentSettings);
 export const enableNextVideoInfoOverlay = currentSettings.enableNextVideoInfoOverlay.bind(currentSettings);
 export const enableVideoRemainingTime = currentSettings.enableVideoRemainingTime.bind(currentSettings);

@@ -124,6 +124,7 @@ export const SECTIONS: { title: string, fields: IntroField[] }[] = [
         fields: [
             { name: 'FilesAtOnce', type: 'number', min: 1, max: 8, normal: 1 },
             { name: 'SeasonsAtOnce', type: 'number', min: 1, max: 8, normal: 2 },
+            { name: 'DecodersAtOnce', type: 'number', min: 0, max: 16, normal: 0 },
             { name: 'FfmpegThreads', type: 'number', min: 0, max: 64, normal: 0 },
             { name: 'ReadTimeoutSeconds', type: 'number', min: 0, max: 3600, normal: 0 },
             { name: 'ProcessPriority', type: 'priority' },

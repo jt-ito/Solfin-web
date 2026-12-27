@@ -35,8 +35,9 @@
 }
 
 .syncPlayReactionsPanel,
+.syncPlayReactionsTones,
 .syncPlayReactionsBubble {
-    background: rgba(20, 20, 24, 0.94);
+    background: rgb(20, 20, 24);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 1em;
     color: #fff;
@@ -47,7 +48,7 @@
     flex-direction: column;
     gap: 0.25em;
     padding: 0.6em;
-    max-height: 50vh;
+    max-height: calc(100vh - 16em);
     overflow-y: auto;
     pointer-events: auto;
 
@@ -61,12 +62,67 @@
 
 .syncPlayReactionsEmojis {
     display: grid;
-    grid-template-columns: repeat(4, 2.8em);
+    grid-template-columns: repeat(4, minmax(2.8em, 1fr));
 
     button {
-        height: 2.8em;
-        font-size: 1em;
+        height: 2em;
+        font-size: 1.4em;
+        // Holding one is not selecting text
+        user-select: none;
+        -webkit-touch-callout: none;
         border-radius: 0.7em;
+    }
+}
+
+.syncPlayReactionsLabel {
+    padding: 0.4em 0.6em 0;
+    font-size: 0.85em;
+    opacity: 0.7;
+}
+
+.syncPlayReactionsDefaultTone {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+
+    button {
+        height: 1.8em;
+        font-size: 1.2em;
+        border-radius: 0.5em;
+
+        &[aria-pressed="true"] {
+            background: rgba(139, 92, 246, 0.35);
+        }
+    }
+}
+
+.syncPlayReactionsTones {
+    position: fixed;
+    z-index: 1;
+    display: flex;
+    padding: 0.3em;
+    background: rgb(28, 28, 34);
+    box-shadow: 0 0.5em 1.5em rgba(0, 0, 0, 0.6);
+    pointer-events: auto;
+
+    button {
+        width: 2em;
+        height: 2em;
+        font-size: 1.4em;
+        border-radius: 0.5em;
+    }
+}
+
+// A phone on its side: beside the button, as there is no room above it
+@media (max-height: 34em) {
+    .syncPlayReactionsPanel {
+        position: absolute;
+        right: 3.6em;
+        bottom: 0;
+        max-height: calc(100vh - 13.5em);
+    }
+
+    .syncPlayReactionsEmojis {
+        grid-template-columns: repeat(8, 2em);
     }
 }
 

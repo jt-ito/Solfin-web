@@ -1,3 +1,4 @@
+import { defaultShouldDehydrateQuery } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import React from 'react';
@@ -18,8 +19,13 @@ const RootApp = () => (
     <PersistQueryClientProvider
         client={queryClient}
         persistOptions={{
-            buster: __JF_BUILD_VERSION__,
-            persister
+            // Another build may read the answers of the server differently, so it starts without the kept ones
+            buster: `${__JF_BUILD_VERSION__} ${__webpack_hash__}`,
+            persister,
+            dehydrateOptions: {
+                // What is not to be kept in memory is not to be kept in the browser either
+                shouldDehydrateQuery: query => query.gcTime > 0 && defaultShouldDehydrateQuery(query)
+            }
         }}
     >
         <ApiProvider>
