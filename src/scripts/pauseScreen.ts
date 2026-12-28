@@ -1,6 +1,7 @@
 /**
  * A paused video shows the title and synopsis at the side of the picture, when an administrator has switched it on.
- * It never takes clicks, so the player's controls keep working, and goes away when playback goes on.
+ * It never takes clicks, so the player's controls keep working. It goes away when playback goes on, and while the
+ * viewer is moving the mouse or pressing keys.
  */
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base-item-dto';
 
@@ -14,16 +15,27 @@ import './pauseScreen.scss';
 const DELAY_MS = 5000;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let overlay: HTMLElement | undefined;
+let pausedItem: BaseItemDto | undefined;
+let restart: (() => void) | undefined;
 
-export const hidePauseScreen = () => {
+const clear = () => {
     clearTimeout(timer);
     timer = undefined;
     overlay?.remove();
     overlay = undefined;
 };
 
+export const hidePauseScreen = () => {
+    pausedItem = undefined;
+    restart = undefined;
+    clear();
+};
+
+/** Call when the viewer does something: the overlay goes, and comes back once they have been still for a while. */
+export const wakePauseScreen = () => restart?.();
+
 const show = (item: BaseItemDto) => {
-    hidePauseScreen();
+    clear();
 
     const client = ServerConnections.getApiClient(item.ServerId ?? '') ?? ServerConnections.currentApiClient();
     const posterId = item.Type === 'Episode' ? (item.SeriesId ?? item.Id) : item.Id;
@@ -83,12 +95,18 @@ const show = (item: BaseItemDto) => {
 export const updatePauseScreen = (paused: boolean, item: BaseItemDto | undefined) => {
     hidePauseScreen();
     if (!paused || !item) return;
+    pausedItem = item;
 
     getCustomization()
         .then(customization => {
-            if (!customization.PauseScreenEnabled) return;
+            // Playback may have gone on while the setting was read
+            if (!customization.PauseScreenEnabled || pausedItem !== item) return;
 
-            timer = setTimeout(() => show(item), DELAY_MS);
+            restart = () => {
+                clear();
+                timer = setTimeout(() => show(item), DELAY_MS);
+            };
+            restart();
         })
         .catch(err => console.debug('[pauseScreen]', err));
 };

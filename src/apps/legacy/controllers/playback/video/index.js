@@ -40,7 +40,7 @@ import toast from 'components/toast/toast';
 import { addBookmark, getBookmarks } from 'scripts/customization';
 import { isFeatureEnabled } from 'scripts/features';
 import { formatBookmarkTime } from 'scripts/customizationFormat';
-import { hidePauseScreen, updatePauseScreen } from 'scripts/pauseScreen';
+import { hidePauseScreen, updatePauseScreen, wakePauseScreen } from 'scripts/pauseScreen';
 import { attachSmartPlayback } from 'scripts/smartPlayback';
 import { runShortcut } from 'scripts/shortcuts';
 
@@ -416,6 +416,7 @@ export default function (view) {
 
             obj.x = eventX;
             obj.y = eventY;
+            wakePauseScreen();
             showOsd();
         }
     }
@@ -1487,6 +1488,7 @@ export default function (view) {
     }
 
     function onKeyDownCapture() {
+        wakePauseScreen();
         resetIdle();
     }
 
