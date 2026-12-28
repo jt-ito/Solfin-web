@@ -107,7 +107,7 @@ const FeaturesSidebar: FC<FeaturesSidebarProps> = ({ topOffset, tools }) => {
                                     flexDirection: expanded ? 'row' : 'column',
                                     flexWrap: 'wrap',
                                     alignItems: 'center',
-                                    justifyContent: expanded ? 'flex-start' : 'center',
+                                    justifyContent: 'center',
                                     px: expanded ? 1 : 0
                                 }}
                             >
