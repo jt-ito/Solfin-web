@@ -491,6 +491,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-even
   width: min(30vw, 460px) !important; height: 14vh !important;
   top: calc(49px + 40vh - 7.2em - 14vh - 1.4em) !important;
   background-position: left bottom !important;
+  pointer-events: none; /* its box reaches over the series link below */
   filter: drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 0 14px rgba(255,255,255,.18)) drop-shadow(0 6px 20px rgba(0,0,0,.7)) !important;
   z-index: 3;
 }
@@ -809,8 +810,8 @@ select { color-scheme: dark; }
 
 /* ====================== v6: episodios, login, móvil ====================== */
 
-/* Ficha de temporada/episodio: si hay logo, se oculta también el nombre de la serie */
-@media (min-width: 901px) { .layout-desktop .itemDetailPage:has(.detailLogo:not(.hide)[style*="url"]) .detailRibbon h1.parentName { display: none !important; } }
+/* Season/episode page: the logo stands in for the big series name, which stays as a small link to the series */
+@media (min-width: 901px) { .layout-desktop .itemDetailPage:has(.detailLogo:not(.hide)[style*="url"]) .detailRibbon h1.parentName { font-size: 1em !important; } }
 .layout-desktop .itemDetailPage:has(.detailLogo:not(.hide)[style*="url"]) .detailRibbon h3.itemName { font-size: 1.25em !important; font-weight: 700 !important; color: var(--nb-text) !important; }
 
 /* ---------- Lista de episodios como tarjetas ---------- */
