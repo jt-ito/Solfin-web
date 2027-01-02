@@ -1,0 +1,90 @@
+.inactiveKickScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 2500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background:
+        radial-gradient(circle at 50% 28%, rgba(180, 165, 248, 0.14), transparent 55%),
+        var(--nb-bg, #0b0b0d);
+    color: #f4f4f7;
+}
+
+.inactiveKickCard {
+    width: min(440px, 100%);
+    padding: 2.25rem 2rem;
+    border-radius: 22px;
+    background: rgba(19, 19, 24, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+}
+
+.inactiveKickIcon {
+    width: 3.4rem;
+    height: 3.4rem;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(180, 165, 248, 0.14);
+    border: 1px solid rgba(180, 165, 248, 0.3);
+    color: var(--nb-primary, #b4a5f8);
+    font-size: 1.75rem;
+}
+
+.inactiveKickMessage {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #f6f6fa;
+}
+
+.inactiveKickActions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    margin-top: 0.35rem;
+}
+
+.inactiveKickContinueBtn {
+    width: 100%;
+    padding: 0.8rem 1.4rem;
+    border: none;
+    border-radius: 999px;
+    background: var(--nb-primary, #b4a5f8);
+    color: #110e1a;
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.inactiveKickContinueBtn:hover {
+    background: var(--nb-primary-hover, #cbc1fc);
+    transform: translateY(-1px);
+}
+
+.inactiveKickHomeBtn {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.35rem 0.75rem;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.inactiveKickHomeBtn:hover {
+    color: #fff;
+}

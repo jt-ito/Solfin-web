@@ -91,12 +91,7 @@ function initEditor(page, collectionTypeOptions) {
         const value = this.value;
         const dlg = dom.parentWithClass(this, 'dialog');
         libraryoptionseditor.setContentType(dlg.querySelector('.libraryOptions'), value);
-
-        if (value) {
-            dlg.querySelector('.libraryOptions').classList.remove('hide');
-        } else {
-            dlg.querySelector('.libraryOptions').classList.add('hide');
-        }
+        dlg.querySelector('.libraryOptions').classList.remove('hide');
 
         if (value != 'mixed') {
             const index = this.selectedIndex;

@@ -27,10 +27,15 @@ const MetricCard: FC<MetricCardProps> = ({
 
     return (
         <Card
+            elevation={0}
             sx={{
                 display: 'flex',
                 alignItems: 'center',
-                height: '100%'
+                height: '100%',
+                borderRadius: '16px !important',
+                backgroundColor: '#141418 !important',
+                backgroundImage: 'none',
+                border: '1px solid rgba(255, 255, 255, 0.08)'
             }}
         >
             <Stack

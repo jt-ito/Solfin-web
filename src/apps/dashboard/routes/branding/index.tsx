@@ -15,6 +15,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { type ActionFunctionArgs, Form, useActionData, useNavigation } from 'react-router-dom';
 
 import { getBrandingOptionsQuery, QUERY_KEY, useBrandingOptions } from 'apps/dashboard/features/branding/api/useBrandingOptions';
+import { DashboardHeader, DashboardSection } from 'apps/dashboard/components/DashboardCard';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 import Loading from 'components/loading/LoadingComponent';
 import Image from 'components/Image';
 import Page from 'components/Page';
@@ -185,7 +187,7 @@ export const Component = () => {
             title={globalize.translate('HeaderBranding')}
             className='mainAnimatedPage type-interior'
         >
-            <Box className='content-primary'>
+            <Box className='content-primary' sx={{ maxWidth: 1040, width: '100%', mx: 'auto' }}>
                 <Form
                     method='POST'
                     onSubmit={onSubmit}
@@ -193,19 +195,13 @@ export const Component = () => {
                     {isError ? (
                         <Alert severity='error'>{globalize.translate('BrandingLoadError')}</Alert>
                     ) : (
-                        <Stack spacing={3}>
-                            <Typography variant='h1'>
-                                {globalize.translate('HeaderBranding')}
-                            </Typography>
-                            <Typography color='text.secondary'>
-                                {globalize.translate('DashboardHelpBranding')}
-                            </Typography>
+                        <Stack spacing={2.5}>
+                            <DashboardHeader
+                                title={globalize.translate('HeaderBranding')}
+                                subtitle={globalize.translate('DashboardHelpBranding')}
+                            />
 
-                            {!isSubmitting && actionData?.isSaved && (
-                                <Alert severity='success'>
-                                    {globalize.translate('SettingsSaved')}
-                                </Alert>
-                            )}
+                            <SavedToast saved={actionData?.isSaved} isSubmitting={isSubmitting} />
 
                             {error && (
                                 <Alert severity='error'>
@@ -213,104 +209,108 @@ export const Component = () => {
                                 </Alert>
                             )}
 
-                            <Stack
-                                direction={{
-                                    xs: 'column',
-                                    sm: 'row'
-                                }}
-                                spacing={3}
-                            >
-                                <Box sx={{ flex: '1 1 0' }}>
-                                    <Image
-                                        isLoading={false}
-                                        url={
-                                            isSplashscreenEnabled ?
-                                                splashscreenUrl :
-                                                undefined
-                                        }
-                                    />
-                                </Box>
-
+                            <DashboardSection>
                                 <Stack
-                                    spacing={{ xs: 3, sm: 2 }}
-                                    sx={{ flex: '1 1 0' }}
+                                    direction={{
+                                        xs: 'column',
+                                        sm: 'row'
+                                    }}
+                                    spacing={3}
                                 >
-                                    <FormControlLabel
-                                        control={
-                                            <Switch
-                                                name={BrandingOption.SplashscreenEnabled}
-                                                checked={isSplashscreenEnabled}
-                                                onChange={setSplashscreenEnabled}
-                                            />
-                                        }
-                                        label={globalize.translate('EnableSplashScreen')}
-                                    />
-
-                                    <Typography variant='body2'>
-                                        {globalize.translate('CustomSplashScreenSize')}
-                                    </Typography>
-
-                                    <Button
-                                        component='label'
-                                        variant='outlined'
-                                        startIcon={<Upload />}
-                                        disabled={!isSplashscreenEnabled}
-                                    >
-                                        <input
-                                            type='file'
-                                            accept='image/*'
-                                            hidden
-                                            onChange={onSplashscreenUpload}
+                                    <Box sx={{ flex: '1 1 0' }}>
+                                        <Image
+                                            isLoading={false}
+                                            url={
+                                                isSplashscreenEnabled ?
+                                                    splashscreenUrl :
+                                                    undefined
+                                            }
                                         />
-                                        {globalize.translate('UploadCustomImage')}
-                                    </Button>
+                                    </Box>
 
-                                    <Button
-                                        variant='outlined'
-                                        color='error'
-                                        startIcon={<Delete />}
-                                        disabled={!isSplashscreenEnabled}
-                                        onClick={onSplashscreenDelete}
+                                    <Stack
+                                        spacing={{ xs: 3, sm: 2 }}
+                                        sx={{ flex: '1 1 0' }}
                                     >
-                                        {globalize.translate('DeleteCustomImage')}
-                                    </Button>
+                                        <FormControlLabel
+                                            control={
+                                                <Switch
+                                                    name={BrandingOption.SplashscreenEnabled}
+                                                    checked={isSplashscreenEnabled}
+                                                    onChange={setSplashscreenEnabled}
+                                                />
+                                            }
+                                            label={globalize.translate('EnableSplashScreen')}
+                                        />
+
+                                        <Typography variant='body2'>
+                                            {globalize.translate('CustomSplashScreenSize')}
+                                        </Typography>
+
+                                        <Button
+                                            component='label'
+                                            variant='outlined'
+                                            startIcon={<Upload />}
+                                            disabled={!isSplashscreenEnabled}
+                                        >
+                                            <input
+                                                type='file'
+                                                accept='image/*'
+                                                hidden
+                                                onChange={onSplashscreenUpload}
+                                            />
+                                            {globalize.translate('UploadCustomImage')}
+                                        </Button>
+
+                                        <Button
+                                            variant='outlined'
+                                            color='error'
+                                            startIcon={<Delete />}
+                                            disabled={!isSplashscreenEnabled}
+                                            onClick={onSplashscreenDelete}
+                                        >
+                                            {globalize.translate('DeleteCustomImage')}
+                                        </Button>
+                                    </Stack>
                                 </Stack>
-                            </Stack>
+                            </DashboardSection>
 
-                            <TextField
-                                fullWidth
-                                multiline
-                                minRows={5}
-                                maxRows={5}
-                                name={BrandingOption.LoginDisclaimer}
-                                label={globalize.translate('LabelLoginDisclaimer')}
-                                helperText={globalize.translate('LabelLoginDisclaimerHelp')}
-                                value={brandingOptions?.LoginDisclaimer}
-                                onChange={setBrandingOption}
-                                slotProps={{
-                                    input: {
-                                        className: 'textarea-mono'
-                                    }
-                                }}
-                            />
+                            <DashboardSection>
+                                <TextField
+                                    fullWidth
+                                    multiline
+                                    minRows={5}
+                                    maxRows={5}
+                                    name={BrandingOption.LoginDisclaimer}
+                                    label={globalize.translate('LabelLoginDisclaimer')}
+                                    helperText={globalize.translate('LabelLoginDisclaimerHelp')}
+                                    value={brandingOptions?.LoginDisclaimer}
+                                    onChange={setBrandingOption}
+                                    slotProps={{
+                                        input: {
+                                            className: 'textarea-mono'
+                                        }
+                                    }}
+                                />
 
-                            <TextField
-                                fullWidth
-                                multiline
-                                minRows={5}
-                                maxRows={20}
-                                name={BrandingOption.CustomCss}
-                                label={globalize.translate('LabelCustomCss')}
-                                helperText={globalize.translate('LabelCustomCssHelp')}
-                                spellCheck={false}
-                                value={brandingOptions?.CustomCss}
-                                onChange={setBrandingOption}
-                                slotProps={{
-                                    input: {
-                                        className: 'textarea-mono'
-                                    }
-                                }}
-                            />
+                                <TextField
+                                    fullWidth
+                                    multiline
+                                    minRows={5}
+                                    maxRows={20}
+                                    name={BrandingOption.CustomCss}
+                                    label={globalize.translate('LabelCustomCss')}
+                                    helperText={globalize.translate('LabelCustomCssHelp')}
+                                    spellCheck={false}
+                                    value={brandingOptions?.CustomCss}
+                                    onChange={setBrandingOption}
+                                    slotProps={{
+                                        input: {
+                                            className: 'textarea-mono'
+                                        }
+                                    }}
+                                />
+                            </DashboardSection>
 
                             <Button
                                 type='submit'

@@ -4,6 +4,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import React, { type FC } from 'react';
 import { useLocation } from 'react-router-dom';
 
+import layoutManager from 'components/layoutManager';
 import { appRouter, PUBLIC_PATHS } from 'components/router/appRouter';
 import { hasSidebar } from 'components/featuresNav/featuresNav';
 import BaseToolbar from 'components/toolbar/AppToolbar';
@@ -40,6 +41,10 @@ const AppToolbar: FC<AppToolbarProps> = ({
     // Check if the current path is a public path to hide user content
     const isPublicPath = PUBLIC_PATHS.includes(location.pathname);
 
+    // Show a Home button to the right of the back arrow on mobile when more than one step from Home
+    const isMobile = !hasRoom || layoutManager.mobile;
+    const isHomeButtonAvailable = Boolean(isMobile && !isPublicPath && isBackButtonAvailable && appRouter.stepsFromHome() > 1);
+
     // With the sidebar on screen, its buttons are there and not here
     const inSidebar = hasRoom && Boolean(user) && hasSidebar(location.pathname);
     // On a phone they are in the menu, but for casting, which stays here
@@ -58,13 +63,14 @@ const AppToolbar: FC<AppToolbarProps> = ({
             isDrawerOpen={isDrawerOpen}
             onDrawerButtonClick={onDrawerButtonClick}
             isBackButtonAvailable={isBackButtonAvailable}
+            isHomeButtonAvailable={isHomeButtonAvailable}
             isUserMenuAvailable={!isPublicPath}
             className='padded-left padded-right'
         >
             {!isDrawerAvailable && (
                 <Stack
                     direction='row'
-                    spacing={0.5}
+                    spacing={0.25}
                 >
                     <ServerButton />
 

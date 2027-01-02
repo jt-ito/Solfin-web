@@ -3754,7 +3754,8 @@ export class PlaybackManager {
 
                 apiClient.getCurrentUser().then(function (user) {
                     if (user.Configuration.EnableNextEpisodeAutoPlay || nextMediaType !== MediaType.Video) {
-                        self.nextTrack();
+                        // The second argument tells a watch party that the item ended by itself
+                        self.nextTrack(undefined, true);
 
                         if (newPlayer !== player) {
                             Events.trigger(self, 'playbackstop', [{

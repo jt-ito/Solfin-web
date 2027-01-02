@@ -1,5 +1,6 @@
 import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
 import { showReaction } from '../plugins/syncPlay/ui/reactions';
+import { handleInactiveKickCommand, initInactiveKickListener } from 'scripts/inactiveKickScreen';
 
 import alert from 'components/alert';
 import focusManager from 'components/focusManager';
@@ -124,6 +125,7 @@ function processGeneralCommand(cmd, apiClient) {
             inputManager.handleCommand('search');
             return;
         case 'DisplayMessage':
+            if (handleInactiveKickCommand(cmd.Arguments)) return;
             if (showReaction(cmd.Arguments)) return;
             displayMessage(cmd);
             break;
@@ -212,6 +214,7 @@ function subscribeToApiClient(apiClient) {
 }
 
 export function initializeServerConnections() {
+    initInactiveKickListener();
     ServerConnections.getApiClients().forEach(subscribeToApiClient);
 
     Events.on(ServerConnections, 'apiclientcreated', function (e, newApiClient) {

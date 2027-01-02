@@ -130,6 +130,19 @@ const BackupInfoDialog: FunctionComponent<IProps> = ({ backup, open, onClose }: 
                                 label={globalize.translate('Trickplay')}
                             />
                         </FormControl>
+
+                        <FormControl>
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        name='IntroSkipper'
+                                        defaultChecked={(backup.Options as { IntroSkipper?: boolean } | undefined)?.IntroSkipper}
+                                        disabled
+                                    />
+                                }
+                                label='Intro Skipper'
+                            />
+                        </FormControl>
                     </FormGroup>
                 </Stack>
             </DialogContent>

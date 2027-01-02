@@ -9,6 +9,7 @@ export const ASYNC_USER_ROUTES: AsyncRoute[] = [
     { path: 'shortcuts', page: 'user/shortcuts' },
     { path: 'badges', page: 'user/badges' },
     { path: 'request', page: 'user/request' },
+    { path: 'request/:mediaType/:tmdbId', page: 'user/request/detail' },
     { path: 'catchup', page: 'user/catchup' },
     { path: 'hiddencontent', page: 'user/hiddencontent' },
     { path: 'mypreferencesmenu', page: 'user/settings' },

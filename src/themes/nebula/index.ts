@@ -1,6 +1,6 @@
 import { buildCustomColorScheme } from 'themes/utils';
 
-/** The "Nebula" color scheme: near black with a violet and cyan accent. */
+/** The "Nebula" color scheme: near black with a pastel periwinkle lavender accent. */
 const theme = buildCustomColorScheme({
     palette: {
         background: {
@@ -8,10 +8,11 @@ const theme = buildCustomColorScheme({
             paper: '#141418'
         },
         primary: {
-            main: '#8b5cf6'
+            main: '#b4a5f8',
+            contrastText: '#110e1a'
         },
         secondary: {
-            main: '#22d3ee'
+            main: '#ddd6fe'
         },
         text: {
             primary: '#ececf1',

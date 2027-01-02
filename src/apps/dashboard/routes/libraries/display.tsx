@@ -9,9 +9,10 @@ import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import Checkbox from '@mui/material/Checkbox';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import Loading from 'components/loading/LoadingComponent';
 import Page from 'components/Page';
+import { DashboardHeader, DashboardSection } from 'apps/dashboard/components/DashboardCard';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
 import { QUERY_KEY as CONFIG_QUERY_KEY, useConfiguration } from 'hooks/useConfiguration';
 import { QUERY_KEY as NAMED_CONFIG_QUERY_KEY, useNamedConfiguration } from 'hooks/useNamedConfiguration';
@@ -95,121 +96,122 @@ export const Component = () => {
             title={globalize.translate('Display')}
             className='mainAnimatedPage type-interior'
         >
-            <Box className='content-primary'>
+            <Box className='content-primary' sx={{ maxWidth: 1040, width: '100%', mx: 'auto' }}>
                 {isConfigError || isNamedConfigError ? (
                     <Alert severity='error'>{globalize.translate('DisplayLoadError')}</Alert>
                 ) : (
                     <Form method='POST'>
-                        <Stack spacing={3}>
-                            {!isSubmitting && actionData?.isSaved && (
-                                <Alert severity='success'>
-                                    {globalize.translate('SettingsSaved')}
-                                </Alert>
-                            )}
-                            <Typography variant='h1'>{globalize.translate('Display')}</Typography>
-                            <Typography color='text.secondary'>
-                                {globalize.translate('DashboardHelpLibraryDisplay')}
-                            </Typography>
-                            <TextField
-                                name={'DateAddedBehavior'}
-                                label={globalize.translate('LabelDateAddedBehavior')}
-                                select
-                                defaultValue={namedConfig.UseFileCreationTimeForDateAdded ? '1' : '0'}
-                                helperText={globalize.translate('LabelDateAddedBehaviorHelp')}
-                            >
-                                <MenuItem value={'0'}>{globalize.translate('OptionDateAddedImportTime')}</MenuItem>
-                                <MenuItem value={'1'}>{globalize.translate('OptionDateAddedFileTime')}</MenuItem>
-                            </TextField>
+                        <Stack spacing={2.5}>
+                            <SavedToast saved={actionData?.isSaved} isSubmitting={isSubmitting} />
+                            <DashboardHeader
+                                title={globalize.translate('Display')}
+                                subtitle={globalize.translate('DashboardHelpLibraryDisplay')}
+                            />
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name={'DisplayFolderView'}
-                                            defaultChecked={config.EnableFolderView}
-                                        />
-                                    }
-                                    label={globalize.translate('OptionDisplayFolderView')}
-                                />
-                                <FormHelperText>{globalize.translate('OptionDisplayFolderViewHelp')}</FormHelperText>
-                            </FormControl>
+                            <DashboardSection>
+                                <TextField
+                                    name={'DateAddedBehavior'}
+                                    label={globalize.translate('LabelDateAddedBehavior')}
+                                    select
+                                    defaultValue={namedConfig.UseFileCreationTimeForDateAdded ? '1' : '0'}
+                                    helperText={globalize.translate('LabelDateAddedBehaviorHelp')}
+                                >
+                                    <MenuItem value={'0'}>{globalize.translate('OptionDateAddedImportTime')}</MenuItem>
+                                    <MenuItem value={'1'}>{globalize.translate('OptionDateAddedFileTime')}</MenuItem>
+                                </TextField>
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name={'DisplaySpecialsWithinSeasons'}
-                                            defaultChecked={config.DisplaySpecialsWithinSeasons}
-                                        />
-                                    }
-                                    label={globalize.translate('LabelDisplaySpecialsWithinSeasons')}
-                                />
-                            </FormControl>
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name={'DisplayFolderView'}
+                                                defaultChecked={config.EnableFolderView}
+                                            />
+                                        }
+                                        label={globalize.translate('OptionDisplayFolderView')}
+                                    />
+                                    <FormHelperText>{globalize.translate('OptionDisplayFolderViewHelp')}</FormHelperText>
+                                </FormControl>
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name={'GroupMoviesIntoCollections'}
-                                            defaultChecked={config.EnableGroupingMoviesIntoCollections}
-                                        />
-                                    }
-                                    label={globalize.translate('LabelGroupMoviesIntoCollections')}
-                                />
-                                <FormHelperText>{globalize.translate('LabelGroupMoviesIntoCollectionsHelp')}</FormHelperText>
-                            </FormControl>
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name={'DisplaySpecialsWithinSeasons'}
+                                                defaultChecked={config.DisplaySpecialsWithinSeasons}
+                                            />
+                                        }
+                                        label={globalize.translate('LabelDisplaySpecialsWithinSeasons')}
+                                    />
+                                </FormControl>
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name={'GroupShowsIntoCollections'}
-                                            defaultChecked={config.EnableGroupingShowsIntoCollections}
-                                        />
-                                    }
-                                    label={globalize.translate('LabelGroupShowsIntoCollections')}
-                                />
-                                <FormHelperText>{globalize.translate('LabelGroupShowsIntoCollectionsHelp')}</FormHelperText>
-                            </FormControl>
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name={'GroupMoviesIntoCollections'}
+                                                defaultChecked={config.EnableGroupingMoviesIntoCollections}
+                                            />
+                                        }
+                                        label={globalize.translate('LabelGroupMoviesIntoCollections')}
+                                    />
+                                    <FormHelperText>{globalize.translate('LabelGroupMoviesIntoCollectionsHelp')}</FormHelperText>
+                                </FormControl>
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name={'EnableExternalContentInSuggestions'}
-                                            defaultChecked={config.EnableExternalContentInSuggestions}
-                                        />
-                                    }
-                                    label={globalize.translate('OptionEnableExternalContentInSuggestions')}
-                                />
-                                <FormHelperText>{globalize.translate('OptionEnableExternalContentInSuggestionsHelp')}</FormHelperText>
-                            </FormControl>
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name={'GroupShowsIntoCollections'}
+                                                defaultChecked={config.EnableGroupingShowsIntoCollections}
+                                            />
+                                        }
+                                        label={globalize.translate('LabelGroupShowsIntoCollections')}
+                                    />
+                                    <FormHelperText>{globalize.translate('LabelGroupShowsIntoCollectionsHelp')}</FormHelperText>
+                                </FormControl>
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name={'ExtractSubtitlesAfterLibraryScan'}
-                                            defaultChecked={(config as ServerConfigurationWithSubtitleExtraction).ExtractSubtitlesAfterLibraryScan ?? false}
-                                        />
-                                    }
-                                    label={globalize.translate('LabelExtractSubtitlesAfterLibraryScan')}
-                                />
-                                <FormHelperText>{globalize.translate('LabelExtractSubtitlesAfterLibraryScanHelp')}</FormHelperText>
-                            </FormControl>
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name={'EnableExternalContentInSuggestions'}
+                                                defaultChecked={config.EnableExternalContentInSuggestions}
+                                            />
+                                        }
+                                        label={globalize.translate('OptionEnableExternalContentInSuggestions')}
+                                    />
+                                    <FormHelperText>{globalize.translate('OptionEnableExternalContentInSuggestionsHelp')}</FormHelperText>
+                                </FormControl>
+                            </DashboardSection>
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name={'WarnAboutTruncatedStreams'}
-                                            defaultChecked={(config as ServerConfigurationWithSubtitleExtraction).WarnAboutTruncatedStreams ?? false}
-                                        />
-                                    }
-                                    label={globalize.translate('LabelWarnAboutTruncatedStreams')}
-                                />
-                                <FormHelperText>{globalize.translate('LabelWarnAboutTruncatedStreamsHelp')}</FormHelperText>
-                            </FormControl>
+                            <DashboardSection>
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name={'ExtractSubtitlesAfterLibraryScan'}
+                                                defaultChecked={(config as ServerConfigurationWithSubtitleExtraction).ExtractSubtitlesAfterLibraryScan ?? false}
+                                            />
+                                        }
+                                        label={globalize.translate('LabelExtractSubtitlesAfterLibraryScan')}
+                                    />
+                                    <FormHelperText>{globalize.translate('LabelExtractSubtitlesAfterLibraryScanHelp')}</FormHelperText>
+                                </FormControl>
+
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name={'WarnAboutTruncatedStreams'}
+                                                defaultChecked={(config as ServerConfigurationWithSubtitleExtraction).WarnAboutTruncatedStreams ?? false}
+                                            />
+                                        }
+                                        label={globalize.translate('LabelWarnAboutTruncatedStreams')}
+                                    />
+                                    <FormHelperText>{globalize.translate('LabelWarnAboutTruncatedStreamsHelp')}</FormHelperText>
+                                </FormControl>
+                            </DashboardSection>
 
                             <Button
                                 type='submit'

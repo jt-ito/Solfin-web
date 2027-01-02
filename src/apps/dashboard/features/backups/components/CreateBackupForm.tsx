@@ -17,7 +17,10 @@ import RadioGroup from '@mui/material/RadioGroup';
 import DialogContentText from '@mui/material/DialogContentText';
 
 // The server of this fork adds a choice the generated client does not know about.
-export type ToridameBackupOptions = BackupOptionsDto & { JellyfinCompatible?: boolean };
+export type ToridameBackupOptions = BackupOptionsDto & {
+    JellyfinCompatible?: boolean;
+    IntroSkipper?: boolean;
+};
 
 type IProps = {
     open: boolean,
@@ -36,6 +39,7 @@ const CreateBackupForm: FunctionComponent<IProps> = ({ open, onClose, onCreate }
         const backupOptions: ToridameBackupOptions = {
             'Metadata': data.Metadata?.toString() === 'on',
             'Trickplay': data.Trickplay?.toString() === 'on',
+            'IntroSkipper': data.IntroSkipper?.toString() === 'on',
             'Subtitles': data.Subtitles?.toString() === 'on',
             'JellyfinCompatible': data.BackupKind?.toString() === 'jellyfin'
         };
@@ -132,6 +136,18 @@ const CreateBackupForm: FunctionComponent<IProps> = ({ open, onClose, onCreate }
                                     />
                                 }
                                 label={globalize.translate('Trickplay')}
+                            />
+                        </FormControl>
+
+                        <FormControl>
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        name='IntroSkipper'
+                                        defaultChecked={false}
+                                    />
+                                }
+                                label='Intro Skipper'
                             />
                         </FormControl>
                     </FormGroup>

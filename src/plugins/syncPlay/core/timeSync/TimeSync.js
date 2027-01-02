@@ -119,7 +119,7 @@ class TimeSync {
     /**
      * Poller for ping requests.
      */
-    internalRequestPing() {
+    internalRequestPing(immediate = false) {
         if (!this.poller && !this.pingStop) {
             this.poller = setTimeout(() => {
                 this.poller = null;
@@ -127,7 +127,7 @@ class TimeSync {
                     .then((result) => this.onPingResponseCallback(result))
                     .catch((error) => this.onPingRequestErrorCallback(error))
                     .finally(() => this.internalRequestPing());
-            }, this.pollingInterval);
+            }, immediate ? 0 : this.pollingInterval);
         }
     }
 
@@ -191,9 +191,10 @@ class TimeSync {
      */
     forceUpdate() {
         this.stopPing();
+        this.pingStop = false;
         this.pollingInterval = PollingIntervalGreedy;
         this.pings = 0;
-        this.startPing();
+        this.internalRequestPing(true);
     }
 
     /**

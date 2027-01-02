@@ -30,6 +30,7 @@ import 'styles/videoosd.scss';
 import shell from 'scripts/shell';
 import SubtitleSync from 'components/subtitlesync/subtitlesync';
 import showEpisodeList from 'components/episodeList/episodeList';
+import { showPlayerQueueDialog } from 'components/playback/playerQueueDialog';
 import { getEpisodeListSettings, isEpisodeListEnabled, log as logEpisodeList } from 'components/episodeList/episodeListSettings';
 import { appRouter } from 'components/router/appRouter';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -283,6 +284,7 @@ export default function (view) {
     let mouseIsDown = false;
 
     function showOsd(focusElement) {
+        wakePauseScreen();
         Events.trigger(document, EventType.SHOW_VIDEO_OSD, [ true ]);
         slideDownToShow(headerElement);
         showMainOsdControls(focusElement);
@@ -504,6 +506,19 @@ export default function (view) {
         updateFullscreenIcon();
     }
 
+    function onPictureInPictureChanged(_e, isPip) {
+        if (!isPip && currentPlayer) {
+            updateFullscreenIcon();
+            onPlayPauseStateChanged.call(currentPlayer);
+            onTimeUpdate.call(currentPlayer);
+            requestAnimationFrame(() => {
+                if (currentPlayer) {
+                    showOsd();
+                }
+            });
+        }
+    }
+
     function updateFullscreenIcon() {
         const button = view.querySelector('.btnFullscreen');
         const icon = button.querySelector('.material-icons');
@@ -652,6 +667,7 @@ export default function (view) {
         Events.on(player, 'unpause', onPlayPauseStateChanged);
         Events.on(player, 'timeupdate', onTimeUpdate);
         Events.on(player, 'fullscreenchange', onFullscreenChanged);
+        Events.on(player, 'pictureinpicturechange', onPictureInPictureChanged);
         Events.on(player, 'mediastreamschange', onMediaStreamsChanged);
         Events.on(player, 'beginFetch', onBeginFetch);
         Events.on(player, 'endFetch', onEndFetch);
@@ -678,6 +694,7 @@ export default function (view) {
             Events.off(player, 'unpause', onPlayPauseStateChanged);
             Events.off(player, 'timeupdate', onTimeUpdate);
             Events.off(player, 'fullscreenchange', onFullscreenChanged);
+            Events.off(player, 'pictureinpicturechange', onPictureInPictureChanged);
             Events.off(player, 'mediastreamschange', onMediaStreamsChanged);
             Events.off(player, 'beginFetch', onBeginFetch);
             Events.off(player, 'endFetch', onEndFetch);
@@ -1505,11 +1522,13 @@ export default function (view) {
     function onWindowMouseDown(e) {
         clickedElement = e.target;
         mouseIsDown = true;
+        wakePauseScreen();
         resetIdle();
     }
 
     function onWindowMouseUp() {
         mouseIsDown = false;
+        wakePauseScreen();
         resetIdle();
     }
 
@@ -1852,6 +1871,7 @@ export default function (view) {
         clearTimeout(skipIndicatorTimer);
         skipIndicator.classList.remove('is-visible');
         releaseCurrentPlayer();
+        Events.trigger(document, EventType.SHOW_VIDEO_OSD, [ true ]);
     });
     view.querySelector('.btnFullscreen').addEventListener('click', function () {
         playbackManager.toggleFullscreen(currentPlayer);
@@ -1944,7 +1964,7 @@ export default function (view) {
     });
 
     dom.addEventListener(view, 'dblclick', (e) => {
-        if (e.target !== view) return;
+        if (e.target !== view || lastPointerType !== 'mouse' || browser.iOS || browser.iPad) return;
         playbackManager.toggleFullscreen(currentPlayer);
     });
 
@@ -2077,6 +2097,11 @@ export default function (view) {
             mediaSourceId: playbackManager.currentMediaSource(currentPlayer)?.Id,
             getPositionTicks: () => playbackManager.currentTime(currentPlayer) * 10000
         }).catch(err => logEpisodeList('error', 'failed to show the list', err));
+    });
+    view.querySelector('.btnQueue').addEventListener('click', function () {
+        showPlayerQueueDialog(currentPlayer).catch(err => {
+            console.error('[VideoPlayer] failed to show queue dialog', err);
+        });
     });
     view.querySelector('.btnAudio').addEventListener('click', showAudioTrackSelection);
     view.querySelector('.btnSubtitles').addEventListener('click', showSubtitleTrackSelection);

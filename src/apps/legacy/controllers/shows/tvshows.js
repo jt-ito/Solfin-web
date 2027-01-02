@@ -37,6 +37,12 @@ export default function (view, params, tabContent) {
 
             pageData.query.ParentId = params.topParentId;
             userSettings.loadQuerySettings(key, pageData.query);
+            const savedAlpha = sessionStorage.getItem(`solfin-alpha-${key}`);
+            if (savedAlpha === '#') {
+                pageData.query.NameLessThan = 'A';
+            } else if (savedAlpha) {
+                pageData.query.NameStartsWith = savedAlpha;
+            }
         }
 
         return pageData;
@@ -223,12 +229,19 @@ export default function (view, params, tabContent) {
         alphaPickerElement.addEventListener('alphavaluechanged', function (e) {
             const newValue = e.detail.value;
             const query = getQuery();
+            const key = getSavedQueryKey();
             if (newValue === '#') {
                 query.NameLessThan = 'A';
                 delete query.NameStartsWith;
-            } else {
+                sessionStorage.setItem(`solfin-alpha-${key}`, newValue);
+            } else if (newValue) {
                 query.NameStartsWith = newValue;
                 delete query.NameLessThan;
+                sessionStorage.setItem(`solfin-alpha-${key}`, newValue);
+            } else {
+                delete query.NameStartsWith;
+                delete query.NameLessThan;
+                sessionStorage.removeItem(`solfin-alpha-${key}`);
             }
             query.StartIndex = 0;
             reloadItems(tabElement);

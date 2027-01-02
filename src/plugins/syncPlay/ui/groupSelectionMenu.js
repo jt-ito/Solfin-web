@@ -3,6 +3,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 
 import SyncPlaySettingsEditor from './settings/SettingsEditor';
 import loading from '../../../components/loading/loading';
+import prompt from '../../../components/prompt/prompt';
 import toast from '../../../components/toast/toast';
 import actionsheet from '../../../components/actionSheet/actionSheet';
 import globalize from '../../../lib/globalize';
@@ -52,7 +53,7 @@ class GroupSelectionMenu {
                 const menuItems = groups.map(function (group) {
                     return {
                         name: group.GroupName,
-                        icon: 'person',
+                        icon: group.IsPrivate ? 'lock' : 'person',
                         id: group.GroupId,
                         selected: false,
                         secondaryText: group.Participants.join(', ')
@@ -66,6 +67,11 @@ class GroupSelectionMenu {
                         id: 'new-group',
                         selected: true,
                         secondaryText: globalize.translate('LabelSyncPlayNewGroupDescription')
+                    });
+                    menuItems.push({
+                        name: globalize.translate('LabelSyncPlayNewPrivateGroup'),
+                        icon: 'lock',
+                        id: 'new-private-group'
                     });
                 }
 
@@ -85,14 +91,57 @@ class GroupSelectionMenu {
                     dialogClass: 'syncPlayGroupMenu'
                 };
 
-                actionsheet.show(menuOptions).then(function (id) {
+                actionsheet.show(menuOptions).then(async function (id) {
                     if (id == 'new-group') {
                         apiClient.createSyncPlayGroup({
                             GroupName: globalize.translate('SyncPlayGroupDefaultTitle', user.localUser.Name)
                         });
+                    } else if (id == 'new-private-group') {
+                        let newPin;
+                        try {
+                            newPin = (await prompt({
+                                title: globalize.translate('LabelSyncPlayNewPrivateGroup'),
+                                label: globalize.translate('LabelSyncPlayGroupPin'),
+                                inputType: 'password',
+                                confirmText: globalize.translate('ButtonOk')
+                            })).trim().slice(0, 32);
+                        } catch {
+                            return;
+                        }
+
+                        if (!newPin) {
+                            toast(globalize.translate('MessageSyncPlayPinRequired'));
+                            return;
+                        }
+
+                        apiClient.createSyncPlayGroup({
+                            GroupName: globalize.translate('SyncPlayGroupDefaultTitle', user.localUser.Name),
+                            IsPrivate: true,
+                            Pin: newPin
+                        });
                     } else if (id) {
+                        const selectedGroup = groups.find(g => g.GroupId === id);
+                        let pin;
+                        if (selectedGroup?.IsPrivate) {
+                            try {
+                                pin = await prompt({
+                                    title: selectedGroup.GroupName || globalize.translate('LabelSyncPlayJoinGroup'),
+                                    label: globalize.translate('LabelSyncPlayGroupPin'),
+                                    inputType: 'password',
+                                    confirmText: globalize.translate('ButtonOk')
+                                });
+                            } catch {
+                                return;
+                            }
+                        }
+
                         apiClient.joinSyncPlayGroup({
-                            GroupId: id
+                            GroupId: id,
+                            ...(pin !== undefined ? { Pin: pin } : {})
+                        }).catch((error) => {
+                            if (selectedGroup?.IsPrivate) {
+                                toast(globalize.translate(error?.status === 429 ? 'MessageSyncPlayPinLocked' : 'MessageSyncPlayInvalidPin'));
+                            }
                         });
                     }
                 }).catch((error) => {

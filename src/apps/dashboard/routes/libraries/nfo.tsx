@@ -9,9 +9,10 @@ import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import Checkbox from '@mui/material/Checkbox';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import Loading from 'components/loading/LoadingComponent';
 import Page from 'components/Page';
+import { DashboardHeader, DashboardSection } from 'apps/dashboard/components/DashboardCard';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 import SimpleAlert from 'components/SimpleAlert';
 import { QUERY_KEY, useNamedConfiguration } from 'hooks/useNamedConfiguration';
 import { useUsers } from 'hooks/useUsers';
@@ -91,80 +92,80 @@ export const Component = () => {
                 text={globalize.translate('MetadataSettingChangeHelp')}
                 onClose={onAlertClose}
             />
-            <Box className='content-primary'>
+            <Box className='content-primary' sx={{ maxWidth: 1040, width: '100%', mx: 'auto' }}>
                 {isConfigError || isUsersError ? (
                     <Alert severity='error'>{globalize.translate('MetadataNfoLoadError')}</Alert>
                 ) : (
                     <Form method='POST' onSubmit={onSubmit}>
-                        <Stack spacing={3}>
-                            {!isSubmitting && actionData?.isSaved && (
-                                <Alert severity='success'>
-                                    {globalize.translate('SettingsSaved')}
-                                </Alert>
-                            )}
-                            <Typography variant='h1'>{globalize.translate('TabNfoSettings')}</Typography>
-                            <Typography>{globalize.translate('HeaderKodiMetadataHelp')}</Typography>
+                        <Stack spacing={2.5}>
+                            <SavedToast saved={actionData?.isSaved} isSubmitting={isSubmitting} />
+                            <DashboardHeader
+                                title={globalize.translate('TabNfoSettings')}
+                                subtitle={globalize.translate('HeaderKodiMetadataHelp')}
+                            />
 
-                            <TextField
-                                name={'UserId'}
-                                label={globalize.translate('LabelKodiMetadataUser')}
-                                defaultValue={config.UserId || ''}
-                                select
-                                helperText={globalize.translate('LabelKodiMetadataUserHelp')}
-                                slotProps={{
-                                    select: {
-                                        displayEmpty: true
-                                    },
+                            <DashboardSection>
+                                <TextField
+                                    name={'UserId'}
+                                    label={globalize.translate('LabelKodiMetadataUser')}
+                                    defaultValue={config.UserId || ''}
+                                    select
+                                    helperText={globalize.translate('LabelKodiMetadataUserHelp')}
+                                    slotProps={{
+                                        select: {
+                                            displayEmpty: true
+                                        },
 
-                                    inputLabel: {
-                                        shrink: true
-                                    }
-                                }}
-                            >
-                                <MenuItem value=''>{globalize.translate('None')}</MenuItem>
-                                {users.map(user =>
-                                    <MenuItem key={user.Id} value={user.Id}>{user.Name}</MenuItem>
-                                )}
-                            </TextField>
+                                        inputLabel: {
+                                            shrink: true
+                                        }
+                                    }}
+                                >
+                                    <MenuItem value=''>{globalize.translate('None')}</MenuItem>
+                                    {users.map(user =>
+                                        <MenuItem key={user.Id} value={user.Id}>{user.Name}</MenuItem>
+                                    )}
+                                </TextField>
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name={'SaveImagePathsInNfo'}
-                                            defaultChecked={config.SaveImagePathsInNfo}
-                                        />
-                                    }
-                                    label={globalize.translate('LabelKodiMetadataSaveImagePaths')}
-                                />
-                                <FormHelperText>{globalize.translate('LabelKodiMetadataSaveImagePathsHelp')}</FormHelperText>
-                            </FormControl>
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name={'SaveImagePathsInNfo'}
+                                                defaultChecked={config.SaveImagePathsInNfo}
+                                            />
+                                        }
+                                        label={globalize.translate('LabelKodiMetadataSaveImagePaths')}
+                                    />
+                                    <FormHelperText>{globalize.translate('LabelKodiMetadataSaveImagePathsHelp')}</FormHelperText>
+                                </FormControl>
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name={'EnablePathSubstitution'}
-                                            defaultChecked={config.EnablePathSubstitution}
-                                        />
-                                    }
-                                    label={globalize.translate('LabelKodiMetadataEnablePathSubstitution')}
-                                />
-                                <FormHelperText>{globalize.translate('LabelKodiMetadataEnablePathSubstitutionHelp')}</FormHelperText>
-                            </FormControl>
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name={'EnablePathSubstitution'}
+                                                defaultChecked={config.EnablePathSubstitution}
+                                            />
+                                        }
+                                        label={globalize.translate('LabelKodiMetadataEnablePathSubstitution')}
+                                    />
+                                    <FormHelperText>{globalize.translate('LabelKodiMetadataEnablePathSubstitutionHelp')}</FormHelperText>
+                                </FormControl>
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name={'EnableExtraThumbsDuplication'}
-                                            defaultChecked={config.EnableExtraThumbsDuplication}
-                                        />
-                                    }
-                                    label={globalize.translate('LabelKodiMetadataEnableExtraThumbs')}
-                                />
-                                <FormHelperText>{globalize.translate('LabelKodiMetadataEnableExtraThumbsHelp')}</FormHelperText>
-                            </FormControl>
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name={'EnableExtraThumbsDuplication'}
+                                                defaultChecked={config.EnableExtraThumbsDuplication}
+                                            />
+                                        }
+                                        label={globalize.translate('LabelKodiMetadataEnableExtraThumbs')}
+                                    />
+                                    <FormHelperText>{globalize.translate('LabelKodiMetadataEnableExtraThumbsHelp')}</FormHelperText>
+                                </FormControl>
+                            </DashboardSection>
 
                             <Button type='submit' size='large'>
                                 {globalize.translate('Save')}

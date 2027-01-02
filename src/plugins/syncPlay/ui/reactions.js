@@ -3,8 +3,10 @@
  * or of one person's. Muting is only for this viewer. Hands are sent in the skin tone picked in the panel, which is saved
  * with the account; holding one offers the other tones for that one time.
  */
+import { EventType } from '../../../constants/eventType';
 import globalize from '../../../lib/globalize';
 import * as userSettings from '../../../scripts/settings/userSettings';
+import Events from '../../../utils/events';
 
 import './reactions.scss';
 
@@ -16,6 +18,7 @@ const HANDS = ['👍', '👎', '👏', '💪', '🖕'];
 const TONES = ['', '\u{1F3FB}', '\u{1F3FC}', '\u{1F3FD}', '\u{1F3FE}', '\u{1F3FF}'];
 const TONE_SETTING = 'reactionSkinTone';
 const HOLD_MS = 450;
+const PANEL_IDLE_MS = 5000;
 const SHOWN_MS = 3500;
 
 /*
@@ -39,6 +42,8 @@ let mutedAll = false;
 let root = null;
 let context = null;
 let closeTones = null;
+let closePanel = null;
+let onOsdChanged = null;
 
 const defaultTone = () => TONES[userSettings.get(TONE_SETTING)] || '';
 
@@ -79,18 +84,36 @@ function toneButtons(hand, onPick) {
     });
 }
 
+function swallowNextClick() {
+    const swallow = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        clearTimeout(timer);
+        window.removeEventListener('click', swallow, true);
+    };
+    window.addEventListener('click', swallow, true);
+    const timer = setTimeout(() => window.removeEventListener('click', swallow, true), 400);
+}
+
 /** The menu over a hand that is held, to send it in another tone just once. */
-function openTones(anchor, hand) {
+function openTones(anchor, hand, onActivity, onSent) {
     closeTones?.();
 
     const menu = element('div', 'syncPlayReactionsTones');
-    const onPointerDown = e => !menu.contains(e.target) && closeTones();
+    const onPointerDown = e => {
+        if (!menu.contains(e.target)) {
+            swallowNextClick();
+            closeTones();
+        }
+    };
     const onKeyDown = e => {
+        onActivity?.();
         if (e.key !== 'Escape') return;
         e.stopImmediatePropagation(); // it would leave the player
         closeTones();
         anchor.focus();
     };
+    const onToneActivity = () => onActivity?.();
     closeTones = () => {
         menu.remove();
         window.removeEventListener('pointerdown', onPointerDown, true);
@@ -100,8 +123,11 @@ function openTones(anchor, hand) {
 
     menu.append(...toneButtons(hand, index => {
         send(hand + TONES[index]);
-        closeTones();
+        onSent?.();
     }));
+    for (const name of ['pointerdown', 'pointermove', 'focusin']) {
+        menu.addEventListener(name, onToneActivity, { passive: true });
+    }
     root.append(menu);
 
     const at = anchor.getBoundingClientRect();
@@ -112,6 +138,7 @@ function openTones(anchor, hand) {
 
     window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('keydown', onKeyDown, true);
+    onActivity?.();
     menu.firstChild.focus();
 }
 
@@ -143,7 +170,7 @@ function onHold(button, action) {
     });
 }
 
-function renderPanel(panel) {
+function renderPanel(panel, onActivity, onSent) {
     closeTones?.();
     const emojis = element('div', 'syncPlayReactionsEmojis');
     for (const emoji of EMOJIS) {
@@ -153,9 +180,12 @@ function renderPanel(panel) {
         button.type = 'button';
         if (isHand) {
             button.title = globalize.translate('SkinToneHint');
-            onHold(button, () => openTones(button, emoji));
+            onHold(button, () => openTones(button, emoji, onActivity, onSent));
         }
-        button.addEventListener('click', () => send(text));
+        button.addEventListener('click', () => {
+            send(text);
+            onSent();
+        });
         emojis.append(button);
     }
 
@@ -164,7 +194,8 @@ function renderPanel(panel) {
     tones.setAttribute('aria-label', globalize.translate('LabelDefaultSkinTone'));
     tones.append(...toneButtons('👍', index => {
         userSettings.set(TONE_SETTING, String(index));
-        renderPanel(panel);
+        renderPanel(panel, onActivity, onSent);
+        onActivity();
     }));
     [...tones.children].forEach((button, index) => {
         button.setAttribute('aria-pressed', String(TONES[index] === defaultTone()));
@@ -180,12 +211,14 @@ function renderPanel(panel) {
         tones,
         muteRow(globalize.translate('LabelMuteAllReactions'), mutedAll, () => {
             mutedAll = !mutedAll;
-            renderPanel(panel);
+            renderPanel(panel, onActivity, onSent);
+            onActivity();
         }),
         ...others.map(name => {
             const row = muteRow(name, mutedAll || muted.has(name), () => {
                 if (!muted.delete(name)) muted.add(name);
-                renderPanel(panel);
+                renderPanel(panel, onActivity, onSent);
+                onActivity();
             });
             row.disabled = mutedAll; // nothing to choose while everyone is muted
             return row;
@@ -193,11 +226,12 @@ function renderPanel(panel) {
     );
 }
 
-export function mountReactions(apiClient, participants) {
+export function mountReactions(apiClient, participants, canSend = () => true) {
     unmountReactions();
-    context = { apiClient, participants };
+    context = { apiClient, participants, canSend };
 
     root = element('div', 'syncPlayReactions');
+    root.addEventListener('click', e => e.stopPropagation());
     const bubbles = element('div', 'syncPlayReactionsBubbles');
     bubbles.setAttribute('aria-live', 'polite');
     const panel = element('div', 'syncPlayReactionsPanel hide');
@@ -206,16 +240,89 @@ export function mountReactions(apiClient, participants) {
     toggle.title = globalize.translate('LabelReact');
     toggle.setAttribute('aria-label', toggle.title);
     toggle.innerHTML = SMILE;
-    toggle.addEventListener('click', () => {
+
+    let osdVisible = !document.querySelector('.osdHeader-hidden, .videoOsdBottom-hidden');
+    let panelIdleTimer = null;
+    const isPanelOpen = () => !panel.classList.contains('hide');
+
+    const syncUi = () => {
+        const allowed = context?.canSend ? context.canSend() : true;
+        if (!allowed && isPanelOpen()) {
+            closePanel?.();
+            return;
+        }
+        const open = allowed && isPanelOpen();
+        root?.classList.toggle('syncPlayReactions-open', open);
+        const hideToggle = !allowed || (!osdVisible && !open);
+        toggle.classList.toggle('syncPlayReactionsToggle-hidden', hideToggle);
+        toggle.tabIndex = hideToggle ? -1 : 0;
+        toggle.setAttribute('aria-hidden', String(hideToggle));
+    };
+
+    const resetPanelIdle = () => {
+        clearTimeout(panelIdleTimer);
+        panelIdleTimer = isPanelOpen() ? setTimeout(() => closePanel?.(), PANEL_IDLE_MS) : null;
+    };
+
+    const onOutsidePointerDown = e => {
+        if (!root?.contains(e.target)) {
+            swallowNextClick();
+            closePanel?.();
+        }
+    };
+
+    closePanel = () => {
         closeTones?.();
-        if (panel.classList.toggle('hide')) return;
-        renderPanel(panel);
+        clearTimeout(panelIdleTimer);
+        panelIdleTimer = null;
+        panel.classList.add('hide');
+        window.removeEventListener('pointerdown', onOutsidePointerDown, true);
+        syncUi();
+    };
+
+    const openPanel = () => {
+        panel.classList.remove('hide');
+        renderPanel(panel, resetPanelIdle, () => closePanel?.());
+        window.addEventListener('pointerdown', onOutsidePointerDown, true);
+        resetPanelIdle();
+        syncUi();
+    };
+
+    for (const name of ['pointerdown', 'pointermove', 'keydown', 'focusin', 'scroll']) {
+        panel.addEventListener(name, resetPanelIdle, { passive: true });
+    }
+
+    toggle.addEventListener('click', () => {
+        if (isPanelOpen()) {
+            closePanel();
+            return;
+        }
+        openPanel();
     });
+
+    onOsdChanged = (_e, isShowing) => {
+        osdVisible = Boolean(isShowing);
+        syncUi();
+    };
+    Events.on(document, EventType.SHOW_VIDEO_OSD, onOsdChanged);
+    context.syncUi = syncUi;
+
     root.append(bubbles, panel, toggle);
     document.body.append(root);
+    syncUi();
+}
+
+export function updateReactionsPermissions() {
+    context?.syncUi?.();
 }
 
 export function unmountReactions() {
+    closePanel?.();
+    closePanel = null;
+    if (onOsdChanged) {
+        Events.off(document, EventType.SHOW_VIDEO_OSD, onOsdChanged);
+        onOsdChanged = null;
+    }
     closeTones?.();
     root?.remove();
     root = null;

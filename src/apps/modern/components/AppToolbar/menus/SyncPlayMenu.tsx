@@ -1,5 +1,7 @@
 import { SyncPlayUserAccessType } from '@jellyfin/sdk/lib/generated-client/models/sync-play-user-access-type';
+import type { GroupInfoDto } from '@jellyfin/sdk/lib/generated-client/models/group-info-dto';
 import GroupAdd from '@mui/icons-material/GroupAdd';
+import Lock from '@mui/icons-material/Lock';
 import PersonAdd from '@mui/icons-material/PersonAdd';
 import PersonOff from '@mui/icons-material/PersonOff';
 import PersonRemove from '@mui/icons-material/PersonRemove';
@@ -21,6 +23,8 @@ import { useJoinSyncPlayGroup } from 'apps/modern/features/syncPlay/hooks/api/us
 import { useLeaveSyncPlayGroup } from 'apps/modern/features/syncPlay/hooks/api/useLeaveSyncPlayGroup';
 import { useSyncPlayGroups } from 'apps/modern/features/syncPlay/hooks/api/useSyncPlayGroups';
 import { useSyncPlay } from 'apps/modern/features/syncPlay/hooks/useSyncPlay';
+import prompt from 'components/prompt/prompt';
+import toast from 'components/toast/toast';
 import { useApi } from 'hooks/useApi';
 import globalize from 'lib/globalize';
 
@@ -28,12 +32,25 @@ export const ID = 'app-sync-play-menu';
 
 interface SyncPlayMenuProps extends MenuProps {
     onMenuClose: () => void
+    onAction?: () => void
 }
+
+const DEFAULT_ANCHOR_ORIGIN: MenuProps['anchorOrigin'] = {
+    vertical: 'bottom',
+    horizontal: 'right'
+};
+const DEFAULT_TRANSFORM_ORIGIN: MenuProps['transformOrigin'] = {
+    vertical: 'top',
+    horizontal: 'right'
+};
 
 const SyncPlayMenu: FC<SyncPlayMenuProps> = ({
     anchorEl,
     open,
-    onMenuClose
+    onMenuClose,
+    onAction,
+    anchorOrigin = DEFAULT_ANCHOR_ORIGIN,
+    transformOrigin = DEFAULT_TRANSFORM_ORIGIN
 }) => {
     const { __legacyApiClient__, user } = useApi();
     const {
@@ -47,31 +64,88 @@ const SyncPlayMenu: FC<SyncPlayMenuProps> = ({
     const joinSyncPlayGroup = useJoinSyncPlayGroup();
     const leaveSyncPlayGroup = useLeaveSyncPlayGroup();
 
+    const closeAfterAction = useCallback(() => {
+        onMenuClose();
+        onAction?.();
+    }, [ onAction, onMenuClose ]);
+
     const onGroupAddClick = useCallback(() => {
         createSyncPlayGroup.mutate({
             newGroupRequestDto: {
                 GroupName: globalize.translate('SyncPlayGroupDefaultTitle', user?.Name ?? '')
             }
         }, {
-            onSettled: onMenuClose
+            onSettled: closeAfterAction
         });
-    }, [ createSyncPlayGroup, onMenuClose, user ]);
+    }, [ closeAfterAction, createSyncPlayGroup, user ]);
+
+    const onPrivateGroupAddClick = useCallback(async () => {
+        let pin: string;
+        try {
+            pin = (await prompt({
+                title: globalize.translate('LabelSyncPlayNewPrivateGroup'),
+                label: globalize.translate('LabelSyncPlayGroupPin'),
+                inputType: 'password',
+                confirmText: globalize.translate('ButtonOk')
+            })).trim().slice(0, 32);
+        } catch {
+            return;
+        }
+
+        if (!pin) {
+            toast(globalize.translate('MessageSyncPlayPinRequired'));
+            return;
+        }
+
+        createSyncPlayGroup.mutate({
+            newGroupRequestDto: {
+                GroupName: globalize.translate('SyncPlayGroupDefaultTitle', user?.Name ?? ''),
+                IsPrivate: true,
+                Pin: pin
+            } as { GroupName: string }
+        }, {
+            onSettled: closeAfterAction
+        });
+    }, [ closeAfterAction, createSyncPlayGroup, user ]);
 
     const onGroupLeaveClick = useCallback(() => {
         leaveSyncPlayGroup.mutate(undefined, {
-            onSettled: onMenuClose
+            onSettled: closeAfterAction
         });
-    }, [ leaveSyncPlayGroup, onMenuClose ]);
+    }, [ closeAfterAction, leaveSyncPlayGroup ]);
 
-    const onGroupJoinClick = useCallback((GroupId: string) => {
+    const onGroupJoinClick = useCallback(async (group: GroupInfoDto & { IsPrivate?: boolean }) => {
+        if (!group.GroupId) return;
+
+        let pin: string | undefined;
+        if (group.IsPrivate) {
+            try {
+                pin = await prompt({
+                    title: group.GroupName || globalize.translate('LabelSyncPlayJoinGroup'),
+                    label: globalize.translate('LabelSyncPlayGroupPin'),
+                    inputType: 'password',
+                    confirmText: globalize.translate('ButtonOk')
+                });
+            } catch {
+                return;
+            }
+        }
+
         joinSyncPlayGroup.mutate({
             joinGroupRequestDto: {
-                GroupId
-            }
+                GroupId: group.GroupId,
+                ...(pin !== undefined ? { Pin: pin } : {})
+            } as { GroupId: string }
         }, {
-            onSettled: onMenuClose
+            onSuccess: closeAfterAction,
+            onError: (error: unknown) => {
+                if (group.IsPrivate) {
+                    const locked = (error as { response?: { status?: number } })?.response?.status === 429;
+                    toast(globalize.translate(locked ? 'MessageSyncPlayPinLocked' : 'MessageSyncPlayInvalidPin'));
+                }
+            }
         });
-    }, [ joinSyncPlayGroup, onMenuClose ]);
+    }, [ closeAfterAction, joinSyncPlayGroup ]);
 
     const onGroupSettingsClick = useCallback(async () => {
         if (!syncPlay) return;
@@ -91,22 +165,22 @@ const SyncPlayMenu: FC<SyncPlayMenuProps> = ({
                 }
             });
 
-        onMenuClose();
-    }, [ __legacyApiClient__, currentGroup, onMenuClose, syncPlay ]);
+        closeAfterAction();
+    }, [ __legacyApiClient__, closeAfterAction, currentGroup, syncPlay ]);
 
     const onStartGroupPlaybackClick = useCallback(() => {
         if (__legacyApiClient__) {
             syncPlay?.Manager.resumeGroupPlayback(__legacyApiClient__);
-            onMenuClose();
+            closeAfterAction();
         }
-    }, [ __legacyApiClient__, onMenuClose, syncPlay ]);
+    }, [ __legacyApiClient__, closeAfterAction, syncPlay ]);
 
     const onStopGroupPlaybackClick = useCallback(() => {
         if (__legacyApiClient__) {
             syncPlay?.Manager.haltGroupPlayback(__legacyApiClient__);
-            onMenuClose();
+            closeAfterAction();
         }
-    }, [ __legacyApiClient__, onMenuClose, syncPlay ]);
+    }, [ __legacyApiClient__, closeAfterAction, syncPlay ]);
 
     const menuItems = [];
     if (isSyncPlayEnabled) {
@@ -166,7 +240,9 @@ const SyncPlayMenu: FC<SyncPlayMenuProps> = ({
                         <SyncPlayGroupListItem
                             group={group}
                             button={{
-                                onClick: () => group.GroupId && onGroupJoinClick(group.GroupId),
+                                onClick: () => {
+                                    onGroupJoinClick(group).catch(() => undefined);
+                                },
                                 tooltip: globalize.translate('LabelSyncPlayJoinGroup'),
                                 Icon: PersonAdd
                             }}
@@ -190,6 +266,15 @@ const SyncPlayMenu: FC<SyncPlayMenuProps> = ({
                         <GroupAdd />
                     </ListItemIcon>
                     <ListItemText primary={globalize.translate('LabelSyncPlayNewGroupDescription')} />
+                </MenuItem>,
+                <MenuItem
+                    key='sync-play-new-private-group'
+                    onClick={onPrivateGroupAddClick}
+                >
+                    <ListItemIcon>
+                        <Lock />
+                    </ListItemIcon>
+                    <ListItemText primary={globalize.translate('LabelSyncPlayNewPrivateGroup')} />
                 </MenuItem>
             );
         }
@@ -221,14 +306,8 @@ const SyncPlayMenu: FC<SyncPlayMenuProps> = ({
     return (
         <Menu
             anchorEl={anchorEl}
-            anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'right'
-            }}
-            transformOrigin={{
-                vertical: 'top',
-                horizontal: 'right'
-            }}
+            anchorOrigin={anchorOrigin}
+            transformOrigin={transformOrigin}
             id={ID}
             keepMounted
             open={open}

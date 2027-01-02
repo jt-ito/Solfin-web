@@ -14,7 +14,7 @@ import CheckBoxElement from 'elements/CheckBoxElement';
 import SelectElement from 'elements/SelectElement';
 import prompt from 'components/prompt/prompt';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
-import Toast from 'apps/dashboard/components/Toast';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 
 interface ParentalControlProps {
     userId: string;
@@ -77,10 +77,6 @@ const ParentalControl = ({ userId }: ParentalControlProps) => {
 
     const element = useRef<HTMLDivElement>(null);
     const parentalRatingsRef = useRef<ParentalRating[]>([]);
-
-    const handleToastClose = useCallback(() => {
-        setIsSettingsSavedToastOpen(false);
-    }, []);
 
     const loadUnratedItems = useCallback((user: UserDto) => {
         const page = element.current;
@@ -386,12 +382,8 @@ const ParentalControl = ({ userId }: ParentalControlProps) => {
 
     return (
         <div ref={element}>
-            <Toast
-                open={isSettingsSavedToastOpen}
-                onClose={handleToastClose}
-                message={globalize.translate('SettingsSaved')}
-            />
             <form className='userParentalControlForm'>
+                <SavedToast saved={isSettingsSavedToastOpen} />
                 <div className='selectContainer'>
                     <SelectElement
                         id='selectMaxParentalRating'

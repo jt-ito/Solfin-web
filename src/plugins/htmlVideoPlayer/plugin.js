@@ -7,6 +7,7 @@ import subtitleAppearanceHelper from 'components/subtitlesettings/subtitleappear
 import { AppFeature } from 'constants/appFeature';
 import { PluginType } from 'constants/pluginType';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
+import { getFlag } from 'scripts/extras';
 import { currentSettings as userSettings } from 'scripts/settings/userSettings';
 import { MediaError } from 'types/mediaError';
 
@@ -1008,6 +1009,7 @@ export class HtmlVideoPlayer {
 
         if (videoElement) {
             this.#mediaElement = null;
+            this._inPip = false;
 
             this.destroyCustomTrack(videoElement);
             videoElement.removeEventListener('timeupdate', this.onTimeUpdate);
@@ -1020,7 +1022,21 @@ export class HtmlVideoPlayer {
             videoElement.removeEventListener('dblclick', this.onDblClick);
             videoElement.removeEventListener('waiting', this.onWaiting);
             videoElement.removeEventListener('seeking', this.onSeeking);
+            videoElement.removeEventListener('enterpictureinpicture', this.onEnterPictureInPicture);
+            videoElement.removeEventListener('leavepictureinpicture', this.onLeavePictureInPicture);
+            videoElement.removeEventListener('webkitpresentationmodechanged', this.onWebkitPresentationModeChanged);
             videoElement.removeEventListener('error', this.onError); // bound in htmlMediaHelper
+
+            if (document.pictureInPictureElement === videoElement) {
+                document.exitPictureInPicture().catch(() => {
+                    // Ignore exit errors during teardown.
+                });
+            } else if (
+                videoElement.webkitPresentationMode === 'picture-in-picture'
+                && typeof videoElement.webkitSetPresentationMode === 'function'
+            ) {
+                videoElement.webkitSetPresentationMode('inline');
+            }
 
             resetSrc(videoElement);
 
@@ -1176,6 +1192,13 @@ export class HtmlVideoPlayer {
                     this.#currentBitmapSubRenderer.updateCanvasSize?.();
                 }
             });
+
+            if (browser.iOS || browser.iPad) {
+                elem.style.transform = 'translateZ(0)';
+            }
+            if ('autoPictureInPicture' in elem) {
+                elem.autoPictureInPicture = getFlag('autoPip');
+            }
 
             if (this._currentPlayOptions.fullscreen) {
                 appRouter.showVideoOsd().then(this.onNavigatedToOsd);
@@ -1898,6 +1921,9 @@ export class HtmlVideoPlayer {
 
                 playerDlg.innerHTML = html;
                 const videoElement = playerDlg.querySelector('video');
+                if (videoElement && 'autoPictureInPicture' in videoElement) {
+                    videoElement.autoPictureInPicture = getFlag('autoPip');
+                }
 
                 // TODO: Move volume control to PlaybackManager. Player should just be a wrapper that translates commands into API calls.
                 if (!appHost.supports(AppFeature.PhysicalVolumeControl)) {
@@ -1914,6 +1940,9 @@ export class HtmlVideoPlayer {
                 videoElement.addEventListener('dblclick', this.onDblClick);
                 videoElement.addEventListener('waiting', this.onWaiting);
                 videoElement.addEventListener('seeking', this.onSeeking);
+                videoElement.addEventListener('enterpictureinpicture', this.onEnterPictureInPicture);
+                videoElement.addEventListener('leavepictureinpicture', this.onLeavePictureInPicture);
+                videoElement.addEventListener('webkitpresentationmodechanged', this.onWebkitPresentationModeChanged);
                 if (options.backdropUrl) {
                     videoElement.poster = options.backdropUrl;
                 }
@@ -1936,8 +1965,8 @@ export class HtmlVideoPlayer {
                         return videoElement;
                     }
 
-                    // don't animate on smart tv's, too slow
-                    if (!browser.slow && browser.supportsCssAnimation()) {
+                    // don't animate on smart tv's (too slow) or iOS (zoom transform after PiP can leave inline video white)
+                    if (!browser.slow && !browser.iOS && !browser.iPad && browser.supportsCssAnimation()) {
                         return zoomIn(playerDlg).then(function () {
                             return videoElement;
                         });
@@ -2112,14 +2141,52 @@ export class HtmlVideoPlayer {
         console.error(`Picture in picture error: ${err}`);
     }
 
+    onEnterPictureInPicture = () => {
+        this._inPip = true;
+        this.#currentAssRenderer?.resize();
+        Events.trigger(this, 'pictureinpicturechange', [ true ]);
+    };
+
+    onLeavePictureInPicture = () => {
+        if (!this._inPip) {
+            return;
+        }
+        this._inPip = false;
+
+        if (this._currentPlayOptions?.fullscreen) {
+            document.body.classList.add('hide-scroll');
+            this.#videoDialog?.classList.remove('videoPlayerContainer-onTop');
+        }
+
+        requestAnimationFrame(() => {
+            this.#currentAssRenderer?.resize();
+            window.dispatchEvent(new Event('resize'));
+        });
+
+        Events.trigger(this, 'pictureinpicturechange', [ false ]);
+    };
+
+    onWebkitPresentationModeChanged = (e) => {
+        const video = e.target;
+        if (video?.webkitPresentationMode === 'picture-in-picture') {
+            this.onEnterPictureInPicture();
+        } else if (this._inPip) {
+            this.onLeavePictureInPicture();
+        } else {
+            Events.trigger(this, 'fullscreenchange');
+        }
+    };
+
     setPictureInPictureEnabled(isEnabled) {
         const video = this.#mediaElement;
 
         if (document.pictureInPictureEnabled) {
             if (video) {
                 if (isEnabled) {
-                    video.requestPictureInPicture().catch(HtmlVideoPlayer.onPictureInPictureError);
-                } else {
+                    if (document.pictureInPictureElement !== video) {
+                        video.requestPictureInPicture().catch(HtmlVideoPlayer.onPictureInPictureError);
+                    }
+                } else if (document.pictureInPictureElement) {
                     document.exitPictureInPicture().catch(HtmlVideoPlayer.onPictureInPictureError);
                 }
             }
@@ -2131,7 +2198,10 @@ export class HtmlVideoPlayer {
                 Windows.UI.ViewManagement.ApplicationView.getForCurrentView().tryEnterViewModeAsync(Windows.UI.ViewManagement.ApplicationViewMode.default);
             }
         } else if (video?.webkitSupportsPresentationMode && typeof video.webkitSetPresentationMode === 'function') {
-            video.webkitSetPresentationMode(isEnabled ? 'picture-in-picture' : 'inline');
+            const targetMode = isEnabled ? 'picture-in-picture' : 'inline';
+            if (video.webkitPresentationMode !== targetMode) {
+                video.webkitSetPresentationMode(targetMode);
+            }
         }
     }
 

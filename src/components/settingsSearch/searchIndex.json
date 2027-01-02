@@ -1078,6 +1078,7 @@
             "BackupsPageLoadError",
             "HeaderBackupWarning",
             "HeaderBackupsHelp",
+            "IntroSkipper",
             "LabelBackupKind",
             "LabelBackupKindHelp",
             "LabelBackupKindJellyfin",

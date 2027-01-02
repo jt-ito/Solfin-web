@@ -8,6 +8,49 @@
     <div class="dialogContentInner dialog-content-centered">
 
         <form style="margin: auto;">
+            <div id="syncPlayGroupSettingsSection" class="hide">
+                <h2 class="sectionTitle">${HeaderSyncPlayGroupSettings}</h2>
+
+                <div class="inputContainer">
+                    <input type="text" is="emby-input" id="txtGroupName" label="${LabelSyncPlayGroupName}" maxlength="200" />
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label>
+                        <input type="checkbox" is="emby-checkbox" id="chkGroupPrivate" />
+                        <span>${LabelSyncPlayGroupPrivate}</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">${LabelSyncPlayGroupPrivateHelp}</div>
+                </div>
+                <div class="inputContainer hide" id="groupPinContainer">
+                    <input type="password" is="emby-input" id="txtGroupPin" label="${LabelSyncPlayGroupPin}" maxlength="32" autocomplete="new-password" />
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label>
+                        <input type="checkbox" is="emby-checkbox" id="chkAllowPlaybackControl" />
+                        <span>${LabelSyncPlayAllowPlaybackControl}</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">${LabelSyncPlayAllowPlaybackControlHelp}</div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label>
+                        <input type="checkbox" is="emby-checkbox" id="chkAllowQueueControl" />
+                        <span>${LabelSyncPlayAllowQueueControl}</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">${LabelSyncPlayAllowQueueControlHelp}</div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label>
+                        <input type="checkbox" is="emby-checkbox" id="chkAllowReactions" />
+                        <span>${LabelSyncPlayAllowReactions}</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">${LabelSyncPlayAllowReactionsHelp}</div>
+                </div>
+            </div>
+
             <h2 class="sectionTitle">${HeaderSyncPlayPlaybackSettings}</h2>
 
             <!-- Sync Correction Setting -->

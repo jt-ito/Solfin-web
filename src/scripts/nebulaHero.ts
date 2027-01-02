@@ -346,12 +346,29 @@ const mount = () => {
         return;
     }
 
+    const placeholder = document.createElement('div');
+    placeholder.className = 'nbHero nbHero--placeholder';
+    placeholder.setAttribute('aria-hidden', 'true');
+    container.before(placeholder);
+
     mounting = true;
     load(client, userId, libraryIds)
         .then(items => {
-            if (items.length > 0 && !page.querySelector('.nbHero')) container.before(build(client, items));
+            if (items.length > 0) {
+                const hero = build(client, items);
+                if (placeholder.isConnected) {
+                    placeholder.replaceWith(hero);
+                } else if (!page.querySelector('.nbHero')) {
+                    container.before(hero);
+                }
+            } else {
+                placeholder.remove();
+            }
         })
-        .catch(err => console.warn('[nebulaHero] could not load', err))
+        .catch(err => {
+            placeholder.remove();
+            console.warn('[nebulaHero] could not load', err);
+        })
         .finally(() => {
             mounting = false;
         });

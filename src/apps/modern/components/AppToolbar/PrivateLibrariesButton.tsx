@@ -1,6 +1,10 @@
 import Lock from '@mui/icons-material/Lock';
 import LockOpen from '@mui/icons-material/LockOpen';
 import IconButton from '@mui/material/IconButton';
+import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
 import Tooltip from '@mui/material/Tooltip';
 import React, { type FC, useCallback, useEffect, useState } from 'react';
 
@@ -20,11 +24,13 @@ import {
     type PrivateLibraryStatus
 } from 'scripts/privateLibraries';
 
+import type { ToolButtonProps } from './ToolButtons';
+
 /**
  * Header lock for private libraries. It shows for everyone who switched the feature on, whether or not they have
  * any, so that its presence says nothing about what is hidden.
  */
-const PrivateLibrariesButton: FC = () => {
+const PrivateLibrariesButton: FC<ToolButtonProps> = ({ variant = 'icon' }) => {
     const { user } = useApi();
     const enabled = useExtraFlag('privateLibraries');
     const [ status, setStatus ] = useState<PrivateLibraryStatus>();
@@ -94,6 +100,19 @@ const PrivateLibrariesButton: FC = () => {
 
     const unlocked = Boolean(status?.Unlocked);
     const label = globalize.translate(unlocked ? 'PrivateLibrariesLockNow' : 'PrivateLibrariesUnlock');
+
+    if (variant === 'drawer') {
+        return (
+            <ListItem disablePadding>
+                <ListItemButton onClick={onClick}>
+                    <ListItemIcon>
+                        {unlocked ? <LockOpen /> : <Lock />}
+                    </ListItemIcon>
+                    <ListItemText primary={label} />
+                </ListItemButton>
+            </ListItem>
+        );
+    }
 
     return (
         <Tooltip title={label}>

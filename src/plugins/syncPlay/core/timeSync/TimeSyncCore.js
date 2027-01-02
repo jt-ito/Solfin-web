@@ -53,6 +53,14 @@ class TimeSyncCore {
                 this.extraTimeOffset = toFloat(getSetting('extraTimeOffset'), 0.0);
             }
         });
+
+        if (typeof document !== 'undefined') {
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && this.manager.isSyncPlayEnabled()) {
+                    this.forceUpdate();
+                }
+            });
+        }
     }
 
     /**

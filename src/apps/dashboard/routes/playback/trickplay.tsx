@@ -5,11 +5,12 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { type ActionFunctionArgs, Form, useActionData, useNavigation } from 'react-router-dom';
 import { QUERY_KEY, useConfiguration } from 'hooks/useConfiguration';
 import Page from 'components/Page';
+import { DashboardHeader, DashboardSection } from 'apps/dashboard/components/DashboardCard';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 import LimitField from 'apps/dashboard/components/LimitField';
 import TaskRunner from 'apps/dashboard/features/tasks/components/TaskRunner';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormControl from '@mui/material/FormControl';
 import Checkbox from '@mui/material/Checkbox';
@@ -90,209 +91,207 @@ export const Component = () => {
             className='mainAnimatedPage type-interior'
             title={globalize.translate('Trickplay')}
         >
-            <Box className='content-primary'>
+            <Box className='content-primary' sx={{ maxWidth: 1040, width: '100%', mx: 'auto' }}>
                 <Form method='POST'>
                     {isError ? (
                         <Alert severity='error'>{globalize.translate('TrickplayLoadError')}</Alert>
                     ) : (
-                        <Stack spacing={3}>
-                            <Typography variant='h1'>
-                                {globalize.translate('Trickplay')}
-                            </Typography>
-                            <Typography color='text.secondary'>
-                                {globalize.translate('DashboardHelpTrickplay')}
-                            </Typography>
-
-                            {!isSubmitting && actionData?.isSaved && (
-                                <Alert severity='success'>
-                                    {globalize.translate('SettingsSaved')}
-                                </Alert>
-                            )}
-
-                            <TaskRunner
-                                taskKey='RefreshTrickplayImages'
-                                runText={globalize.translate('TrickplayRun')}
-                                redoText={globalize.translate('TrickplayRedo')}
-                                help={globalize.translate('TrickplayRunHelp')}
-                                redoWarning={globalize.translate('TrickplayRedoConfirm')}
-                                onRedo={redoAll}
+                        <Stack spacing={2.5}>
+                            <DashboardHeader
+                                title={globalize.translate('Trickplay')}
+                                subtitle={globalize.translate('DashboardHelpTrickplay')}
                             />
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name='HwAcceleration'
-                                            defaultChecked={defaultConfig.TrickplayOptions?.EnableHwAcceleration}
-                                        />
-                                    }
-                                    label={globalize.translate('LabelTrickplayAccel')}
+                            <SavedToast saved={actionData?.isSaved} isSubmitting={isSubmitting} />
+
+                            <DashboardSection>
+
+                                <TaskRunner
+                                    taskKey='RefreshTrickplayImages'
+                                    runText={globalize.translate('TrickplayRun')}
+                                    redoText={globalize.translate('TrickplayRedo')}
+                                    help={globalize.translate('TrickplayRunHelp')}
+                                    redoWarning={globalize.translate('TrickplayRedoConfirm')}
+                                    onRedo={redoAll}
                                 />
-                            </FormControl>
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name='HwEncoding'
-                                            defaultChecked={defaultConfig.TrickplayOptions?.EnableHwEncoding}
-                                        />
-                                    }
-                                    label={globalize.translate('LabelTrickplayAccelEncoding')}
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name='HwAcceleration'
+                                                defaultChecked={defaultConfig.TrickplayOptions?.EnableHwAcceleration}
+                                            />
+                                        }
+                                        label={globalize.translate('LabelTrickplayAccel')}
+                                    />
+                                </FormControl>
+
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name='HwEncoding'
+                                                defaultChecked={defaultConfig.TrickplayOptions?.EnableHwEncoding}
+                                            />
+                                        }
+                                        label={globalize.translate('LabelTrickplayAccelEncoding')}
+                                    />
+                                    <FormHelperText>{globalize.translate('LabelTrickplayAccelEncodingHelp')}</FormHelperText>
+                                </FormControl>
+
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name='KeyFrameOnlyExtraction'
+                                                defaultChecked={defaultConfig.TrickplayOptions?.EnableKeyFrameOnlyExtraction}
+                                            />
+                                        }
+                                        label={globalize.translate('LabelTrickplayKeyFrameOnlyExtraction')}
+                                    />
+                                    <FormHelperText>{globalize.translate('LabelTrickplayKeyFrameOnlyExtractionHelp')}</FormHelperText>
+                                </FormControl>
+
+                                <TextField
+                                    name='ScanBehavior'
+                                    select
+                                    defaultValue={defaultConfig.TrickplayOptions?.ScanBehavior}
+                                    label={globalize.translate('LabelScanBehavior')}
+                                    helperText={globalize.translate('LabelScanBehaviorHelp')}
+                                >
+                                    <MenuItem value={TrickplayScanBehavior.NonBlocking}>{globalize.translate('NonBlockingScan')}</MenuItem>
+                                    <MenuItem value={TrickplayScanBehavior.Blocking}>{globalize.translate('BlockingScan')}</MenuItem>
+                                </TextField>
+
+                                <TextField
+                                    name='ProcessPriority'
+                                    select
+                                    defaultValue={defaultConfig.TrickplayOptions?.ProcessPriority}
+                                    label={globalize.translate('LabelProcessPriority')}
+                                    helperText={globalize.translate('LabelProcessPriorityHelp')}
+                                >
+                                    <MenuItem value={ProcessPriorityClass.High}>{globalize.translate('PriorityHigh')}</MenuItem>
+                                    <MenuItem value={ProcessPriorityClass.AboveNormal}>{globalize.translate('PriorityAboveNormal')}</MenuItem>
+                                    <MenuItem value={ProcessPriorityClass.Normal}>{globalize.translate('PriorityNormal')}</MenuItem>
+                                    <MenuItem value={ProcessPriorityClass.BelowNormal}>{globalize.translate('PriorityBelowNormal')}</MenuItem>
+                                    <MenuItem value={ProcessPriorityClass.Idle}>{globalize.translate('PriorityIdle')}</MenuItem>
+                                </TextField>
+
+                                <TextField
+                                    label={globalize.translate('LabelImageInterval')}
+                                    name='ImageInterval'
+                                    type='number'
+                                    inputMode='numeric'
+                                    defaultValue={defaultConfig.TrickplayOptions?.Interval}
+                                    helperText={globalize.translate('LabelImageIntervalHelp')}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 1,
+                                            required: true
+                                        }
+                                    }}
                                 />
-                                <FormHelperText>{globalize.translate('LabelTrickplayAccelEncodingHelp')}</FormHelperText>
-                            </FormControl>
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name='KeyFrameOnlyExtraction'
-                                            defaultChecked={defaultConfig.TrickplayOptions?.EnableKeyFrameOnlyExtraction}
-                                        />
-                                    }
-                                    label={globalize.translate('LabelTrickplayKeyFrameOnlyExtraction')}
+                                <TextField
+                                    label={globalize.translate('LabelWidthResolutions')}
+                                    name='WidthResolutions'
+                                    defaultValue={defaultConfig.TrickplayOptions?.WidthResolutions}
+                                    helperText={globalize.translate('LabelWidthResolutionsHelp')}
+                                    slotProps={{
+                                        htmlInput: {
+                                            required: true,
+                                            pattern: '[0-9,]*'
+                                        }
+                                    }}
                                 />
-                                <FormHelperText>{globalize.translate('LabelTrickplayKeyFrameOnlyExtractionHelp')}</FormHelperText>
-                            </FormControl>
 
-                            <TextField
-                                name='ScanBehavior'
-                                select
-                                defaultValue={defaultConfig.TrickplayOptions?.ScanBehavior}
-                                label={globalize.translate('LabelScanBehavior')}
-                                helperText={globalize.translate('LabelScanBehaviorHelp')}
-                            >
-                                <MenuItem value={TrickplayScanBehavior.NonBlocking}>{globalize.translate('NonBlockingScan')}</MenuItem>
-                                <MenuItem value={TrickplayScanBehavior.Blocking}>{globalize.translate('BlockingScan')}</MenuItem>
-                            </TextField>
+                                <TextField
+                                    label={globalize.translate('LabelTileWidth')}
+                                    name='TileWidth'
+                                    type='number'
+                                    inputMode='numeric'
+                                    defaultValue={defaultConfig.TrickplayOptions?.TileWidth}
+                                    helperText={globalize.translate('LabelTileWidthHelp')}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 1,
+                                            required: true
+                                        }
+                                    }}
+                                />
 
-                            <TextField
-                                name='ProcessPriority'
-                                select
-                                defaultValue={defaultConfig.TrickplayOptions?.ProcessPriority}
-                                label={globalize.translate('LabelProcessPriority')}
-                                helperText={globalize.translate('LabelProcessPriorityHelp')}
-                            >
-                                <MenuItem value={ProcessPriorityClass.High}>{globalize.translate('PriorityHigh')}</MenuItem>
-                                <MenuItem value={ProcessPriorityClass.AboveNormal}>{globalize.translate('PriorityAboveNormal')}</MenuItem>
-                                <MenuItem value={ProcessPriorityClass.Normal}>{globalize.translate('PriorityNormal')}</MenuItem>
-                                <MenuItem value={ProcessPriorityClass.BelowNormal}>{globalize.translate('PriorityBelowNormal')}</MenuItem>
-                                <MenuItem value={ProcessPriorityClass.Idle}>{globalize.translate('PriorityIdle')}</MenuItem>
-                            </TextField>
+                                <TextField
+                                    label={globalize.translate('LabelTileHeight')}
+                                    name='TileHeight'
+                                    type='number'
+                                    inputMode='numeric'
+                                    defaultValue={defaultConfig.TrickplayOptions?.TileHeight}
+                                    helperText={globalize.translate('LabelTileHeightHelp')}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 1,
+                                            required: true
+                                        }
+                                    }}
+                                />
 
-                            <TextField
-                                label={globalize.translate('LabelImageInterval')}
-                                name='ImageInterval'
-                                type='number'
-                                inputMode='numeric'
-                                defaultValue={defaultConfig.TrickplayOptions?.Interval}
-                                helperText={globalize.translate('LabelImageIntervalHelp')}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 1,
-                                        required: true
-                                    }
-                                }}
-                            />
+                                <TextField
+                                    label={globalize.translate('LabelJpegQuality')}
+                                    name='JpegQuality'
+                                    type='number'
+                                    inputMode='numeric'
+                                    defaultValue={defaultConfig.TrickplayOptions?.JpegQuality}
+                                    helperText={globalize.translate('LabelJpegQualityHelp')}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 1,
+                                            max: 100,
+                                            required: true
+                                        }
+                                    }}
+                                />
 
-                            <TextField
-                                label={globalize.translate('LabelWidthResolutions')}
-                                name='WidthResolutions'
-                                defaultValue={defaultConfig.TrickplayOptions?.WidthResolutions}
-                                helperText={globalize.translate('LabelWidthResolutionsHelp')}
-                                slotProps={{
-                                    htmlInput: {
-                                        required: true,
-                                        pattern: '[0-9,]*'
-                                    }
-                                }}
-                            />
+                                <TextField
+                                    label={globalize.translate('LabelQscale')}
+                                    name='Qscale'
+                                    type='number'
+                                    inputMode='numeric'
+                                    defaultValue={defaultConfig.TrickplayOptions?.Qscale}
+                                    helperText={globalize.translate('LabelQscaleHelp')}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 2,
+                                            max: 31,
+                                            required: true
+                                        }
+                                    }}
+                                />
 
-                            <TextField
-                                label={globalize.translate('LabelTileWidth')}
-                                name='TileWidth'
-                                type='number'
-                                inputMode='numeric'
-                                defaultValue={defaultConfig.TrickplayOptions?.TileWidth}
-                                helperText={globalize.translate('LabelTileWidthHelp')}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 1,
-                                        required: true
-                                    }
-                                }}
-                            />
+                                <TextField
+                                    label={globalize.translate('LabelTrickplayThreads')}
+                                    name='TrickplayThreads'
+                                    type='number'
+                                    inputMode='numeric'
+                                    defaultValue={defaultConfig.TrickplayOptions?.ProcessThreads}
+                                    helperText={globalize.translate('LabelTrickplayThreadsHelp')}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 0,
+                                            required: true
+                                        }
+                                    }}
+                                />
 
-                            <TextField
-                                label={globalize.translate('LabelTileHeight')}
-                                name='TileHeight'
-                                type='number'
-                                inputMode='numeric'
-                                defaultValue={defaultConfig.TrickplayOptions?.TileHeight}
-                                helperText={globalize.translate('LabelTileHeightHelp')}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 1,
-                                        required: true
-                                    }
-                                }}
-                            />
+                                <LimitField
+                                    name='VideosAtOnce'
+                                    label={globalize.translate('LabelTrickplayVideosAtOnce')}
+                                    help={globalize.translate('LabelTrickplayVideosAtOnceHelp')}
+                                    value={(defaultConfig.TrickplayOptions as { VideosAtOnce?: number } | undefined)?.VideosAtOnce}
+                                    max={8}
+                                />
 
-                            <TextField
-                                label={globalize.translate('LabelJpegQuality')}
-                                name='JpegQuality'
-                                type='number'
-                                inputMode='numeric'
-                                defaultValue={defaultConfig.TrickplayOptions?.JpegQuality}
-                                helperText={globalize.translate('LabelJpegQualityHelp')}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 1,
-                                        max: 100,
-                                        required: true
-                                    }
-                                }}
-                            />
-
-                            <TextField
-                                label={globalize.translate('LabelQscale')}
-                                name='Qscale'
-                                type='number'
-                                inputMode='numeric'
-                                defaultValue={defaultConfig.TrickplayOptions?.Qscale}
-                                helperText={globalize.translate('LabelQscaleHelp')}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 2,
-                                        max: 31,
-                                        required: true
-                                    }
-                                }}
-                            />
-
-                            <TextField
-                                label={globalize.translate('LabelTrickplayThreads')}
-                                name='TrickplayThreads'
-                                type='number'
-                                inputMode='numeric'
-                                defaultValue={defaultConfig.TrickplayOptions?.ProcessThreads}
-                                helperText={globalize.translate('LabelTrickplayThreadsHelp')}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 0,
-                                        required: true
-                                    }
-                                }}
-                            />
-
-                            <LimitField
-                                name='VideosAtOnce'
-                                label={globalize.translate('LabelTrickplayVideosAtOnce')}
-                                help={globalize.translate('LabelTrickplayVideosAtOnceHelp')}
-                                value={(defaultConfig.TrickplayOptions as { VideosAtOnce?: number } | undefined)?.VideosAtOnce}
-                                max={8}
-                            />
+                            </DashboardSection>
 
                             <Button
                                 type='submit'

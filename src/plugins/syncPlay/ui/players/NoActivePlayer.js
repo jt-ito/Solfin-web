@@ -293,9 +293,9 @@ class NoActivePlayer extends SyncPlay.Players.GenericPlayer {
     /**
      * Overrides PlaybackManager's nextTrack method.
      */
-    nextTrackRequest() {
+    nextTrackRequest(_player, ended) {
         const controller = syncPlayManager.getController();
-        controller.nextItem();
+        controller.nextItem(ended);
     }
 
     /**

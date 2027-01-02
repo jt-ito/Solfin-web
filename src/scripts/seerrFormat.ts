@@ -15,6 +15,37 @@ export type SeerrOutcome = 'Requested' | 'AlreadyRequested' | 'NotLinked' | 'Not
 /** Posters come from TMDb, as in Seerr itself. */
 export const getPosterUrl = (path?: string | null): string | undefined => (path ? `https://image.tmdb.org/t/p/w342${path}` : undefined);
 
+/** Backdrops come from TMDb at higher resolution. */
+export const getBackdropUrl = (path?: string | null): string | undefined => (path ? `https://image.tmdb.org/t/p/w1280${path}` : undefined);
+
+const blocklistKey = (userId?: string) => `solfin-seerr-blocklist-${userId || 'anon'}`;
+
+export const getSeerrBlocklist = (userId?: string): string[] => {
+    try {
+        const raw = localStorage.getItem(blocklistKey(userId));
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    } catch {
+        return [];
+    }
+};
+
+export const isSeerrBlocklisted = (userId: string | undefined, mediaType: string, tmdbId: number): boolean =>
+    getSeerrBlocklist(userId).includes(`${mediaType}:${tmdbId}`);
+
+export const toggleSeerrBlocklist = (userId: string | undefined, mediaType: string, tmdbId: number): boolean => {
+    const id = `${mediaType}:${tmdbId}`;
+    const list = getSeerrBlocklist(userId);
+    const exists = list.includes(id);
+    const next = exists ? list.filter(item => item !== id) : [ ...list, id ];
+    try {
+        localStorage.setItem(blocklistKey(userId), JSON.stringify(next));
+    } catch {
+        // Ignore storage errors.
+    }
+    return !exists;
+};
+
 /** The string that says where the title stands, or undefined when it can be requested. */
 export const getStatusKey = (status: string): string | undefined => {
     switch (status) {
@@ -42,6 +73,21 @@ export const getOutcomeKey = (outcome: SeerrOutcome): string => {
             return 'SeerrNotAllowed';
         default:
             return 'SeerrRequestFailed';
+    }
+};
+
+/** The alert severity matching a Seerr request outcome. */
+export const getOutcomeSeverity = (outcome: SeerrOutcome): 'success' | 'info' | 'warning' | 'error' => {
+    switch (outcome) {
+        case 'Requested':
+            return 'success';
+        case 'AlreadyRequested':
+            return 'info';
+        case 'NotLinked':
+        case 'NotAllowed':
+            return 'warning';
+        default:
+            return 'error';
     }
 };
 

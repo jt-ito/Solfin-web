@@ -1,0 +1,344 @@
+.playerQueueDialog {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    width: min(440px, 100vw) !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border-radius: 18px 0 0 18px !important;
+    background: rgba(15, 15, 20, 0.95) !important;
+    backdrop-filter: blur(24px) saturate(150%);
+    border-left: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: -12px 0 42px rgba(0, 0, 0, 0.65);
+    color: #f4f4f7;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 1200;
+}
+
+.layout-mobile .playerQueueDialog {
+    width: 100vw !important;
+    border-radius: 18px 18px 0 0 !important;
+    top: 8vh !important;
+    height: 92dvh !important;
+    max-height: 92dvh !important;
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.pq-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem 0.75rem;
+    padding: 1rem 1.15rem 0.85rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+
+.pq-titleWrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.pq-titleIcon {
+    color: var(--nb-primary, #b4a5f8);
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+.pq-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pq-countBadge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.15rem 0.52rem;
+    border-radius: 999px;
+    background: rgba(180, 165, 248, 0.16);
+    color: var(--nb-primary, #b4a5f8);
+    border: 1px solid rgba(180, 165, 248, 0.28);
+    flex-shrink: 0;
+}
+
+.pq-headerActions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+.pq-pillBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.36rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e9e9ef;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.pq-pillBtn:disabled {
+    opacity: 0.42;
+    cursor: default;
+}
+
+.pq-pillBtn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.pq-pillBtn.is-active,
+.pq-pillBtn-primary {
+    background: var(--nb-primary, #b4a5f8);
+    border-color: var(--nb-primary, #b4a5f8);
+    color: #110e1a;
+}
+
+.pq-pillBtn.is-active:hover:not(:disabled),
+.pq-pillBtn-primary:hover:not(:disabled) {
+    background: var(--nb-primary-hover, #cbc1fc);
+    border-color: var(--nb-primary-hover, #cbc1fc);
+}
+
+.pq-pillBtn-danger {
+    background: rgba(244, 67, 54, 0.18);
+    border-color: rgba(244, 67, 54, 0.42);
+    color: #ffb4ae;
+}
+
+.pq-pillBtn-danger:hover:not(:disabled) {
+    background: rgba(244, 67, 54, 0.28);
+    border-color: rgba(244, 67, 54, 0.65);
+}
+
+.pq-iconBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pq-iconBtn:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.pq-iconBtn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+.pq-bulkBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 1.15rem;
+    background: rgba(180, 165, 248, 0.08);
+    border-bottom: 1px solid rgba(180, 165, 248, 0.2);
+    flex-shrink: 0;
+}
+
+.pq-bulkGroup {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pq-searchBar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.15rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+
+.pq-searchInput {
+    flex: 1;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 0.55rem 0.8rem;
+    color: #fff;
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.pq-searchInput:focus {
+    border-color: var(--nb-primary, #b4a5f8);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.pq-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.65rem 0.75rem 1.25rem;
+}
+
+.pq-sectionLabel {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.5);
+    padding: 0.35rem 0.45rem 0.55rem;
+}
+
+.pq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.pq-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.55rem;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.03);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    cursor: pointer;
+}
+
+.pq-item:hover {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.pq-item.is-current {
+    background: rgba(180, 165, 248, 0.14);
+    border-color: rgba(180, 165, 248, 0.38);
+}
+
+.pq-item.is-selected {
+    background: rgba(180, 165, 248, 0.1);
+    border-color: rgba(180, 165, 248, 0.3);
+}
+
+.pq-item.is-dragging {
+    opacity: 0.45;
+}
+
+.pq-item.is-dragOver {
+    border-top: 2px solid var(--nb-primary, #b4a5f8);
+}
+
+.pq-checkbox {
+    width: 1.05rem;
+    height: 1.05rem;
+    accent-color: var(--nb-primary, #b4a5f8);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.pq-dragHandle {
+    color: rgba(255, 255, 255, 0.38);
+    cursor: grab;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.pq-dragHandle:active {
+    cursor: grabbing;
+}
+
+.pq-thumb {
+    width: 56px;
+    height: 36px;
+    border-radius: 7px;
+    object-fit: cover;
+    background: rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.42);
+    overflow: hidden;
+}
+
+.pq-thumb.is-square {
+    width: 40px;
+    height: 40px;
+}
+
+.pq-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.pq-meta {
+    flex: 1;
+    min-width: 0;
+}
+
+.pq-itemTitle {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #f6f6fa;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pq-item.is-current .pq-itemTitle {
+    color: var(--nb-primary, #b4a5f8);
+}
+
+.pq-itemSub {
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.6);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 0.1rem;
+}
+
+.pq-itemActions {
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    flex-shrink: 0;
+}
+
+.pq-empty {
+    text-align: center;
+    padding: 2.5rem 1.25rem;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.9rem;
+}

@@ -1,4 +1,5 @@
 import ArrowBack from '@mui/icons-material/ArrowBack';
+import Home from '@mui/icons-material/Home';
 import MenuIcon from '@mui/icons-material/Menu';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
@@ -18,6 +19,7 @@ interface AppToolbarProps {
     isDrawerOpen: boolean
     onDrawerButtonClick?: (event: React.MouseEvent<HTMLElement>) => void
     isBackButtonAvailable?: boolean
+    isHomeButtonAvailable?: boolean
     isUserMenuAvailable?: boolean
     className?: string
 }
@@ -29,6 +31,13 @@ const onBackButtonClick = () => {
         });
 };
 
+const onHomeButtonClick = () => {
+    appRouter.goHome()
+        .catch(err => {
+            console.error('[AppToolbar] error calling appRouter.goHome', err);
+        });
+};
+
 const AppToolbar: FC<PropsWithChildren<AppToolbarProps>> = ({
     buttons,
     children,
@@ -36,6 +45,7 @@ const AppToolbar: FC<PropsWithChildren<AppToolbarProps>> = ({
     isDrawerOpen,
     onDrawerButtonClick = () => { /* no-op */ },
     isBackButtonAvailable = false,
+    isHomeButtonAvailable = false,
     isUserMenuAvailable = true,
     className
 }) => {
@@ -79,14 +89,27 @@ const AppToolbar: FC<PropsWithChildren<AppToolbarProps>> = ({
                 </Tooltip>
             )}
 
+            {isUserLoggedIn && isBackButtonAvailable && isHomeButtonAvailable && (
+                <Tooltip title={globalize.translate('Home')}>
+                    <IconButton
+                        size='large'
+                        color='inherit'
+                        aria-label={globalize.translate('Home')}
+                        onClick={onHomeButtonClick}
+                    >
+                        <Home />
+                    </IconButton>
+                </Tooltip>
+            )}
+
             {children}
 
-            <Box sx={{ display: 'flex', flexGrow: 1, justifyContent: 'flex-end' }}>
+            <Box sx={{ display: 'flex', flexGrow: 1, justifyContent: 'flex-end', alignItems: 'center', gap: 0.5 }}>
                 {buttons}
             </Box>
 
             {isUserLoggedIn && isUserMenuAvailable && (
-                <Box sx={{ flexGrow: 0 }}>
+                <Box sx={{ flexGrow: 0, ml: 1 }}>
                     <UserMenuButton />
                 </Box>
             )}

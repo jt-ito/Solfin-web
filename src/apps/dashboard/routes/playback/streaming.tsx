@@ -1,5 +1,7 @@
 import React from 'react';
 import Page from 'components/Page';
+import { DashboardHeader, DashboardSection } from 'apps/dashboard/components/DashboardCard';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import Alert from '@mui/material/Alert';
@@ -90,45 +92,38 @@ export const Component = () => {
             title={globalize.translate('TabStreaming')}
             className='mainAnimatedPage type-interior'
         >
-            <Box className='content-primary'>
+            <Box className='content-primary' sx={{ maxWidth: 1040, width: '100%', mx: 'auto' }}>
                 <Form method='POST'>
                     {isConfigurationError ? (
                         <Alert severity='error'>{globalize.translate('StreamingLoadError')}</Alert>
                     ) : (
-                        <Stack spacing={3}>
-                            <Typography variant='h1'>
-                                {globalize.translate('TabStreaming')}
-                            </Typography>
-                            <Typography color='text.secondary'>
-                                {globalize.translate('DashboardHelpStreaming')}
-                            </Typography>
-
-                            {!isSubmitting && actionData?.isSaved && (
-                                <Alert severity='success'>
-                                    {globalize.translate('SettingsSaved')}
-                                </Alert>
-                            )}
-
-                            <TextField
-                                type='number'
-                                inputMode='decimal'
-                                name='StreamingBitrateLimit'
-                                label={globalize.translate('LabelRemoteClientBitrateLimit')}
-                                helperText={globalize.translate('LabelRemoteClientBitrateLimitHelp')}
-                                defaultValue={defaultConfiguration.RemoteClientBitrateLimit ? defaultConfiguration.RemoteClientBitrateLimit / 1e6 : ''}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 0,
-                                        step: 0.25,
-                                        max: 2147.25
-                                    }
-                                }}
+                        <Stack spacing={2.5}>
+                            <DashboardHeader
+                                title={globalize.translate('TabStreaming')}
+                                subtitle={globalize.translate('DashboardHelpStreaming')}
                             />
+
+                            <SavedToast saved={actionData?.isSaved} isSubmitting={isSubmitting} />
+
+                            <DashboardSection>
+                                <TextField
+                                    type='number'
+                                    inputMode='decimal'
+                                    name='StreamingBitrateLimit'
+                                    label={globalize.translate('LabelRemoteClientBitrateLimit')}
+                                    helperText={globalize.translate('LabelRemoteClientBitrateLimitHelp')}
+                                    defaultValue={defaultConfiguration.RemoteClientBitrateLimit ? defaultConfiguration.RemoteClientBitrateLimit / 1e6 : ''}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 0,
+                                            step: 0.25,
+                                            max: 2147.25
+                                        }
+                                    }}
+                                />
+                            </DashboardSection>
                             {adaptive && (
-                                <>
-                                    <Typography variant='h2'>
-                                        {globalize.translate('HeaderAdaptiveBitrate')}
-                                    </Typography>
+                                <DashboardSection title={globalize.translate('HeaderAdaptiveBitrate')}>
                                     <Typography color='text.secondary'>
                                         {globalize.translate('AdaptiveBitrateHelp')}
                                     </Typography>
@@ -144,7 +139,7 @@ export const Component = () => {
                                             {number(`${key}MinMbps`, globalize.translate('LabelAdaptiveMin', globalize.translate(label)), 1000)}
                                         </Stack>
                                     ))}
-                                </>
+                                </DashboardSection>
                             )}
 
                             <Button

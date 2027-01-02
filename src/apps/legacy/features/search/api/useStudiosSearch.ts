@@ -2,7 +2,7 @@ import { Api } from '@jellyfin/sdk';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
 import { StudioApiGetStudiosRequest } from '@jellyfin/sdk/lib/generated-client/api/studio-api';
 import { getStudioApi } from '@jellyfin/sdk/lib/utils/api/studio-api';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AxiosRequestConfig } from 'axios';
 import { useApi } from 'hooks/useApi';
 import { QUERY_OPTIONS } from '../constants/queryOptions';
@@ -46,6 +46,8 @@ export const useStudiosSearch = (
             },
             { signal }
         ),
-        enabled: !!api && !!userId && isStudiosEnabled
+        enabled: !!api && !!userId && isStudiosEnabled,
+        placeholderData: keepPreviousData,
+        staleTime: 60_000
     });
 };

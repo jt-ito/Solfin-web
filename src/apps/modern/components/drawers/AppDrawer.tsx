@@ -31,7 +31,7 @@ const AppDrawer: FC<ResponsiveDrawerProps> = ({
         onClose={onClose}
         onOpen={onOpen}
     >
-        <MainDrawerContent />
+        <MainDrawerContent onClose={onClose} />
     </ResponsiveDrawer>
 );
 

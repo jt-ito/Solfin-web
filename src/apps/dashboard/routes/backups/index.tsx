@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { useBackups } from 'apps/dashboard/features/backups/api/useBackups';
 import Page from 'components/Page';
+import { DashboardHeader, DashboardSection } from 'apps/dashboard/components/DashboardCard';
 import globalize from 'lib/globalize';
 import React, { useCallback, useEffect, useState } from 'react';
 import Loading from 'components/loading/LoadingComponent';
@@ -189,28 +190,32 @@ export const Component = () => {
                 onClose={onRestoreDialogClose}
                 onConfirm={onRestoreConfirm}
             />
-            <Box className='content-primary'>
+            <Box className='content-primary' sx={{ maxWidth: 1040, width: '100%', mx: 'auto' }}>
                 {isError ? (
                     <Alert severity='error'>{globalize.translate('BackupsPageLoadError')}</Alert>
                 ) : (
-                    <Stack spacing={3}>
-                        <Typography variant='h1'>
-                            {globalize.translate('HeaderBackups')}
-                        </Typography>
-                        <Typography>
-                            {globalize.translate('HeaderBackupsHelp')}
-                        </Typography>
+                    <Stack spacing={2.5}>
+                        <DashboardHeader
+                            title={globalize.translate('HeaderBackups')}
+                            subtitle={globalize.translate('HeaderBackupsHelp')}
+                            action={(
+                                <Button
+                                    variant='contained'
+                                    startIcon={<AddIcon />}
+                                    onClick={onCreateClick}
+                                    sx={{ flexShrink: 0, fontWeight: 700 }}
+                                >
+                                    {globalize.translate('ButtonCreateBackup')}
+                                </Button>
+                            )}
+                        />
 
-                        <Button
-                            sx={{ alignSelf: 'flex-start' }}
-                            startIcon={<AddIcon />}
-                            onClick={onCreateClick}
-                        >
-                            {globalize.translate('ButtonCreateBackup')}
-                        </Button>
-
-                        <Box className='readOnlyContent'>
-                            {backups.length > 0 && (
+                        {backups.length === 0 ? (
+                            <DashboardSection>
+                                <Typography color='text.secondary'>{globalize.translate('MessageNoBackups')}</Typography>
+                            </DashboardSection>
+                        ) : (
+                            <DashboardSection>
                                 <List sx={{ bgcolor: 'background.paper' }}>
                                     {backups.map(backup => {
                                         return <Backup
@@ -220,8 +225,8 @@ export const Component = () => {
                                         />;
                                     })}
                                 </List>
-                            )}
-                        </Box>
+                            </DashboardSection>
+                        )}
                     </Stack>
                 )}
             </Box>

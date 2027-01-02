@@ -5,6 +5,8 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import Page from 'components/Page';
+import { DashboardHeader, DashboardSection } from 'apps/dashboard/components/DashboardCard';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 import { QUERY_KEY, useNamedConfiguration } from 'hooks/useNamedConfiguration';
 import globalize from 'lib/globalize';
 import { ActionFunctionArgs, Form, useActionData, useNavigation, useSubmit } from 'react-router-dom';
@@ -189,219 +191,219 @@ export const Component = () => {
             title={globalize.translate('HeaderDVR')}
             className='mainAnimatedPage type-interior'
         >
-            <Box className='content-primary'>
+            <Box className='content-primary' sx={{ maxWidth: 1040, width: '100%', mx: 'auto' }}>
                 {isError ? (
                     <Alert severity='error'>{globalize.translate('LiveTVPageLoadError')}</Alert>
                 ) : (
                     <Form method='POST' onSubmit={onSubmit}>
-                        <Stack spacing={3}>
-                            <Typography variant='h1'>{globalize.translate('HeaderDVR')}</Typography>
-                            <Typography color='text.secondary'>
-                                {globalize.translate('DashboardHelpDvr')}
-                            </Typography>
-
-                            {(!isSubmitting && actionData?.isSaved) && (
-                                <Alert severity='success'>
-                                    {globalize.translate('SettingsSaved')}
-                                </Alert>
-                            )}
-
-                            <TextField
-                                select
-                                name='GuideDays'
-                                label={globalize.translate('LabelNumberOfGuideDays')}
-                                helperText={globalize.translate('LabelNumberOfGuideDaysHelp')}
-                                value={config.GuideDays || ''}
-                                onChange={onChange}
-                                slotProps={{
-                                    select: {
-                                        displayEmpty: true
-                                    },
-
-                                    inputLabel: {
-                                        shrink: true
-                                    }
-                                }}
-                            >
-                                <MenuItem value=''>{globalize.translate('Auto')}</MenuItem>
-                                <MenuItem value='1'>1</MenuItem>
-                                <MenuItem value='2'>2</MenuItem>
-                                <MenuItem value='3'>3</MenuItem>
-                                <MenuItem value='4'>4</MenuItem>
-                                <MenuItem value='5'>5</MenuItem>
-                                <MenuItem value='6'>6</MenuItem>
-                                <MenuItem value='7'>7</MenuItem>
-                                <MenuItem value='8'>8</MenuItem>
-                                <MenuItem value='9'>9</MenuItem>
-                                <MenuItem value='10'>10</MenuItem>
-                                <MenuItem value='11'>11</MenuItem>
-                                <MenuItem value='12'>12</MenuItem>
-                                <MenuItem value='13'>13</MenuItem>
-                                <MenuItem value='14'>14</MenuItem>
-                            </TextField>
-
-                            <TextField
-                                name='RecordingPath'
-                                label={globalize.translate('LabelRecordingPath')}
-                                helperText={globalize.translate('LabelRecordingPathHelp')}
-                                value={config.RecordingPath}
-                                onChange={onChange}
-                                slotProps={{
-                                    input: {
-                                        endAdornment: (
-                                            <InputAdornment position='end'>
-                                                <IconButton edge='end' onClick={showRecordingPathPicker}>
-                                                    <SearchIcon />
-                                                </IconButton>
-                                            </InputAdornment>
-                                        )
-                                    },
-
-                                    inputLabel: {
-                                        shrink: !!config.RecordingPath
-                                    }
-                                }}
+                        <Stack spacing={2.5}>
+                            <DashboardHeader
+                                title={globalize.translate('HeaderDVR')}
+                                subtitle={globalize.translate('DashboardHelpDvr')}
                             />
 
-                            <TextField
-                                name='MovieRecordingPath'
-                                label={globalize.translate('LabelMovieRecordingPath')}
-                                value={config.MovieRecordingPath}
-                                onChange={onChange}
-                                slotProps={{
-                                    input: {
-                                        endAdornment: (
-                                            <InputAdornment position='end'>
-                                                <IconButton edge='end' onClick={showMovieRecordingPathPicker}>
-                                                    <SearchIcon />
-                                                </IconButton>
-                                            </InputAdornment>
-                                        )
-                                    },
+                            <SavedToast saved={actionData?.isSaved} isSubmitting={isSubmitting} />
 
-                                    inputLabel: {
-                                        shrink: !!config.MovieRecordingPath
-                                    }
-                                }}
-                            />
+                            <DashboardSection>
 
-                            <TextField
-                                name='SeriesRecordingPath'
-                                label={globalize.translate('LabelSeriesRecordingPath')}
-                                value={config.SeriesRecordingPath}
-                                onChange={onChange}
-                                slotProps={{
-                                    input: {
-                                        endAdornment: (
-                                            <InputAdornment position='end'>
-                                                <IconButton edge='end' onClick={showSeriesRecordingPathPicker}>
-                                                    <SearchIcon />
-                                                </IconButton>
-                                            </InputAdornment>
-                                        )
-                                    },
+                                <TextField
+                                    select
+                                    name='GuideDays'
+                                    label={globalize.translate('LabelNumberOfGuideDays')}
+                                    helperText={globalize.translate('LabelNumberOfGuideDaysHelp')}
+                                    value={config.GuideDays || ''}
+                                    onChange={onChange}
+                                    slotProps={{
+                                        select: {
+                                            displayEmpty: true
+                                        },
 
-                                    inputLabel: {
-                                        shrink: !!config.SeriesRecordingPath
-                                    }
-                                }}
-                            />
+                                        inputLabel: {
+                                            shrink: true
+                                        }
+                                    }}
+                                >
+                                    <MenuItem value=''>{globalize.translate('Auto')}</MenuItem>
+                                    <MenuItem value='1'>1</MenuItem>
+                                    <MenuItem value='2'>2</MenuItem>
+                                    <MenuItem value='3'>3</MenuItem>
+                                    <MenuItem value='4'>4</MenuItem>
+                                    <MenuItem value='5'>5</MenuItem>
+                                    <MenuItem value='6'>6</MenuItem>
+                                    <MenuItem value='7'>7</MenuItem>
+                                    <MenuItem value='8'>8</MenuItem>
+                                    <MenuItem value='9'>9</MenuItem>
+                                    <MenuItem value='10'>10</MenuItem>
+                                    <MenuItem value='11'>11</MenuItem>
+                                    <MenuItem value='12'>12</MenuItem>
+                                    <MenuItem value='13'>13</MenuItem>
+                                    <MenuItem value='14'>14</MenuItem>
+                                </TextField>
 
-                            <Typography variant='h2'>{globalize.translate('HeaderDefaultRecordingSettings')}</Typography>
+                                <TextField
+                                    name='RecordingPath'
+                                    label={globalize.translate('LabelRecordingPath')}
+                                    helperText={globalize.translate('LabelRecordingPathHelp')}
+                                    value={config.RecordingPath}
+                                    onChange={onChange}
+                                    slotProps={{
+                                        input: {
+                                            endAdornment: (
+                                                <InputAdornment position='end'>
+                                                    <IconButton edge='end' onClick={showRecordingPathPicker}>
+                                                        <SearchIcon />
+                                                    </IconButton>
+                                                </InputAdornment>
+                                            )
+                                        },
 
-                            <TextField
-                                name='PrePaddingMinutes'
-                                label={globalize.translate('LabelStartWhenPossible')}
-                                value={prePaddingMinutes}
-                                onChange={onPrePaddingMinutesChange}
-                                slotProps={{
-                                    input: {
-                                        endAdornment: (
-                                            <InputAdornment position='end'>
-                                                <Typography variant='body1' color='text.secondary'>{globalize.translate('MinutesBefore')}</Typography>
-                                            </InputAdornment>
-                                        )
-                                    }
-                                }}
-                            />
-
-                            <TextField
-                                name='PostPaddingMinutes'
-                                label={globalize.translate('LabelStopWhenPossible')}
-                                value={postPaddingMinutes}
-                                onChange={onPostPaddingMinutesChange}
-                                slotProps={{
-                                    input: {
-                                        endAdornment: (
-                                            <InputAdornment position='end'>
-                                                <Typography variant='body1' color='text.secondary'>{globalize.translate('MinutesAfter')}</Typography>
-                                            </InputAdornment>
-                                        )
-                                    }
-                                }}
-                            />
-
-                            <Typography variant='h2'>{globalize.translate('HeaderRecordingPostProcessing')}</Typography>
-
-                            <TextField
-                                name='RecordingPostProcessor'
-                                label={globalize.translate('LabelPostProcessor')}
-                                value={config.RecordingPostProcessor}
-                                onChange={onChange}
-                                slotProps={{
-                                    input: {
-                                        endAdornment: (
-                                            <InputAdornment position='end'>
-                                                <IconButton edge='end' onClick={showPostProcessorPicker}>
-                                                    <SearchIcon />
-                                                </IconButton>
-                                            </InputAdornment>
-                                        )
-                                    },
-
-                                    inputLabel: {
-                                        shrink: !!config.RecordingPostProcessor
-                                    }
-                                }}
-                            />
-
-                            <TextField
-                                name='RecordingPostProcessorArguments'
-                                label={globalize.translate('LabelPostProcessorArguments')}
-                                helperText={globalize.translate('LabelPostProcessorArgumentsHelp')}
-                                value={config.RecordingPostProcessorArguments}
-                                onChange={onChange}
-                            />
-
-                            <Typography variant='h2'>{globalize.translate('HeaderRecordingMetadataSaving')}</Typography>
-
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name='SaveRecordingNFO'
-                                            checked={config.SaveRecordingNFO}
-                                            onChange={onCheckboxChange}
-                                        />
-                                    }
-                                    label={globalize.translate('SaveRecordingNFO')}
+                                        inputLabel: {
+                                            shrink: !!config.RecordingPath
+                                        }
+                                    }}
                                 />
-                                <FormHelperText>{globalize.translate('SaveRecordingNFOHelp')}</FormHelperText>
-                            </FormControl>
 
-                            <FormControl>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            name='SaveRecordingImages'
-                                            checked={config.SaveRecordingImages}
-                                            onChange={onCheckboxChange}
-                                        />
-                                    }
-                                    label={globalize.translate('SaveRecordingImages')}
+                                <TextField
+                                    name='MovieRecordingPath'
+                                    label={globalize.translate('LabelMovieRecordingPath')}
+                                    value={config.MovieRecordingPath}
+                                    onChange={onChange}
+                                    slotProps={{
+                                        input: {
+                                            endAdornment: (
+                                                <InputAdornment position='end'>
+                                                    <IconButton edge='end' onClick={showMovieRecordingPathPicker}>
+                                                        <SearchIcon />
+                                                    </IconButton>
+                                                </InputAdornment>
+                                            )
+                                        },
+
+                                        inputLabel: {
+                                            shrink: !!config.MovieRecordingPath
+                                        }
+                                    }}
                                 />
-                                <FormHelperText>{globalize.translate('SaveRecordingImagesHelp')}</FormHelperText>
-                            </FormControl>
+
+                                <TextField
+                                    name='SeriesRecordingPath'
+                                    label={globalize.translate('LabelSeriesRecordingPath')}
+                                    value={config.SeriesRecordingPath}
+                                    onChange={onChange}
+                                    slotProps={{
+                                        input: {
+                                            endAdornment: (
+                                                <InputAdornment position='end'>
+                                                    <IconButton edge='end' onClick={showSeriesRecordingPathPicker}>
+                                                        <SearchIcon />
+                                                    </IconButton>
+                                                </InputAdornment>
+                                            )
+                                        },
+
+                                        inputLabel: {
+                                            shrink: !!config.SeriesRecordingPath
+                                        }
+                                    }}
+                                />
+
+                                <Typography variant='h2'>{globalize.translate('HeaderDefaultRecordingSettings')}</Typography>
+
+                                <TextField
+                                    name='PrePaddingMinutes'
+                                    label={globalize.translate('LabelStartWhenPossible')}
+                                    value={prePaddingMinutes}
+                                    onChange={onPrePaddingMinutesChange}
+                                    slotProps={{
+                                        input: {
+                                            endAdornment: (
+                                                <InputAdornment position='end'>
+                                                    <Typography variant='body1' color='text.secondary'>{globalize.translate('MinutesBefore')}</Typography>
+                                                </InputAdornment>
+                                            )
+                                        }
+                                    }}
+                                />
+
+                                <TextField
+                                    name='PostPaddingMinutes'
+                                    label={globalize.translate('LabelStopWhenPossible')}
+                                    value={postPaddingMinutes}
+                                    onChange={onPostPaddingMinutesChange}
+                                    slotProps={{
+                                        input: {
+                                            endAdornment: (
+                                                <InputAdornment position='end'>
+                                                    <Typography variant='body1' color='text.secondary'>{globalize.translate('MinutesAfter')}</Typography>
+                                                </InputAdornment>
+                                            )
+                                        }
+                                    }}
+                                />
+
+                                <Typography variant='h2'>{globalize.translate('HeaderRecordingPostProcessing')}</Typography>
+
+                                <TextField
+                                    name='RecordingPostProcessor'
+                                    label={globalize.translate('LabelPostProcessor')}
+                                    value={config.RecordingPostProcessor}
+                                    onChange={onChange}
+                                    slotProps={{
+                                        input: {
+                                            endAdornment: (
+                                                <InputAdornment position='end'>
+                                                    <IconButton edge='end' onClick={showPostProcessorPicker}>
+                                                        <SearchIcon />
+                                                    </IconButton>
+                                                </InputAdornment>
+                                            )
+                                        },
+
+                                        inputLabel: {
+                                            shrink: !!config.RecordingPostProcessor
+                                        }
+                                    }}
+                                />
+
+                                <TextField
+                                    name='RecordingPostProcessorArguments'
+                                    label={globalize.translate('LabelPostProcessorArguments')}
+                                    helperText={globalize.translate('LabelPostProcessorArgumentsHelp')}
+                                    value={config.RecordingPostProcessorArguments}
+                                    onChange={onChange}
+                                />
+
+                                <Typography variant='h2'>{globalize.translate('HeaderRecordingMetadataSaving')}</Typography>
+
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name='SaveRecordingNFO'
+                                                checked={config.SaveRecordingNFO}
+                                                onChange={onCheckboxChange}
+                                            />
+                                        }
+                                        label={globalize.translate('SaveRecordingNFO')}
+                                    />
+                                    <FormHelperText>{globalize.translate('SaveRecordingNFOHelp')}</FormHelperText>
+                                </FormControl>
+
+                                <FormControl>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                name='SaveRecordingImages'
+                                                checked={config.SaveRecordingImages}
+                                                onChange={onCheckboxChange}
+                                            />
+                                        }
+                                        label={globalize.translate('SaveRecordingImages')}
+                                    />
+                                    <FormHelperText>{globalize.translate('SaveRecordingImagesHelp')}</FormHelperText>
+                                </FormControl>
+
+                            </DashboardSection>
 
                             <Button type='submit' size='large'>
                                 {globalize.translate('Save')}

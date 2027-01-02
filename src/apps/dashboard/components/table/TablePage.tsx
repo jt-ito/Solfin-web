@@ -17,16 +17,83 @@ interface TablePageProps<T extends MRT_RowData> extends PageProps {
 }
 
 export const DEFAULT_TABLE_OPTIONS: Partial<MRT_TableOptions<MRT_RowData>> = {
-    // Enable custom features
+    // Clean full-width semantic table layout matching the preview
     enableColumnPinning: true,
-    enableColumnResizing: true,
+    enableColumnResizing: false,
+    enableColumnActions: false,
+    layoutMode: 'semantic',
 
     // Sticky header/footer
     enableStickyFooter: true,
     enableStickyHeader: true,
+    muiTableProps: {
+        sx: {
+            width: '100%',
+            backgroundColor: '#14131c !important'
+        }
+    },
     muiTableContainerProps: {
         sx: {
-            maxHeight: 'calc(100% - 7rem)' // 2 x 3.5rem for header and footer
+            maxHeight: 'calc(100vh - 18rem)'
+        }
+    },
+    muiTablePaperProps: {
+        elevation: 0,
+        sx: {
+            borderRadius: '18px !important',
+            backgroundColor: '#14131c !important',
+            backgroundImage: 'none',
+            border: '1px solid rgba(180, 165, 248, 0.12) !important',
+            boxShadow: '0 14px 36px rgba(0, 0, 0, 0.45)',
+            overflow: 'hidden'
+        }
+    },
+    muiTopToolbarProps: {
+        sx: {
+            backgroundColor: '#111018 !important',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            px: 2,
+            py: 1.25
+        }
+    },
+    muiBottomToolbarProps: {
+        sx: {
+            backgroundColor: '#111018 !important',
+            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+            px: 2,
+            py: 0.75
+        }
+    },
+    muiTableHeadCellProps: {
+        sx: {
+            backgroundColor: '#1a1824 !important',
+            color: 'rgba(255, 255, 255, 0.76) !important',
+            fontWeight: 700,
+            fontSize: '0.76rem',
+            textTransform: 'uppercase',
+            letterSpacing: '0.05em',
+            py: 1.5,
+            px: 2,
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08) !important'
+        }
+    },
+    muiTableBodyRowProps: {
+        sx: {
+            backgroundColor: '#14131c !important',
+            transition: 'background-color 0.14s ease',
+            '&:hover td': {
+                backgroundColor: 'rgba(180, 165, 248, 0.11) !important'
+            }
+        }
+    },
+    muiTableBodyCellProps: {
+        sx: {
+            backgroundColor: 'transparent !important',
+            color: '#f4f4f7',
+            fontSize: '0.88rem',
+            py: 1.5,
+            px: 2,
+            borderBottom: '1px solid rgba(255, 255, 255, 0.06) !important'
         }
     }
 };
@@ -50,28 +117,36 @@ const TablePage = <T extends MRT_RowData>({
                 sx={{
                     display: 'flex',
                     flexDirection: 'column',
-                    height: '100%'
+                    maxWidth: 1360,
+                    width: '100%',
+                    mx: 'auto'
                 }}
             >
                 {isError ? (
                     <Alert severity='error'>{errorMessage}</Alert>
                 ) : (
                     <>
-                        <Stack
-                            spacing={2}
+                        <Box
                             sx={{
-                                marginBottom: 1
+                                p: { xs: 2, sm: 2.5 },
+                                mb: 2,
+                                mt: 1,
+                                borderRadius: '18px',
+                                background: 'linear-gradient(135deg, rgba(180, 165, 248, 0.1) 0%, rgba(19, 19, 26, 0.92) 60%)',
+                                border: '1px solid rgba(255, 255, 255, 0.09)'
                             }}
                         >
-                            <Typography variant='h1'>
-                                {title}
-                            </Typography>
-                            {subtitle && (
-                                <Typography>
-                                    {subtitle}
+                            <Stack spacing={0.75}>
+                                <Typography variant='h1' sx={{ fontSize: { xs: '1.5rem', sm: '1.8rem' }, fontWeight: 700, m: 0 }}>
+                                    {title}
                                 </Typography>
-                            )}
-                        </Stack>
+                                {subtitle && (
+                                    <Typography color='text.secondary' sx={{ fontSize: '0.92rem' }}>
+                                        {subtitle}
+                                    </Typography>
+                                )}
+                            </Stack>
+                        </Box>
                         <MaterialReactTable table={table} />
                     </>
                 )}

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { SessionInfoDto } from '@jellyfin/sdk/lib/generated-client/models/session-info-dto';
 import Typography from '@mui/material/Typography';
 import Card from '@mui/material/Card';
@@ -14,6 +14,8 @@ import PlayArrow from '@mui/icons-material/PlayArrow';
 import Pause from '@mui/icons-material/Pause';
 import Stop from '@mui/icons-material/Stop';
 import Info from '@mui/icons-material/Info';
+import PersonOff from '@mui/icons-material/PersonOff';
+import Chip from '@mui/material/Chip';
 import LinearProgress from '@mui/material/LinearProgress';
 import CardActions from '@mui/material/CardActions';
 import IconButton from '@mui/material/IconButton';
@@ -25,12 +27,20 @@ import { useSendPlayStateCommand } from '../../sessions/api/usePlayPauseSession'
 import { PlaystateCommand } from '@jellyfin/sdk/lib/generated-client/models/playstate-command';
 import InputDialog from 'components/InputDialog';
 import { useSendMessage } from '../../sessions/api/useSendMessage';
+import toast from 'components/toast/toast';
+import { ServerConnections } from 'lib/jellyfin-apiclient';
+import {
+    DEFAULT_INACTIVE_THRESHOLD_MINUTES,
+    formatInactiveDuration,
+    getPausedMinutes
+} from 'scripts/inactiveKickUtils';
 
 type DeviceCardProps = {
     device: SessionInfoDto;
+    inactiveThresholdMinutes?: number;
 };
 
-const DeviceCard = ({ device }: DeviceCardProps) => {
+const DeviceCard = ({ device, inactiveThresholdMinutes = DEFAULT_INACTIVE_THRESHOLD_MINUTES }: DeviceCardProps) => {
     const [ playbackInfoTitle, setPlaybackInfoTitle ] = useState('');
     const [ playbackInfoDesc, setPlaybackInfoDesc ] = useState('');
     const [ isPlaybackInfoOpen, setIsPlaybackInfoOpen ] = useState(false);
@@ -132,9 +142,73 @@ const DeviceCard = ({ device }: DeviceCardProps) => {
 
     const canControl = device.ServerId && device.SupportsRemoteControl;
     const isPlayingMedia = !!device.NowPlayingItem;
+    const isPaused = !!device.PlayState?.IsPaused;
+    const [ nowMs, setNowMs ] = useState(() => Date.now());
+
+    useEffect(() => {
+        if (!isPlayingMedia || !isPaused) {
+            return undefined;
+        }
+
+        setNowMs(Date.now());
+        const intervalId = window.setInterval(() => {
+            setNowMs(Date.now());
+        }, 15000);
+
+        return () => window.clearInterval(intervalId);
+    }, [ isPlayingMedia, isPaused ]);
+
+    const pausedMinutes = useMemo(
+        () => getPausedMinutes(device.PlayState?.IsPaused, device.LastPausedDate, nowMs),
+        [ device.PlayState?.IsPaused, device.LastPausedDate, nowMs ]
+    );
+    const canKickInactive = Boolean(
+        canControl
+        && isPlayingMedia
+        && isPaused
+        && pausedMinutes !== null
+        && pausedMinutes >= inactiveThresholdMinutes
+    );
+
+    const onKickInactive = useCallback(async () => {
+        if (!device.Id || pausedMinutes === null) {
+            return;
+        }
+
+        const sessionId = device.Id;
+        const durationText = formatInactiveDuration(pausedMinutes);
+        const apiClient = (device.ServerId && ServerConnections.getApiClient(device.ServerId)) || ServerConnections.currentApiClient();
+
+        if (!apiClient) {
+            toast('Failed to kick inactive user');
+            return;
+        }
+
+        try {
+            await apiClient.ajax({
+                type: 'POST',
+                url: apiClient.getUrl(`Sessions/${encodeURIComponent(sessionId)}/KickInactive`),
+                data: JSON.stringify({ DurationText: durationText }),
+                contentType: 'application/json'
+            });
+            toast(`Kicked ${device.UserName || device.DeviceName || 'user'} (${durationText} inactive)`);
+        } catch (err) {
+            console.error('[DeviceCard] failed to kick inactive user', err);
+            toast('Failed to kick inactive user');
+        }
+    }, [ device.DeviceName, device.Id, device.ServerId, device.UserName, pausedMinutes ]);
 
     return (
-        <Card sx={{ width: { xs: '100%', sm: '360px' } }}>
+        <Card
+            elevation={0}
+            sx={{
+                width: { xs: '100%', sm: '360px' },
+                borderRadius: '16px !important',
+                backgroundColor: '#141418 !important',
+                backgroundImage: 'none',
+                border: '1px solid rgba(255, 255, 255, 0.08)'
+            }}
+        >
             <InputDialog
                 open={isMessageDialogOpen}
                 onClose={onMessageDialogClose}
@@ -240,8 +314,33 @@ const DeviceCard = ({ device }: DeviceCardProps) => {
                             <Comment />
                         </IconButton>
                     )}
+                    {canControl && isPlayingMedia && isPaused && (
+                        <IconButton
+                            onClick={onKickInactive}
+                            disabled={!canKickInactive}
+                            color={canKickInactive ? 'warning' : 'default'}
+                            title={
+                                pausedMinutes !== null ?
+                                    `Kick inactive user (paused ${pausedMinutes}m / threshold ${inactiveThresholdMinutes}m)` :
+                                    'Kick inactive user'
+                            }
+                            aria-label='Kick inactive user'
+                        >
+                            <PersonOff />
+                        </IconButton>
+                    )}
                 </Stack>
             </CardActions>
+            {isPlayingMedia && isPaused && pausedMinutes !== null && (
+                <Stack direction='row' justifyContent='center' sx={{ paddingBottom: device.UserName ? 1 : 2 }}>
+                    <Chip
+                        size='small'
+                        label={`Paused ${formatInactiveDuration(pausedMinutes)}`}
+                        color={canKickInactive ? 'warning' : 'default'}
+                        variant='outlined'
+                    />
+                </Stack>
+            )}
             {device.UserName && (
                 <Stack
                     direction='row'

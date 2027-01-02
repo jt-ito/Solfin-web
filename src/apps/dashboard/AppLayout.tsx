@@ -3,13 +3,14 @@ import { type Theme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import React, { FC, StrictMode, useCallback, useEffect, useState } from 'react';
+import React, { FC, StrictMode, useCallback, useLayoutEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import AppBody from 'components/AppBody';
 import OffsetAppBar from 'components/OffsetAppBar';
 import AppToolbar from 'components/toolbar/AppToolbar';
 import ServerButton from 'components/toolbar/ServerButton';
+import layoutManager from 'components/layoutManager';
 import { DRAWER_WIDTH } from 'components/ResponsiveDrawer';
 import { appRouter } from 'components/router/appRouter';
 import ThemeCss from 'components/ThemeCss';
@@ -30,6 +31,8 @@ export const Component: FC = () => {
     const { dateFnsLocale } = useLocale();
 
     const isMediumScreen = useMediaQuery((t: Theme) => t.breakpoints.up('md'));
+    const isBackButtonAvailable = appRouter.canGoBack();
+    const isHomeButtonAvailable = (!isMediumScreen || layoutManager.mobile) && isBackButtonAvailable && appRouter.stepsFromHome() > 1;
     const isMetadataManager = location.pathname.startsWith(`/${DASHBOARD_APP_PATHS.MetadataManager}`);
     const isDrawerAvailable = Boolean(user) && !isMetadataManager;
     const isDrawerOpen = isDrawerActive && isDrawerAvailable;
@@ -38,8 +41,8 @@ export const Component: FC = () => {
         setIsDrawerActive(!isDrawerActive);
     }, [ isDrawerActive, setIsDrawerActive ]);
 
-    // Update body class
-    useEffect(() => {
+    // Update body class synchronously before paint so the layout doesn't jump on open
+    useLayoutEffect(() => {
         document.body.classList.add('dashboardDocument');
 
         return () => {
@@ -71,7 +74,8 @@ export const Component: FC = () => {
                         }}
                     >
                         <AppToolbar
-                            isBackButtonAvailable={appRouter.canGoBack()}
+                            isBackButtonAvailable={isBackButtonAvailable}
+                            isHomeButtonAvailable={isHomeButtonAvailable}
                             isDrawerAvailable={!isMediumScreen && isDrawerAvailable}
                             isDrawerOpen={isDrawerOpen}
                             onDrawerButtonClick={onToggleDrawer}

@@ -6,10 +6,11 @@ import React, { type FC } from 'react';
 const SearchContainer = styled('div')(({ theme }) => ({
     display: 'flex',
     position: 'relative',
-    borderRadius: theme.shape.borderRadius,
-    backgroundColor: alpha(theme.palette.common.white, 0.15),
+    borderRadius: 999,
+    border: '1px solid rgba(255, 255, 255, 0.1)',
+    backgroundColor: alpha(theme.palette.common.white, 0.05),
     '&:hover': {
-        backgroundColor: alpha(theme.palette.common.white, 0.25)
+        backgroundColor: alpha(theme.palette.common.white, 0.07)
     },
     width: '100%',
     [theme.breakpoints.up('sm')]: {

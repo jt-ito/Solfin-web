@@ -1,5 +1,7 @@
 import React from 'react';
 import Page from 'components/Page';
+import { DashboardHeader, DashboardSection } from 'apps/dashboard/components/DashboardCard';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import Alert from '@mui/material/Alert';
@@ -7,7 +9,6 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import { type ActionFunctionArgs, Form, useActionData, useNavigation } from 'react-router-dom';
 import { ActionData } from 'types/actionData';
 import { QUERY_KEY, useConfiguration } from 'hooks/useConfiguration';
@@ -63,98 +64,94 @@ export const Component = () => {
             title={globalize.translate('ButtonResume')}
             className='mainAnimatedPage type-interior'
         >
-            <Box className='content-primary'>
+            <Box className='content-primary' sx={{ maxWidth: 1040, width: '100%', mx: 'auto' }}>
                 <Form method='POST'>
                     {isConfigurationError ? (
                         <Alert severity='error'>{globalize.translate('ResumeLoadError')}</Alert>
                     ) : (
-                        <Stack spacing={3}>
-                            <Typography variant='h1'>
-                                {globalize.translate('ButtonResume')}
-                            </Typography>
-                            <Typography color='text.secondary'>
-                                {globalize.translate('DashboardHelpResume')}
-                            </Typography>
-
-                            {!isSubmitting && actionData?.isSaved && (
-                                <Alert severity='success'>
-                                    {globalize.translate('SettingsSaved')}
-                                </Alert>
-                            )}
-
-                            <TextField
-                                label={globalize.translate('LabelMinResumePercentage')}
-                                name='MinResumePercentage'
-                                type='number'
-                                defaultValue={config.MinResumePct}
-                                helperText={globalize.translate('LabelMinResumePercentageHelp')}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 0,
-                                        max: 100,
-                                        required: true
-                                    }
-                                }}
+                        <Stack spacing={2.5}>
+                            <DashboardHeader
+                                title={globalize.translate('ButtonResume')}
+                                subtitle={globalize.translate('DashboardHelpResume')}
                             />
 
-                            <TextField
-                                label={globalize.translate('LabelMaxResumePercentage')}
-                                name='MaxResumePercentage'
-                                type='number'
-                                defaultValue={config.MaxResumePct}
-                                helperText={globalize.translate('LabelMaxResumePercentageHelp')}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 1,
-                                        max: 100,
-                                        required: true
-                                    }
-                                }}
-                            />
+                            <SavedToast saved={actionData?.isSaved} isSubmitting={isSubmitting} />
 
-                            <TextField
-                                label={globalize.translate('LabelMinAudiobookResume')}
-                                name='MinAudiobookResume'
-                                type='number'
-                                defaultValue={config.MinAudiobookResume}
-                                helperText={globalize.translate('LabelMinAudiobookResumeHelp')}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 0,
-                                        max: 100,
-                                        required: true
-                                    }
-                                }}
-                            />
+                            <DashboardSection>
+                                <TextField
+                                    label={globalize.translate('LabelMinResumePercentage')}
+                                    name='MinResumePercentage'
+                                    type='number'
+                                    defaultValue={config.MinResumePct}
+                                    helperText={globalize.translate('LabelMinResumePercentageHelp')}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 0,
+                                            max: 100,
+                                            required: true
+                                        }
+                                    }}
+                                />
 
-                            <TextField
-                                label={globalize.translate('LabelMaxAudiobookResume')}
-                                name='MaxAudiobookResume'
-                                type='number'
-                                defaultValue={config.MaxAudiobookResume}
-                                helperText={globalize.translate('LabelMaxAudiobookResumeHelp')}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 1,
-                                        max: 100,
-                                        required: true
-                                    }
-                                }}
-                            />
+                                <TextField
+                                    label={globalize.translate('LabelMaxResumePercentage')}
+                                    name='MaxResumePercentage'
+                                    type='number'
+                                    defaultValue={config.MaxResumePct}
+                                    helperText={globalize.translate('LabelMaxResumePercentageHelp')}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 1,
+                                            max: 100,
+                                            required: true
+                                        }
+                                    }}
+                                />
 
-                            <TextField
-                                label={globalize.translate('LabelMinResumeDuration')}
-                                name='MinResumeDuration'
-                                type='number'
-                                defaultValue={config.MinResumeDurationSeconds}
-                                helperText={globalize.translate('LabelMinResumeDurationHelp')}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 0,
-                                        required: true
-                                    }
-                                }}
-                            />
+                                <TextField
+                                    label={globalize.translate('LabelMinAudiobookResume')}
+                                    name='MinAudiobookResume'
+                                    type='number'
+                                    defaultValue={config.MinAudiobookResume}
+                                    helperText={globalize.translate('LabelMinAudiobookResumeHelp')}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 0,
+                                            max: 100,
+                                            required: true
+                                        }
+                                    }}
+                                />
+
+                                <TextField
+                                    label={globalize.translate('LabelMaxAudiobookResume')}
+                                    name='MaxAudiobookResume'
+                                    type='number'
+                                    defaultValue={config.MaxAudiobookResume}
+                                    helperText={globalize.translate('LabelMaxAudiobookResumeHelp')}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 1,
+                                            max: 100,
+                                            required: true
+                                        }
+                                    }}
+                                />
+
+                                <TextField
+                                    label={globalize.translate('LabelMinResumeDuration')}
+                                    name='MinResumeDuration'
+                                    type='number'
+                                    defaultValue={config.MinResumeDurationSeconds}
+                                    helperText={globalize.translate('LabelMinResumeDurationHelp')}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 0,
+                                            required: true
+                                        }
+                                    }}
+                                />
+                            </DashboardSection>
 
                             <Button
                                 type='submit'

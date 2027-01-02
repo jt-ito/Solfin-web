@@ -216,6 +216,11 @@ div[data-role=controlgroup] a.ui-btn-active {
 }
 
 .localUsers {
+    // Wide enough that the name and "last seen" do not break into one word a line.
+    .card {
+        min-width: 17em;
+    }
+
     .cardText-secondary {
         white-space: pre-wrap;
         min-height: 3em;

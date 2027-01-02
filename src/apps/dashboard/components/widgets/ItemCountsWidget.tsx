@@ -59,13 +59,7 @@ const ItemCountsWidget = () => {
     } = useItemCounts();
 
     const cards: MetricCardProps[] = useMemo(() => {
-        return CARD_DEFINITIONS
-            .filter(def => (
-                // Include all cards while the request is pending
-                isPending
-                // Check if the metrics are present in counts
-                || def.metrics.some(({ key }) => counts?.[key])
-            ))
+        return (isPending ? CARD_DEFINITIONS.slice(0, 2) : CARD_DEFINITIONS.filter(def => def.metrics.some(({ key }) => counts?.[key])))
             .map(({ Icon, metrics }) => ({
                 Icon,
                 metrics: metrics.map(({ i18n, key }) => ({

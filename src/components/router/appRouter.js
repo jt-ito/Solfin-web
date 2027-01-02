@@ -12,6 +12,8 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { queryClient } from 'utils/query/queryClient';
 import { history } from 'RootAppRouter';
 
+import { HomeNavigationTracker } from './homeNavigation';
+
 /** Pages of "no return" (when "Go back" should behave differently, probably quitting the application). */
 const START_PAGE_PATHS = ['/home', '/login', '/selectserver'];
 
@@ -40,6 +42,7 @@ class AppRouter {
         document.addEventListener('viewshow', () => this.onViewShow());
 
         this.lastPath = history.location.pathname + history.location.search;
+        this.homeNavigation = new HomeNavigationTracker(history.location);
         this.listen();
 
         // TODO: Can this baseRoute logic be simplified?
@@ -104,7 +107,9 @@ class AppRouter {
     }
 
     listen() {
-        history.listen(({ location }) => {
+        history.listen(({ action, location }) => {
+            this.homeNavigation.record(location, action);
+
             const normalizedPath = location.pathname.replace(/^!/, '');
             const fullPath = normalizedPath + location.search;
 
@@ -115,6 +120,11 @@ class AppRouter {
 
             this.lastPath = fullPath;
         });
+    }
+
+    stepsFromHome() {
+        this.homeNavigation.record(history.location, history.action);
+        return this.homeNavigation.stepsFromHome();
     }
 
     baseUrl() {

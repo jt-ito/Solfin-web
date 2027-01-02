@@ -48,7 +48,15 @@ const show = (item: BaseItemDto) => {
         img.className = 'pauseScreenPoster';
         img.alt = '';
         img.src = client.getScaledImageUrl(posterId, { type: 'Primary', maxHeight: 400 });
-        img.addEventListener('error', () => img.remove(), { once: true });
+        let triedFallback = false;
+        img.addEventListener('error', () => {
+            if (!triedFallback && item.Id && item.Id !== posterId) {
+                triedFallback = true;
+                img.src = client.getScaledImageUrl(item.Id, { type: 'Primary', maxHeight: 400 });
+                return;
+            }
+            img.remove();
+        });
         overlay.append(img);
     }
 

@@ -72,19 +72,60 @@ export const attachSmartPlayback = (view: HTMLElement, getPlayer: () => PlayerLi
         if (suppressClick) setTimeout(() => (suppressClick = false), 300);
     };
 
+    let pipExitTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const syncAutoPipAttribute = () => {
+        const video = document.querySelector('video') as (HTMLVideoElement & { autoPictureInPicture?: boolean }) | null;
+        if (video && 'autoPictureInPicture' in video) {
+            video.autoPictureInPicture = getFlag('autoPip');
+        }
+    };
+
+    const tryEnterAutoPip = () => {
+        const player = getPlayer();
+        if (!player?.setPictureInPictureEnabled || !getFlag('autoPip')) return;
+        const video = document.querySelector('video');
+        if (video && !video.paused && !player.isPictureInPictureEnabled?.()) {
+            player.setPictureInPictureEnabled(true);
+            enteredPip = true;
+        }
+    };
+
     const onVisibilityChange = () => {
+        syncAutoPipAttribute();
         const player = getPlayer();
         if (!player?.setPictureInPictureEnabled || !getFlag('autoPip')) return;
 
+        if (pipExitTimer) {
+            clearTimeout(pipExitTimer);
+            pipExitTimer = undefined;
+        }
+
         if (document.hidden) {
-            const video = document.querySelector('video');
-            if (video && !video.paused && !player.isPictureInPictureEnabled?.()) {
-                player.setPictureInPictureEnabled(true);
-                enteredPip = true;
-            }
+            tryEnterAutoPip();
         } else if (enteredPip) {
             enteredPip = false;
-            if (player.isPictureInPictureEnabled?.()) player.setPictureInPictureEnabled(false);
+            // Delay slightly so mobile browsers finishing a native PiP-to-tab transition aren't interrupted mid-animation.
+            pipExitTimer = setTimeout(() => {
+                pipExitTimer = undefined;
+                const activePlayer = getPlayer();
+                if (activePlayer?.isPictureInPictureEnabled?.()) {
+                    activePlayer.setPictureInPictureEnabled?.(false);
+                }
+            }, 120);
+        }
+    };
+
+    const onPageHide = () => {
+        syncAutoPipAttribute();
+        tryEnterAutoPip();
+    };
+
+    const onLeavePip = () => {
+        enteredPip = false;
+        if (pipExitTimer) {
+            clearTimeout(pipExitTimer);
+            pipExitTimer = undefined;
         }
     };
 
@@ -94,7 +135,10 @@ export const attachSmartPlayback = (view: HTMLElement, getPlayer: () => PlayerLi
             // eslint-disable-next-line compat/compat
             navigator.mediaSession?.setActionHandler('enterpictureinpicture' as MediaSessionAction, () => {
                 const player = getPlayer();
-                if (getFlag('autoPip') && player?.setPictureInPictureEnabled) player.setPictureInPictureEnabled(true);
+                if (getFlag('autoPip') && player?.setPictureInPictureEnabled) {
+                    player.setPictureInPictureEnabled(true);
+                    enteredPip = true;
+                }
             });
         } catch {
             // Not supported by this browser; the visibility handler above is the fallback.
@@ -106,15 +150,26 @@ export const attachSmartPlayback = (view: HTMLElement, getPlayer: () => PlayerLi
     view.addEventListener('pointercancel', endHold);
     view.addEventListener('click', onClickCapture, true);
     document.addEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener('leavepictureinpicture', onLeavePip, true);
+    document.addEventListener('playing', syncAutoPipAttribute, true);
+    window.addEventListener('pagehide', onPageHide, true);
+    syncAutoPipAttribute();
     setAutoPipHandler();
 
     return () => {
         endHold();
+        if (pipExitTimer) {
+            clearTimeout(pipExitTimer);
+            pipExitTimer = undefined;
+        }
         view.removeEventListener('pointerdown', onPointerDown);
         view.removeEventListener('pointerup', onPointerUp);
         view.removeEventListener('pointercancel', endHold);
         view.removeEventListener('click', onClickCapture, true);
         document.removeEventListener('visibilitychange', onVisibilityChange);
+        document.removeEventListener('leavepictureinpicture', onLeavePip, true);
+        document.removeEventListener('playing', syncAutoPipAttribute, true);
+        window.removeEventListener('pagehide', onPageHide, true);
         try {
             // eslint-disable-next-line compat/compat
             navigator.mediaSession?.setActionHandler('enterpictureinpicture' as MediaSessionAction, null);

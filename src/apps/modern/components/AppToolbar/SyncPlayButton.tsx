@@ -2,8 +2,12 @@ import { SyncPlayUserAccessType } from '@jellyfin/sdk/lib/generated-client/model
 import Badge from '@mui/material/Badge';
 import Groups from '@mui/icons-material/Groups';
 import IconButton from '@mui/material/IconButton';
+import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
 import Tooltip from '@mui/material/Tooltip';
-import React, { useCallback, useState } from 'react';
+import React, { type FC, useCallback, useState } from 'react';
 
 import { QUERY_KEY, useSyncPlayGroups } from 'apps/modern/features/syncPlay/hooks/api/useSyncPlayGroups';
 import { useSyncPlay } from 'apps/modern/features/syncPlay/hooks/useSyncPlay';
@@ -13,9 +17,10 @@ import { useApi } from 'hooks/useApi';
 import globalize from 'lib/globalize';
 import { queryClient } from 'utils/query/queryClient';
 
+import type { ToolButtonProps } from './ToolButtons';
 import AppSyncPlayMenu, { ID } from './menus/SyncPlayMenu';
 
-const SyncPlayButton = () => {
+const SyncPlayButton: FC<ToolButtonProps> = ({ variant = 'icon', onDrawerClose }) => {
     const { user } = useApi();
     const { isActive } = useSyncPlay();
     const { data: groups } = useSyncPlayGroups();
@@ -25,6 +30,7 @@ const SyncPlayButton = () => {
     const isSyncPlayMenuOpen = Boolean(syncPlayMenuAnchorEl);
 
     const onSyncPlayButtonClick = useCallback((event: React.MouseEvent<HTMLElement>) => {
+        event.stopPropagation();
         // Refresh SyncPlay groups when opening the menu
         void queryClient.invalidateQueries({ queryKey: QUERY_KEY });
         setSyncPlayMenuAnchorEl(event.currentTarget);
@@ -34,6 +40,10 @@ const SyncPlayButton = () => {
         setSyncPlayMenuAnchorEl(null);
     }, [ setSyncPlayMenuAnchorEl ]);
 
+    const stopPropagation = useCallback((event: React.SyntheticEvent) => {
+        event.stopPropagation();
+    }, []);
+
     if (
         // SyncPlay not enabled for user
         (user?.Policy && user.Policy.SyncPlayAccess === SyncPlayUserAccessType.None)
@@ -41,6 +51,54 @@ const SyncPlayButton = () => {
         || pluginManager.ofType(PluginType.SyncPlay).length === 0
     ) {
         return null;
+    }
+
+    const icon = (
+        <Badge
+            color={isActive ? 'primary' : 'success'}
+            badgeContent={1} // Use visibility of badge to indicate status
+            invisible={!isActive && !isAvailable}
+            variant='dot'
+        >
+            <Groups />
+        </Badge>
+    );
+
+    if (variant === 'drawer') {
+        return (
+            <>
+                <ListItem disablePadding>
+                    <ListItemButton
+                        aria-controls={ID}
+                        aria-haspopup='true'
+                        onClick={onSyncPlayButtonClick}
+                        onKeyDown={stopPropagation}
+                    >
+                        <ListItemIcon>
+                            {icon}
+                        </ListItemIcon>
+                        <ListItemText primary={globalize.translate('ButtonSyncPlay')} />
+                    </ListItemButton>
+                </ListItem>
+
+                <span role='presentation' onClick={stopPropagation} onKeyDown={stopPropagation}>
+                    <AppSyncPlayMenu
+                        open={isSyncPlayMenuOpen}
+                        anchorEl={syncPlayMenuAnchorEl}
+                        anchorOrigin={{
+                            vertical: 'bottom',
+                            horizontal: 'left'
+                        }}
+                        transformOrigin={{
+                            vertical: 'top',
+                            horizontal: 'left'
+                        }}
+                        onMenuClose={onSyncPlayMenuClose}
+                        onAction={onDrawerClose}
+                    />
+                </span>
+            </>
+        );
     }
 
     return (
@@ -54,14 +112,7 @@ const SyncPlayButton = () => {
                     onClick={onSyncPlayButtonClick}
                     color='inherit'
                 >
-                    <Badge
-                        color={isActive ? 'primary' : 'success'}
-                        badgeContent={1} // Use visibility of badge to indicate status
-                        invisible={!isActive && !isAvailable}
-                        variant='dot'
-                    >
-                        <Groups />
-                    </Badge>
+                    {icon}
                 </IconButton>
             </Tooltip>
 

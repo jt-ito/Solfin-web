@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Page from 'components/Page';
+import { DashboardHeader, DashboardSection } from 'apps/dashboard/components/DashboardCard';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 import globalize from 'lib/globalize';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -138,263 +140,261 @@ export const Component = () => {
             title={globalize.translate('TabNetworking')}
             className='type-interior mainAnimatedPage'
         >
-            <Box className='content-primary'>
+            <Box className='content-primary' sx={{ maxWidth: 1040, width: '100%', mx: 'auto' }}>
                 {isError ? (
                     <Alert severity='error'>{globalize.translate('NetworkingPageLoadError')}</Alert>
                 ) : (
                     <Form method='POST'>
-                        <Stack spacing={6}>
-                            {!isSubmitting && actionData?.isSaved && (
-                                <Alert severity='success'>
-                                    {globalize.translate('SettingsSaved')}
-                                </Alert>
-                            )}
-                            <Typography variant='h1'>{globalize.translate('TabNetworking')}</Typography>
-                            <Typography color='text.secondary'>
-                                {globalize.translate('DashboardHelpNetworking')}
-                            </Typography>
+                        <Stack spacing={2.5}>
+                            <SavedToast saved={actionData?.isSaved} isSubmitting={isSubmitting} />
+                            <DashboardHeader
+                                title={globalize.translate('TabNetworking')}
+                                subtitle={globalize.translate('DashboardHelpNetworking')}
+                            />
 
-                            <Stack spacing={3}>
-                                <Typography variant='h2'>{globalize.translate('HeaderServerAddressSettings')}</Typography>
+                            <DashboardSection>
+                                <Stack spacing={3}>
+                                    <Typography variant='h2'>{globalize.translate('HeaderServerAddressSettings')}</Typography>
 
-                                <TextField
-                                    name='InternalHttpPort'
-                                    label={globalize.translate('LabelLocalHttpServerPortNumber')}
-                                    helperText={globalize.translate('LabelLocalHttpServerPortNumberHelp')}
-                                    defaultValue={config.InternalHttpPort}
-                                />
-
-                                <FormControl>
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                name='EnableHttps'
-                                                defaultChecked={config.EnableHttps}
-                                            />
-                                        }
-                                        label={globalize.translate('LabelEnableHttps')}
-                                    />
-                                    <FormHelperText>{globalize.translate('LabelEnableHttpsHelp')}</FormHelperText>
-                                </FormControl>
-
-                                <TextField
-                                    name='InternalHttpsPort'
-                                    label={globalize.translate('LabelHttpsPort')}
-                                    helperText={globalize.translate('LabelHttpsPortHelp')}
-                                    defaultValue={config.InternalHttpsPort}
-                                />
-
-                                <TextField
-                                    name='BaseUrl'
-                                    label={globalize.translate('LabelBaseUrl')}
-                                    helperText={globalize.translate('LabelBaseUrlHelp')}
-                                    defaultValue={config.BaseUrl}
-                                />
-
-                                <TextField
-                                    name='LocalNetworkAddresses'
-                                    label={globalize.translate('LabelBindToLocalNetworkAddress')}
-                                    helperText={globalize.translate('LabelBindToLocalNetworkAddressHelp')}
-                                    defaultValue={config.LocalNetworkAddresses?.join(', ') || ''}
-                                />
-
-                                <TextField
-                                    name='LocalNetworkSubnets'
-                                    label={globalize.translate('LabelLanNetworks')}
-                                    helperText={globalize.translate('LanNetworksHelp')}
-                                    defaultValue={config.LocalNetworkSubnets?.join(', ') || ''}
-                                />
-
-                                <TextField
-                                    name='KnownProxies'
-                                    label={globalize.translate('LabelKnownProxies')}
-                                    helperText={globalize.translate('KnownProxiesHelp')}
-                                    defaultValue={config.KnownProxies?.join(', ') || ''}
-                                />
-                            </Stack>
-
-                            <Stack spacing={3}>
-                                <Typography variant='h2'>{globalize.translate('HeaderHttpsSettings')}</Typography>
-
-                                <FormControl>
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                name='RequireHttps'
-                                                defaultChecked={config.RequireHttps}
-                                            />
-                                        }
-                                        label={globalize.translate('LabelRequireHttps')}
-                                    />
-                                    <FormHelperText>{globalize.translate('LabelRequireHttpsHelp')}</FormHelperText>
-                                </FormControl>
-
-                                <TextField
-                                    name='CertificatePath'
-                                    value={certificatePath || ''}
-                                    onChange={onCertificatePathChange}
-                                    label={globalize.translate('LabelCustomCertificatePath')}
-                                    helperText={globalize.translate('LabelCustomCertificatePathHelp')}
-                                    slotProps={{
-                                        input: {
-                                            endAdornment: (
-                                                <InputAdornment position='end'>
-                                                    <IconButton edge='end' onClick={showCertificatePathPicker}>
-                                                        <SearchIcon />
-                                                    </IconButton>
-                                                </InputAdornment>
-                                            )
-                                        }
-                                    }}
-                                />
-
-                                <TextField
-                                    name='CertificatePassword'
-                                    label={globalize.translate('LabelCertificatePassword')}
-                                    helperText={globalize.translate('LabelCertificatePasswordHelp')}
-                                    defaultValue={config.CertificatePassword}
-                                    type='password'
-                                />
-                            </Stack>
-
-                            <Stack spacing={3}>
-                                <Typography variant='h2'>{globalize.translate('HeaderRemoteAccessSettings')}</Typography>
-
-                                <FormControl>
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                name='EnableRemoteAccess'
-                                                defaultChecked={config.EnableRemoteAccess}
-                                            />
-                                        }
-                                        label={globalize.translate('AllowRemoteAccess')}
-                                    />
-                                    <FormHelperText>{globalize.translate('AllowRemoteAccessHelp')}</FormHelperText>
-                                </FormControl>
-
-                                <TextField
-                                    name='RemoteIPFilter'
-                                    label={globalize.translate('LabelAllowedRemoteAddresses')}
-                                    helperText={globalize.translate('AllowedRemoteAddressesHelp')}
-                                    defaultValue={config.RemoteIPFilter?.join(', ') || ''}
-                                />
-
-                                <TextField
-                                    name={'IsRemoteIPFilterBlacklist'}
-                                    label={globalize.translate('LabelAllowedRemoteAddressesMode')}
-                                    select
-                                    defaultValue={config.IsRemoteIPFilterBlacklist ? 'blacklist' : 'whitelist'}
-                                >
-                                    <MenuItem value={'whitelist'}>{globalize.translate('Whitelist')}</MenuItem>
-                                    <MenuItem value={'blacklist'}>{globalize.translate('Blacklist')}</MenuItem>
-                                </TextField>
-
-                                <TextField
-                                    name='PublicHttpPort'
-                                    label={globalize.translate('LabelPublicHttpPort')}
-                                    helperText={globalize.translate('LabelPublicHttpPortHelp')}
-                                    defaultValue={config.PublicHttpPort}
-                                />
-
-                                <TextField
-                                    name='PublicHttpsPort'
-                                    label={globalize.translate('LabelPublicHttpsPort')}
-                                    helperText={globalize.translate('LabelPublicHttpsPortHelp')}
-                                    defaultValue={config.PublicHttpsPort}
-                                />
-                            </Stack>
-
-                            <Stack spacing={3}>
-                                <Typography variant='h2'>{globalize.translate('HeaderNetworking')}</Typography>
-
-                                <FormControl>
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                name='EnableIPv4'
-                                                defaultChecked={config.EnableIPv4}
-                                            />
-                                        }
-                                        label={globalize.translate('LabelEnableIP4')}
-                                    />
-                                    <FormHelperText>{globalize.translate('LabelEnableIP4Help')}</FormHelperText>
-                                </FormControl>
-
-                                <FormControl>
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                name='EnableIPv6'
-                                                defaultChecked={config.EnableIPv6}
-                                            />
-                                        }
-                                        label={globalize.translate('LabelEnableIP6')}
-                                    />
-                                    <FormHelperText>{globalize.translate('LabelEnableIP6Help')}</FormHelperText>
-                                </FormControl>
-                            </Stack>
-
-                            <Stack spacing={3}>
-                                <Typography variant='h2'>{globalize.translate('HeaderAutoDiscovery')}</Typography>
-
-                                <FormControl>
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                name='AutoDiscovery'
-                                                defaultChecked={config.AutoDiscovery}
-                                            />
-                                        }
-                                        label={globalize.translate('LabelAutomaticDiscovery')}
-                                    />
-                                    <FormHelperText>{globalize.translate('LabelAutomaticDiscoveryHelp')}</FormHelperText>
-                                </FormControl>
-                            </Stack>
-
-                            <Stack spacing={3}>
-                                <Typography variant='h2'>{globalize.translate('HeaderPortRanges')}</Typography>
-
-                                <FormControl>
-                                    <FormControlLabel
-                                        control={
-                                            <Switch
-                                                name='UseSamePublishedUri'
-                                                checked={useSamePublishedUri}
-                                                onChange={onPublishedUriChange}
-                                            />
-                                        }
-                                        label={globalize.translate('LabelUseSamePublishedServerUri')}
-                                    />
-                                </FormControl>
-
-                                {useSamePublishedUri ? (
                                     <TextField
-                                        name='PublishedServerUri'
-                                        label={globalize.translate('LabelPublishedServerUri')}
-                                        helperText={globalize.translate('LabelPublishedServerUriHelp')}
-                                        defaultValue={publishedUris?.all}
+                                        name='InternalHttpPort'
+                                        label={globalize.translate('LabelLocalHttpServerPortNumber')}
+                                        helperText={globalize.translate('LabelLocalHttpServerPortNumberHelp')}
+                                        defaultValue={config.InternalHttpPort}
                                     />
-                                ) : (
-                                    <Stack direction='row' gap={1}>
-                                        <TextField
-                                            sx={{ flexGrow: 1 }}
-                                            name='InternalPublishedServerUri'
-                                            label={globalize.translate('LabelInternalServerUri')}
-                                            helperText={globalize.translate('LabelInternalServerUriHelp')}
-                                            defaultValue={publishedUris?.internal}
-                                        />
-                                        <TextField
-                                            sx={{ flexGrow: 1 }}
-                                            name='ExternalPublishedServerUri'
-                                            label={globalize.translate('LabelExternalServerUri')}
-                                            helperText={globalize.translate('LabelExternalServerUriHelp')}
-                                            defaultValue={publishedUris?.external}
-                                        />
-                                    </Stack>
-                                )}
 
-                            </Stack>
+                                    <FormControl>
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    name='EnableHttps'
+                                                    defaultChecked={config.EnableHttps}
+                                                />
+                                            }
+                                            label={globalize.translate('LabelEnableHttps')}
+                                        />
+                                        <FormHelperText>{globalize.translate('LabelEnableHttpsHelp')}</FormHelperText>
+                                    </FormControl>
+
+                                    <TextField
+                                        name='InternalHttpsPort'
+                                        label={globalize.translate('LabelHttpsPort')}
+                                        helperText={globalize.translate('LabelHttpsPortHelp')}
+                                        defaultValue={config.InternalHttpsPort}
+                                    />
+
+                                    <TextField
+                                        name='BaseUrl'
+                                        label={globalize.translate('LabelBaseUrl')}
+                                        helperText={globalize.translate('LabelBaseUrlHelp')}
+                                        defaultValue={config.BaseUrl}
+                                    />
+
+                                    <TextField
+                                        name='LocalNetworkAddresses'
+                                        label={globalize.translate('LabelBindToLocalNetworkAddress')}
+                                        helperText={globalize.translate('LabelBindToLocalNetworkAddressHelp')}
+                                        defaultValue={config.LocalNetworkAddresses?.join(', ') || ''}
+                                    />
+
+                                    <TextField
+                                        name='LocalNetworkSubnets'
+                                        label={globalize.translate('LabelLanNetworks')}
+                                        helperText={globalize.translate('LanNetworksHelp')}
+                                        defaultValue={config.LocalNetworkSubnets?.join(', ') || ''}
+                                    />
+
+                                    <TextField
+                                        name='KnownProxies'
+                                        label={globalize.translate('LabelKnownProxies')}
+                                        helperText={globalize.translate('KnownProxiesHelp')}
+                                        defaultValue={config.KnownProxies?.join(', ') || ''}
+                                    />
+                                </Stack>
+
+                                <Stack spacing={3}>
+                                    <Typography variant='h2'>{globalize.translate('HeaderHttpsSettings')}</Typography>
+
+                                    <FormControl>
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    name='RequireHttps'
+                                                    defaultChecked={config.RequireHttps}
+                                                />
+                                            }
+                                            label={globalize.translate('LabelRequireHttps')}
+                                        />
+                                        <FormHelperText>{globalize.translate('LabelRequireHttpsHelp')}</FormHelperText>
+                                    </FormControl>
+
+                                    <TextField
+                                        name='CertificatePath'
+                                        value={certificatePath || ''}
+                                        onChange={onCertificatePathChange}
+                                        label={globalize.translate('LabelCustomCertificatePath')}
+                                        helperText={globalize.translate('LabelCustomCertificatePathHelp')}
+                                        slotProps={{
+                                            input: {
+                                                endAdornment: (
+                                                    <InputAdornment position='end'>
+                                                        <IconButton edge='end' onClick={showCertificatePathPicker}>
+                                                            <SearchIcon />
+                                                        </IconButton>
+                                                    </InputAdornment>
+                                                )
+                                            }
+                                        }}
+                                    />
+
+                                    <TextField
+                                        name='CertificatePassword'
+                                        label={globalize.translate('LabelCertificatePassword')}
+                                        helperText={globalize.translate('LabelCertificatePasswordHelp')}
+                                        defaultValue={config.CertificatePassword}
+                                        type='password'
+                                    />
+                                </Stack>
+
+                                <Stack spacing={3}>
+                                    <Typography variant='h2'>{globalize.translate('HeaderRemoteAccessSettings')}</Typography>
+
+                                    <FormControl>
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    name='EnableRemoteAccess'
+                                                    defaultChecked={config.EnableRemoteAccess}
+                                                />
+                                            }
+                                            label={globalize.translate('AllowRemoteAccess')}
+                                        />
+                                        <FormHelperText>{globalize.translate('AllowRemoteAccessHelp')}</FormHelperText>
+                                    </FormControl>
+
+                                    <TextField
+                                        name='RemoteIPFilter'
+                                        label={globalize.translate('LabelAllowedRemoteAddresses')}
+                                        helperText={globalize.translate('AllowedRemoteAddressesHelp')}
+                                        defaultValue={config.RemoteIPFilter?.join(', ') || ''}
+                                    />
+
+                                    <TextField
+                                        name={'IsRemoteIPFilterBlacklist'}
+                                        label={globalize.translate('LabelAllowedRemoteAddressesMode')}
+                                        select
+                                        defaultValue={config.IsRemoteIPFilterBlacklist ? 'blacklist' : 'whitelist'}
+                                    >
+                                        <MenuItem value={'whitelist'}>{globalize.translate('Whitelist')}</MenuItem>
+                                        <MenuItem value={'blacklist'}>{globalize.translate('Blacklist')}</MenuItem>
+                                    </TextField>
+
+                                    <TextField
+                                        name='PublicHttpPort'
+                                        label={globalize.translate('LabelPublicHttpPort')}
+                                        helperText={globalize.translate('LabelPublicHttpPortHelp')}
+                                        defaultValue={config.PublicHttpPort}
+                                    />
+
+                                    <TextField
+                                        name='PublicHttpsPort'
+                                        label={globalize.translate('LabelPublicHttpsPort')}
+                                        helperText={globalize.translate('LabelPublicHttpsPortHelp')}
+                                        defaultValue={config.PublicHttpsPort}
+                                    />
+                                </Stack>
+
+                                <Stack spacing={3}>
+                                    <Typography variant='h2'>{globalize.translate('HeaderNetworking')}</Typography>
+
+                                    <FormControl>
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    name='EnableIPv4'
+                                                    defaultChecked={config.EnableIPv4}
+                                                />
+                                            }
+                                            label={globalize.translate('LabelEnableIP4')}
+                                        />
+                                        <FormHelperText>{globalize.translate('LabelEnableIP4Help')}</FormHelperText>
+                                    </FormControl>
+
+                                    <FormControl>
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    name='EnableIPv6'
+                                                    defaultChecked={config.EnableIPv6}
+                                                />
+                                            }
+                                            label={globalize.translate('LabelEnableIP6')}
+                                        />
+                                        <FormHelperText>{globalize.translate('LabelEnableIP6Help')}</FormHelperText>
+                                    </FormControl>
+                                </Stack>
+
+                                <Stack spacing={3}>
+                                    <Typography variant='h2'>{globalize.translate('HeaderAutoDiscovery')}</Typography>
+
+                                    <FormControl>
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    name='AutoDiscovery'
+                                                    defaultChecked={config.AutoDiscovery}
+                                                />
+                                            }
+                                            label={globalize.translate('LabelAutomaticDiscovery')}
+                                        />
+                                        <FormHelperText>{globalize.translate('LabelAutomaticDiscoveryHelp')}</FormHelperText>
+                                    </FormControl>
+                                </Stack>
+
+                                <Stack spacing={3}>
+                                    <Typography variant='h2'>{globalize.translate('HeaderPortRanges')}</Typography>
+
+                                    <FormControl>
+                                        <FormControlLabel
+                                            control={
+                                                <Switch
+                                                    name='UseSamePublishedUri'
+                                                    checked={useSamePublishedUri}
+                                                    onChange={onPublishedUriChange}
+                                                />
+                                            }
+                                            label={globalize.translate('LabelUseSamePublishedServerUri')}
+                                        />
+                                    </FormControl>
+
+                                    {useSamePublishedUri ? (
+                                        <TextField
+                                            name='PublishedServerUri'
+                                            label={globalize.translate('LabelPublishedServerUri')}
+                                            helperText={globalize.translate('LabelPublishedServerUriHelp')}
+                                            defaultValue={publishedUris?.all}
+                                        />
+                                    ) : (
+                                        <Stack direction='row' gap={1}>
+                                            <TextField
+                                                sx={{ flexGrow: 1 }}
+                                                name='InternalPublishedServerUri'
+                                                label={globalize.translate('LabelInternalServerUri')}
+                                                helperText={globalize.translate('LabelInternalServerUriHelp')}
+                                                defaultValue={publishedUris?.internal}
+                                            />
+                                            <TextField
+                                                sx={{ flexGrow: 1 }}
+                                                name='ExternalPublishedServerUri'
+                                                label={globalize.translate('LabelExternalServerUri')}
+                                                helperText={globalize.translate('LabelExternalServerUriHelp')}
+                                                defaultValue={publishedUris?.external}
+                                            />
+                                        </Stack>
+                                    )}
+
+                                </Stack>
+                            </DashboardSection>
 
                             <Button type='submit' size='large'>
                                 {globalize.translate('Save')}

@@ -2,14 +2,13 @@ import Favorite from '@mui/icons-material/Favorite';
 import Home from '@mui/icons-material/Home';
 import Divider from '@mui/material/Divider';
 import Icon from '@mui/material/Icon';
-import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import ListSubheader from '@mui/material/ListSubheader';
-import React from 'react';
+import React, { type FC } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import ToolButtons from 'apps/modern/components/AppToolbar/ToolButtons';
@@ -24,7 +23,7 @@ import globalize from 'lib/globalize';
 import LibraryIcon from '../LibraryIcon';
 import DrawerHeaderLink from './DrawerHeaderLink';
 
-const MainDrawerContent = () => {
+const MainDrawerContent: FC<{ onClose?: () => void }> = ({ onClose }) => {
     const { user } = useApi();
     const location = useLocation();
     const { data: userViewsData } = useUserViews({ userId: user?.Id });
@@ -59,11 +58,7 @@ const MainDrawerContent = () => {
                 </ListItem>
 
                 {/* The buttons and pages that are in the sidebar on a wide screen */}
-                <ListItem disablePadding sx={{ px: 1 }}>
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', color: 'text.secondary' }}>
-                        <ToolButtons cast={false} />
-                    </Box>
-                </ListItem>
+                <ToolButtons cast={false} variant='drawer' onDrawerClose={onClose} />
                 {featureItems.map(item => (
                     <ListItem key={item.path} disablePadding>
                         <ListItemLink to={`/${item.path}`}>

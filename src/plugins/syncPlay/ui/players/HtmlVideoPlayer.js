@@ -4,6 +4,7 @@
  */
 
 import NoActivePlayer from './NoActivePlayer';
+import { playbackManager } from '../../../../components/playback/playbackmanager';
 import Events from '../../../../utils/events.ts';
 
 /**
@@ -16,7 +17,7 @@ class HtmlVideoPlayer extends NoActivePlayer {
         super(player, syncPlayManager);
         this.isPlayerActive = false;
         this.savedPlaybackRate = 1.0;
-        this.minBufferingThresholdMillis = 1000;
+        this.minBufferingThresholdMillis = 2000;
 
         if (player.currentTimeAsync) {
             /**
@@ -43,7 +44,8 @@ class HtmlVideoPlayer extends NoActivePlayer {
             self.onPlaybackStart(player, state);
         };
 
-        this._onPlaybackStop = (stopInfo) => {
+        this._onPlaybackStop = (_e, stopInfo) => {
+            clearTimeout(self.notifyBuffering);
             self.isPlayerActive = false;
             self.onPlaybackStop(stopInfo);
         };
@@ -53,12 +55,13 @@ class HtmlVideoPlayer extends NoActivePlayer {
         };
 
         this._onPause = () => {
+            clearTimeout(self.notifyBuffering);
             self.onPause();
         };
 
         this._onTimeUpdate = (e) => {
             const currentTime = new Date();
-            const currentPosition = self.player.currentTime();
+            const currentPosition = self.currentTime();
             self.onTimeUpdate(e, {
                 currentTime: currentTime,
                 currentPosition: currentPosition
@@ -72,8 +75,9 @@ class HtmlVideoPlayer extends NoActivePlayer {
 
         this._onWaiting = () => {
             clearTimeout(self.notifyBuffering);
+            if (!self.isPlaying()) return;
             self.notifyBuffering = setTimeout(() => {
-                self.onBuffering();
+                if (self.isPlaying()) self.onBuffering();
             }, self.minBufferingThresholdMillis);
         };
 
@@ -94,6 +98,7 @@ class HtmlVideoPlayer extends NoActivePlayer {
     localUnbindFromPlayer() {
         super.localUnbindFromPlayer();
 
+        clearTimeout(this.notifyBuffering);
         Events.off(this.player, 'playbackstart', this._onPlaybackStart);
         Events.off(this.player, 'playbackstop', this._onPlaybackStop);
         Events.off(this.player, 'unpause', this._onUnpause);
@@ -134,7 +139,7 @@ class HtmlVideoPlayer extends NoActivePlayer {
      * @returns {number} The player position, in milliseconds.
      */
     currentTime() {
-        return this.player.currentTime();
+        return this.player ? playbackManager.currentTime(this.player) : 0;
     }
 
     /**

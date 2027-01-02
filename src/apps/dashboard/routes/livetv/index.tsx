@@ -81,7 +81,7 @@ export const Component = () => {
             title={globalize.translate('LiveTV')}
             className='mainAnimatedPage type-interior'
         >
-            <Box className='content-primary'>
+            <Box className='content-primary' sx={{ maxWidth: 1200, width: '100%', mx: 'auto' }}>
                 {(isConfigError || isTasksError) ? (
                     <Alert severity='error'>{globalize.translate('HeaderError')}</Alert>
                 ) : (

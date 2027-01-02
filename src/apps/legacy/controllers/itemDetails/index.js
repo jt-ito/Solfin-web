@@ -20,7 +20,6 @@ import itemHelper from 'components/itemHelper';
 import mediaInfo from 'components/mediainfo/mediainfo';
 import { renderExternalRatings } from 'scripts/externalRatings';
 import { renderElsewhere, renderReviews } from 'scripts/tmdbExtras';
-import { renderArrLinks } from 'scripts/arr';
 import { renderWatchProgress } from 'scripts/watchProgress';
 import { renderBookmarks } from 'scripts/bookmarksSection';
 import { isFeatureEnabled } from 'scripts/features';
@@ -761,7 +760,7 @@ function renderLinks(page, item) {
 
                 if (badge) {
                     const name = escapeHtml(url.Name);
-                    links.push(`<a is="emby-linkbutton" class="button-link externalLinkBadge" href="${parsedUrl.href}" target="_blank" rel="noopener noreferrer" title="${name}" aria-label="${name}" style="--link-badge-bg: ${badge.background}; --link-badge-fg: ${badge.color};">${escapeHtml(badge.label)}</a>`);
+                    links.push(`<a is="emby-linkbutton" class="button-link externalLinkBadge" href="${parsedUrl.href}" target="_blank" rel="noopener noreferrer" title="${name}" aria-label="${name}" style="--link-badge-bg: ${badge.background}; --link-badge-fg: ${badge.color};"><span class="externalLinkBadgeIcon" aria-hidden="true">${escapeHtml(badge.glyph)}</span><span class="externalLinkBadgeLabel">${escapeHtml(badge.label)}</span><span class="material-icons externalLinkBadgeArrow" aria-hidden="true">open_in_new</span></a>`);
                 } else {
                     links.push(`<a is="emby-linkbutton" class="button-link" href="${parsedUrl.href}" target="_blank">${escapeHtml(url.Name)}</a>`);
                 }
@@ -1003,11 +1002,6 @@ function renderMiscInfo(page, item) {
     const elsewhere = page.querySelector('.tmdbElsewhere');
     if (elsewhere) {
         renderElsewhere(elsewhere, item.Id, item.Type).catch(err => console.debug('[elsewhere]', err));
-    }
-
-    const arrLinks = page.querySelector('.arrLinks');
-    if (arrLinks) {
-        renderArrLinks(arrLinks, item.Id, item.Type).catch(err => console.debug('[arr]', err));
     }
 
     const bookmarks = page.querySelector('.itemBookmarks');

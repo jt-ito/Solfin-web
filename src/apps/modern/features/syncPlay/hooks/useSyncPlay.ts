@@ -10,8 +10,10 @@ interface SyncPlayInstance {
     Manager: {
         getGroupInfo: () => GroupInfoDto | null | undefined
         getTimeSyncCore: () => object
+        isSyncPlayEnabled: () => boolean
         isPlaybackActive: () => boolean
         isPlaylistEmpty: () => boolean
+        disableSyncPlay: (showMessage?: boolean) => void
         haltGroupPlayback: (apiClient: ApiClient) => void
         resumeGroupPlayback: (apiClient: ApiClient) => void
     }
@@ -61,7 +63,7 @@ export function useSyncPlay() {
     // Set initial group info
     useEffect(() => {
         if (syncPlay) {
-            setCurrentGroup(syncPlay.Manager.getGroupInfo() ?? undefined);
+            setCurrentGroup(syncPlay.Manager.isSyncPlayEnabled() ? (syncPlay.Manager.getGroupInfo() ?? undefined) : undefined);
         }
     }, [ syncPlay ]);
 

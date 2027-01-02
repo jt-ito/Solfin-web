@@ -1,13 +1,16 @@
 import { TaskState } from '@jellyfin/sdk/lib/generated-client/models/task-state';
 import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import ConfirmDialog from 'components/ConfirmDialog';
 import Page from 'components/Page';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 import { useApi } from 'hooks/useApi';
 import globalize from 'lib/globalize';
 
@@ -24,9 +27,11 @@ import { useStartTask } from '../features/tasks/api/useStartTask';
 import ItemCountsWidget from '../components/widgets/ItemCountsWidget';
 
 export const Component = () => {
-    const { api } = useApi();
+    const { api, __legacyApiClient__ } = useApi();
     const [ isRestartConfirmDialogOpen, setIsRestartConfirmDialogOpen ] = useState(false);
     const [ isShutdownConfirmDialogOpen, setIsShutdownConfirmDialogOpen ] = useState(false);
+    const [ restartStatus, setRestartStatus ] = useState<'idle' | 'restarting' | 'online'>('idle');
+    const pollTimerRef = useRef<number | null>(null);
     const startTask = useStartTask();
     const restartServer = useRestartServer();
     const shutdownServer = useShutdownServer();
@@ -64,22 +69,83 @@ export const Component = () => {
         }
     }, [ startTask, tasks ]);
 
+    const startRestartPolling = useCallback(() => {
+        setRestartStatus('restarting');
+
+        if (pollTimerRef.current !== null) {
+            window.clearTimeout(pollTimerRef.current);
+            pollTimerRef.current = null;
+        }
+
+        const pingUrl = __legacyApiClient__?.getUrl('System/Ping');
+        if (!pingUrl) {
+            return;
+        }
+
+        const startedAt = Date.now();
+        let sawOffline = false;
+
+        const checkServer = async () => {
+            if (Date.now() - startedAt > 120000) {
+                setRestartStatus('idle');
+                return;
+            }
+
+            try {
+                const res = await fetch(pingUrl, { cache: 'no-store' });
+                if (res.ok && (sawOffline || Date.now() - startedAt > 5000)) {
+                    setRestartStatus('online');
+                    void queryClient.invalidateQueries();
+                    pollTimerRef.current = window.setTimeout(() => {
+                        setRestartStatus('idle');
+                    }, 6000);
+                    return;
+                }
+            } catch {
+                sawOffline = true;
+            }
+
+            pollTimerRef.current = window.setTimeout(() => {
+                void checkServer();
+            }, 1500);
+        };
+
+        pollTimerRef.current = window.setTimeout(() => {
+            void checkServer();
+        }, 2500);
+    }, [ __legacyApiClient__, queryClient ]);
+
     const onRestartConfirm = useCallback(() => {
-        restartServer.mutate();
+        restartServer.mutate(undefined, {
+            onSuccess: () => {
+                startRestartPolling();
+            }
+        });
         setIsRestartConfirmDialogOpen(false);
-    }, [ restartServer ]);
+    }, [ restartServer, startRestartPolling ]);
 
     const onShutdownConfirm = useCallback(() => {
         shutdownServer.mutate();
         setIsShutdownConfirmDialogOpen(false);
     }, [shutdownServer]);
 
+    useEffect(() => {
+        return () => {
+            if (pollTimerRef.current !== null) {
+                window.clearTimeout(pollTimerRef.current);
+            }
+        };
+    }, []);
+
     // Clear the query client when the server restarts or shuts down
     useEffect(() => {
-        return api?.subscribe([OutboundWebSocketMessageType.ServerRestarting, OutboundWebSocketMessageType.ServerShuttingDown], () => {
+        return api?.subscribe([OutboundWebSocketMessageType.ServerRestarting, OutboundWebSocketMessageType.ServerShuttingDown], (message) => {
             queryClient.clear();
+            if (message?.MessageType === OutboundWebSocketMessageType.ServerRestarting) {
+                startRestartPolling();
+            }
         });
-    }, [ api, queryClient ]);
+    }, [ api, queryClient, startRestartPolling ]);
 
     return (
         <Page
@@ -106,6 +172,26 @@ export const Component = () => {
                 confirmButtonColor='error'
             />
             <Box className='content-primary'>
+                {restartStatus === 'restarting' && (
+                    <Alert
+                        severity='info'
+                        icon={<CircularProgress size={18} sx={{ color: 'var(--nb-primary, #b4a5f8)' }} />}
+                        sx={{
+                            mb: 2.5,
+                            borderRadius: '14px',
+                            backgroundColor: 'rgba(180, 165, 248, 0.12)',
+                            border: '1px solid rgba(180, 165, 248, 0.32)',
+                            color: '#f4f4f7'
+                        }}
+                    >
+                        Server is restarting… Waiting for it to come back online.
+                    </Alert>
+                )}
+                <SavedToast
+                    saved={restartStatus === 'online'}
+                    isSubmitting={restartStatus === 'restarting'}
+                    message='Server has finished restarting and is back online!'
+                />
                 <Grid container spacing={3}>
                     <Grid item xs={12} md={7} lg={7} xl={6}>
                         <Stack spacing={3}>
@@ -114,6 +200,7 @@ export const Component = () => {
                                 onRestartClick={promptRestart}
                                 onShutdownClick={promptShutdown}
                                 isScanning={librariesTask?.State !== TaskState.Idle}
+                                isRestarting={restartStatus === 'restarting'}
                             />
                             <ItemCountsWidget />
                             <RunningTasksWidget tasks={tasks} />

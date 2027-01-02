@@ -1,5 +1,6 @@
 import type { GroupInfoDto } from '@jellyfin/sdk/lib/generated-client/models/group-info-dto';
 import type { SvgIconComponent } from '@mui/icons-material';
+import Lock from '@mui/icons-material/Lock';
 import AvatarGroup from '@mui/material/AvatarGroup';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
@@ -38,8 +39,11 @@ const SyncPlayGroupListItem: FC<SyncPlayGroupListItemProps> = ({
                 flexGrow: 1
             }}
         >
-            <Box sx={{ lineHeight: 1.35 }}>
-                {currentGroup?.GroupName}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, lineHeight: 1.35 }}>
+                <span>{currentGroup?.GroupName}</span>
+                {(currentGroup as GroupInfoDto & { IsPrivate?: boolean })?.IsPrivate && (
+                    <Lock fontSize='small' sx={{ opacity: 0.75 }} />
+                )}
             </Box>
             <Stack
                 direction='row'

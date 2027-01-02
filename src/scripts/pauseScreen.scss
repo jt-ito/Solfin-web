@@ -8,7 +8,7 @@
     display: flex;
     align-items: center;
     gap: 2em;
-    padding: 0 8%;
+    padding: 0 max(8%, env(safe-area-inset-right)) 0 max(8%, env(safe-area-inset-left));
     background: linear-gradient(90deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 70%);
     color: #fff;
     pointer-events: none;
@@ -17,7 +17,10 @@
 }
 
 .pauseScreenPoster {
-    height: 40vh;
+    flex-shrink: 0;
+    width: auto;
+    height: auto;
+    max-height: 40vh;
     max-width: 30vw;
     border-radius: 0.5em;
     box-shadow: 0 0.5em 2em rgba(0, 0, 0, 0.6);
@@ -52,14 +55,48 @@
     to { opacity: 1; }
 }
 
-// A phone held sideways: no poster, less text.
+// A phone held sideways: keep the poster visible, scaled to fit beside the text.
 @media all and (max-height: 32em) {
+    .pauseScreen {
+        gap: 1.25em;
+        padding: 0 max(5%, env(safe-area-inset-right)) 0 max(5%, env(safe-area-inset-left));
+    }
+
     .pauseScreenPoster {
-        display: none;
+        max-height: 55vh;
+        max-width: 24vw;
+    }
+
+    .pauseScreenTitle {
+        font-size: 1.4em;
     }
 
     .pauseScreenOverview {
         line-clamp: 3;
         -webkit-line-clamp: 3;
+    }
+}
+
+// A phone held upright: stack the poster above the text so neither gets squeezed.
+@media all and (max-width: 36em) {
+    .pauseScreen {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 1em;
+    }
+
+    .pauseScreenPoster {
+        max-height: 30vh;
+        max-width: 45vw;
+    }
+
+    .pauseScreenTitle {
+        font-size: 1.5em;
+    }
+
+    .pauseScreenOverview {
+        line-clamp: 4;
+        -webkit-line-clamp: 4;
     }
 }

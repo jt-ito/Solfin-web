@@ -4,7 +4,7 @@
  */
 
 import * as Helper from './Helper';
-import { mountReactions, unmountReactions } from '../ui/reactions';
+import { mountReactions, unmountReactions, updateReactionsPermissions } from '../ui/reactions';
 import TimeSyncCore from './timeSync/TimeSyncCore';
 import PlaybackCore from './PlaybackCore';
 import QueueCore from './QueueCore';
@@ -196,19 +196,23 @@ class Manager {
                 break;
             case 'UserJoined':
                 toast(globalize.translate('MessageSyncPlayUserJoined', cmd.Data));
-                if (!this.groupInfo.Participants) {
-                    this.groupInfo.Participants = [cmd.Data];
-                } else {
-                    this.groupInfo.Participants.push(cmd.Data);
+                if (this.groupInfo) {
+                    if (!this.groupInfo.Participants) {
+                        this.groupInfo.Participants = [cmd.Data];
+                    } else {
+                        this.groupInfo.Participants.push(cmd.Data);
+                    }
+                    Events.trigger(this, 'group-update', [{ ...this.groupInfo }]);
                 }
-                Events.trigger(this, 'group-update', [{ ...this.groupInfo }]);
                 break;
             case 'UserLeft':
                 toast(globalize.translate('MessageSyncPlayUserLeft', cmd.Data));
-                if (this.groupInfo.Participants) {
-                    this.groupInfo.Participants = this.groupInfo.Participants.filter((user) => user !== cmd.Data);
+                if (this.groupInfo) {
+                    if (this.groupInfo.Participants) {
+                        this.groupInfo.Participants = this.groupInfo.Participants.filter((user) => user !== cmd.Data);
+                    }
+                    Events.trigger(this, 'group-update', [{ ...this.groupInfo }]);
                 }
-                Events.trigger(this, 'group-update', [{ ...this.groupInfo }]);
                 break;
             case 'GroupJoined':
                 cmd.Data.LastUpdatedAt = new Date(cmd.Data.LastUpdatedAt);
@@ -224,8 +228,10 @@ class Manager {
                 Events.trigger(this, 'group-update', []);
                 break;
             case 'GroupUpdate':
+                if (!this.isSyncPlayEnabled()) break;
                 cmd.Data.LastUpdatedAt = new Date(cmd.Data.LastUpdatedAt);
                 this.groupInfo = cmd.Data;
+                updateReactionsPermissions();
                 Events.trigger(this, 'group-update', [ cmd.Data ]);
                 break;
             case 'StateUpdate':
@@ -349,6 +355,20 @@ class Manager {
     }
 
     /**
+     * Marks this client as no longer following group playback after local playback exits.
+     */
+    onLocalPlaybackStopped() {
+        if (!this.isSyncPlayEnabled() || !this.followingGroupPlayback || this.isRemote()) {
+            return;
+        }
+
+        this.followingGroupPlayback = false;
+        this.apiClient.requestSyncPlaySetIgnoreWait({
+            IgnoreWait: true
+        });
+    }
+
+    /**
      * Whether this client is following group playback.
      * @returns {boolean} _true_ if client should play group's content, _false_ otherwise.
      */
@@ -363,8 +383,6 @@ class Manager {
      * @param {boolean} showMessage Display message.
      */
     enableSyncPlay(apiClient, groupInfo, showMessage = false) {
-        mountReactions(apiClient, () => this.groupInfo?.Participants);
-
         if (this.isSyncPlayEnabled()) {
             if (groupInfo.GroupId === this.groupInfo.GroupId) {
                 console.debug(`SyncPlay enableSyncPlay: group ${this.groupInfo.GroupId} already joined.`);
@@ -378,6 +396,7 @@ class Manager {
         }
 
         this.groupInfo = groupInfo;
+        mountReactions(apiClient, () => this.groupInfo?.Participants, () => this.canSendReaction());
 
         this.syncPlayEnabledAt = groupInfo.LastUpdatedAt;
         this.playerWrapper.bindToPlayer();
@@ -406,8 +425,10 @@ class Manager {
      * @param {boolean} showMessage Display message.
      */
     disableSyncPlay(showMessage = false) {
+        const wasEnabled = this.isSyncPlayEnabled();
         unmountReactions();
 
+        this.groupInfo = null;
         this.syncPlayEnabledAt = null;
         this.syncPlayReady = false;
         this.followingGroupPlayback = true;
@@ -417,7 +438,7 @@ class Manager {
         Events.trigger(this, 'enabled', [false]);
         this.playerWrapper.unbindFromPlayer();
 
-        if (showMessage) {
+        if (showMessage && wasEnabled) {
             toast(globalize.translate('MessageSyncPlayDisabled'));
         }
     }
@@ -435,7 +456,50 @@ class Manager {
      * @returns {Object} The group information, null if SyncPlay is disabled.
      */
     getGroupInfo() {
-        return this.groupInfo;
+        return this.isSyncPlayEnabled() ? this.groupInfo : null;
+    }
+
+    /**
+     * Whether the current user is the host of the active group.
+     * @returns {boolean} _true_ if host, _false_ otherwise.
+     */
+    isHost() {
+        const info = this.getGroupInfo();
+        const userId = this.apiClient?.getCurrentUserId?.();
+        if (!info || !userId || !info.HostUserId) {
+            return false;
+        }
+        return info.HostUserId.toLowerCase() === userId.toLowerCase();
+    }
+
+    /**
+     * Whether the current user may play, pause, or seek in the active group.
+     * @returns {boolean} _true_ if permitted.
+     */
+    canControlPlayback() {
+        const info = this.getGroupInfo();
+        if (!info) return true;
+        return info.AllowAllPlaybackControl !== false || this.isHost();
+    }
+
+    /**
+     * Whether the current user may change the video or edit the queue in the active group.
+     * @returns {boolean} _true_ if permitted.
+     */
+    canEditQueue() {
+        const info = this.getGroupInfo();
+        if (!info) return true;
+        return info.AllowAllQueueControl !== false || this.isHost();
+    }
+
+    /**
+     * Whether the current user may send reactions in the active group.
+     * @returns {boolean} _true_ if permitted.
+     */
+    canSendReaction() {
+        const info = this.getGroupInfo();
+        if (!info) return false;
+        return info.AllowAllReactions !== false || this.isHost();
     }
 
     /**

@@ -97,6 +97,34 @@ class SettingsEditor {
     async initEditor() {
         const { context } = this;
 
+        const groupInfo = this.options?.groupInfo || this.SyncPlay?.Manager.getGroupInfo();
+        const currentUserId = this.apiClient?.getCurrentUserId?.();
+        const isHost = Boolean(
+            groupInfo?.HostUserId
+            && currentUserId
+            && groupInfo.HostUserId.toLowerCase() === currentUserId.toLowerCase()
+        );
+        this.isGroupHost = isHost;
+
+        const groupSection = context.querySelector('#syncPlayGroupSettingsSection');
+        const chkPrivate = context.querySelector('#chkGroupPrivate');
+        const pinContainer = context.querySelector('#groupPinContainer');
+        const togglePinVisibility = () => {
+            pinContainer?.classList.toggle('hide', !chkPrivate.checked);
+        };
+
+        if (isHost && groupSection) {
+            groupSection.classList.remove('hide');
+            context.querySelector('#txtGroupName').value = groupInfo.GroupName || '';
+            chkPrivate.checked = Boolean(groupInfo.IsPrivate);
+            context.querySelector('#txtGroupPin').value = '';
+            context.querySelector('#chkAllowPlaybackControl').checked = groupInfo.AllowAllPlaybackControl !== false;
+            context.querySelector('#chkAllowQueueControl').checked = groupInfo.AllowAllQueueControl !== false;
+            context.querySelector('#chkAllowReactions').checked = groupInfo.AllowAllReactions !== false;
+            chkPrivate.addEventListener('change', togglePinVisibility);
+            togglePinVisibility();
+        }
+
         context.querySelector('#txtExtraTimeOffset').value = this.SyncPlay?.Manager.timeSyncCore.extraTimeOffset;
         context.querySelector('#chkSyncCorrection').checked = this.SyncPlay?.Manager.playbackCore.enableSyncCorrection;
         context.querySelector('#txtMinDelaySpeedToSync').value = this.SyncPlay?.Manager.playbackCore.minDelaySpeedToSync;
@@ -107,17 +135,56 @@ class SettingsEditor {
         context.querySelector('#chkSkipToSync').checked = this.SyncPlay?.Manager.playbackCore.useSkipToSync;
     }
 
-    onSubmit() {
-        this.save();
-        dialogHelper.close(this.context);
-    }
-
     async save() {
+        const { context } = this;
+        const groupInfo = this.options?.groupInfo || this.SyncPlay?.Manager.getGroupInfo();
+
+        if (this.isGroupHost && this.apiClient) {
+            const isPrivate = context.querySelector('#chkGroupPrivate').checked;
+            const pin = context.querySelector('#txtGroupPin').value.trim();
+
+            if (isPrivate && !pin && !groupInfo?.IsPrivate) {
+                toast(globalize.translate('MessageSyncPlayPinRequired'));
+                return false;
+            }
+
+            loading.show();
+            try {
+                await this.apiClient.ajax({
+                    type: 'POST',
+                    url: this.apiClient.getUrl('SyncPlay/GroupSettings'),
+                    data: JSON.stringify({
+                        GroupName: context.querySelector('#txtGroupName').value.trim(),
+                        IsPrivate: isPrivate,
+                        Pin: pin || null,
+                        AllowAllPlaybackControl: context.querySelector('#chkAllowPlaybackControl').checked,
+                        AllowAllQueueControl: context.querySelector('#chkAllowQueueControl').checked,
+                        AllowAllReactions: context.querySelector('#chkAllowReactions').checked
+                    }),
+                    contentType: 'application/json'
+                });
+            } catch (error) {
+                loading.hide();
+                console.error('[SettingsEditor] Failed to update group settings', error);
+                toast(globalize.translate('MessageSyncPlayPinRequired'));
+                return false;
+            }
+        }
+
         loading.show();
         await this.saveToAppSettings();
         loading.hide();
         toast(globalize.translate('SettingsSaved'));
         Events.trigger(this, 'saved');
+        return true;
+    }
+
+    onSubmit() {
+        this.save().then((saved) => {
+            if (saved) {
+                dialogHelper.close(this.context);
+            }
+        });
     }
 
     async saveToAppSettings() {

@@ -23,6 +23,8 @@ import React from 'react';
 import { type ActionFunctionArgs, Form, Link as RouterLink, useActionData, useNavigation } from 'react-router-dom';
 
 import LimitField, { useMachineLimits } from 'apps/dashboard/components/LimitField';
+import { DashboardHeader, DashboardSection } from 'apps/dashboard/components/DashboardCard';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 import { type IntroField, type IntroOptions, SECTIONS, isPattern, readForm } from 'apps/dashboard/features/introskipper/fields';
 import { invalidateVirtualFolders } from 'apps/dashboard/features/libraries/api/invalidateVirtualFolders';
 import { useVirtualFolders } from 'apps/dashboard/features/libraries/api/useVirtualFolders';
@@ -183,47 +185,52 @@ export const Component = () => {
             className='mainAnimatedPage type-interior'
             title={globalize.translate('IntroSkipper')}
         >
-            <Box className='content-primary'>
+            <Box className='content-primary' sx={{ maxWidth: 1040, width: '100%', mx: 'auto' }}>
                 {isError || isFoldersError || !options ? (
                     <Alert severity='error'>{globalize.translate('IntroSkipperLoadError')}</Alert>
                 ) : (
                     <Form method='POST'>
-                        <Stack spacing={3}>
-                            <Typography variant='h1'>{globalize.translate('IntroSkipper')}</Typography>
-                            <Typography color='text.secondary'>{globalize.translate('IntroSkipperHelp')}</Typography>
-
-                            {!isSubmitting && actionData?.isSaved && (
-                                <Alert severity='success'>{globalize.translate('IntroSkipperSaved')}</Alert>
-                            )}
-
-                            <TaskRunner
-                                taskKey={TASK_KEY}
-                                runText={globalize.translate('IntroSkipperRun')}
-                                redoText={globalize.translate('IntroSkipperRedo')}
-                                help={globalize.translate('IntroSkipperRunHelp')}
-                                redoWarning={globalize.translate('IntroSkipperRedoConfirm')}
-                                onRedo={forgetAll}
+                        <Stack spacing={2.5}>
+                            <DashboardHeader
+                                title={globalize.translate('IntroSkipper')}
+                                subtitle={globalize.translate('IntroSkipperHelp')}
                             />
 
-                            <FormControl component='fieldset'>
-                                <FormLabel component='legend'>{globalize.translate('LabelIntroLibraries')}</FormLabel>
-                                <FormGroup>
-                                    {libraries.map(library => (
-                                        <FormControlLabel
-                                            key={library.ItemId}
-                                            control={<Checkbox name='Library' value={library.ItemId} defaultChecked={isOn(library)} />}
-                                            label={library.Name}
-                                        />
-                                    ))}
-                                </FormGroup>
-                                <FormHelperText>{globalize.translate('LabelIntroLibrariesHelp')}</FormHelperText>
-                            </FormControl>
+                            <SavedToast
+                                saved={actionData?.isSaved}
+                                isSubmitting={isSubmitting}
+                                message={globalize.translate('IntroSkipperSaved')}
+                            />
+
+                            <DashboardSection>
+                                <TaskRunner
+                                    taskKey={TASK_KEY}
+                                    runText={globalize.translate('IntroSkipperRun')}
+                                    redoText={globalize.translate('IntroSkipperRedo')}
+                                    help={globalize.translate('IntroSkipperRunHelp')}
+                                    redoWarning={globalize.translate('IntroSkipperRedoConfirm')}
+                                    onRedo={forgetAll}
+                                />
+
+                                <FormControl component='fieldset'>
+                                    <FormLabel component='legend'>{globalize.translate('LabelIntroLibraries')}</FormLabel>
+                                    <FormGroup>
+                                        {libraries.map(library => (
+                                            <FormControlLabel
+                                                key={library.ItemId}
+                                                control={<Checkbox name='Library' value={library.ItemId} defaultChecked={isOn(library)} />}
+                                                label={library.Name}
+                                            />
+                                        ))}
+                                    </FormGroup>
+                                    <FormHelperText>{globalize.translate('LabelIntroLibrariesHelp')}</FormHelperText>
+                                </FormControl>
+                            </DashboardSection>
 
                             {SECTIONS.map(({ title, fields }) => (
-                                <React.Fragment key={title}>
-                                    <Typography variant='h2' sx={{ pt: 2 }}>{globalize.translate(title)}</Typography>
+                                <DashboardSection key={title} title={globalize.translate(title)}>
                                     {fields.map(field => <Field key={field.name} field={field} value={options[field.name]} />)}
-                                </React.Fragment>
+                                </DashboardSection>
                             ))}
 
                             <Typography color='text.secondary'>

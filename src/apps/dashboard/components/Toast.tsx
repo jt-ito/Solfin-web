@@ -21,6 +21,7 @@ const Toast = (props: SnackbarProps) => {
     return (
         <Snackbar
             autoHideDuration={3300}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
             action={action}
             { ...props }
         />

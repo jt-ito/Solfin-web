@@ -2,16 +2,16 @@ import React, { ChangeEvent, useCallback, useEffect, useState } from 'react';
 import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
 import Loading from 'components/loading/LoadingComponent';
 import Page from 'components/Page';
+import { DashboardHeader, DashboardSection } from 'apps/dashboard/components/DashboardCard';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
-import Alert from '@mui/material/Alert';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Stack from '@mui/material/Stack';
 import Checkbox from '@mui/material/Checkbox';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import { type ActionFunctionArgs, Form, useActionData, useNavigation } from 'react-router-dom';
 import { useServerLogs } from 'apps/dashboard/features/logs/api/useServerLogs';
 import { useConfiguration } from 'hooks/useConfiguration';
@@ -83,54 +83,52 @@ export const Component = () => {
             title={globalize.translate('TabLogs')}
             className='mainAnimatedPage type-interior'
         >
-            <Box className='content-primary'>
-                <Form method='POST'>
-                    <Stack spacing={3}>
-                        <Typography variant='h1'>
-                            {globalize.translate('TabLogs')}
-                        </Typography>
-                        <Typography color='text.secondary'>
-                            {globalize.translate('DashboardHelpLogs')}
-                        </Typography>
+            <Box className='content-primary' sx={{ maxWidth: 1040, width: '100%', mx: 'auto' }}>
+                <Stack spacing={2.5}>
+                    <Form method='POST'>
+                        <Stack spacing={2.5}>
+                            <DashboardHeader
+                                title={globalize.translate('TabLogs')}
+                                subtitle={globalize.translate('DashboardHelpLogs')}
+                            />
 
-                        {!isSubmitting && actionData?.isSaved && (
-                            <Alert severity='success'>
-                                {globalize.translate('SettingsSaved')}
-                            </Alert>
-                        )}
+                            <SavedToast saved={actionData?.isSaved} isSubmitting={isSubmitting} />
 
-                        <FormControlLabel
-                            control={
-                                <Checkbox
-                                    checked={configuration?.EnableSlowResponseWarning}
-                                    onChange={setLogWarningMessage}
-                                    name={'EnableWarningMessage'}
+                            <DashboardSection>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            checked={configuration?.EnableSlowResponseWarning}
+                                            onChange={setLogWarningMessage}
+                                            name={'EnableWarningMessage'}
+                                        />
+                                    }
+                                    label={globalize.translate('LabelSlowResponseEnabled')}
                                 />
-                            }
-                            label={globalize.translate('LabelSlowResponseEnabled')}
-                        />
 
-                        <TextField
-                            fullWidth
-                            type='number'
-                            name='SlowResponseTime'
-                            label={globalize.translate('LabelSlowResponseTime')}
-                            value={configuration?.SlowResponseThresholdMs}
-                            disabled={!configuration?.EnableSlowResponseWarning}
-                            onChange={onResponseTimeChange}
-                        />
+                                <TextField
+                                    fullWidth
+                                    type='number'
+                                    name='SlowResponseTime'
+                                    label={globalize.translate('LabelSlowResponseTime')}
+                                    value={configuration?.SlowResponseThresholdMs}
+                                    disabled={!configuration?.EnableSlowResponseWarning}
+                                    onChange={onResponseTimeChange}
+                                />
+                            </DashboardSection>
 
-                        <Button
-                            type='submit'
-                            size='large'
-                        >
-                            {globalize.translate('Save')}
-                        </Button>
-                    </Stack>
-                </Form>
-                <Box className='serverLogs readOnlyContent' sx={{ mt: 3 }}>
-                    <LogItemList logs={logs} />
-                </Box>
+                            <Button
+                                type='submit'
+                                size='large'
+                            >
+                                {globalize.translate('Save')}
+                            </Button>
+                        </Stack>
+                    </Form>
+                    <DashboardSection>
+                        <LogItemList logs={logs} />
+                    </DashboardSection>
+                </Stack>
             </Box>
         </Page>
     );

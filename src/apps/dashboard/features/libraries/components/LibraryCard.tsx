@@ -1,9 +1,17 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import type { VirtualFolderInfo } from '@jellyfin/sdk/lib/generated-client/models/virtual-folder-info';
-import BaseCard from 'apps/dashboard/components/BaseCard';
 import getCollectionTypeOptions from '../utils/collectionTypeOptions';
 import globalize from 'lib/globalize';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Chip from '@mui/material/Chip';
 import Icon from '@mui/material/Icon';
+import IconButton from '@mui/material/IconButton';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { getLibraryIcon } from 'utils/image';
 import MediaLibraryEditor from 'components/mediaLibraryEditor/mediaLibraryEditor';
 import Menu from '@mui/material/Menu';
@@ -75,6 +83,11 @@ const LibraryCard = ({ virtualFolder }: LibraryCardProps) => {
         setAnchorEl(actionRef.current);
         setIsMenuOpen(true);
     }, []);
+
+    const onActionButtonClick = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
+        e.stopPropagation();
+        onActionClick();
+    }, [ onActionClick ]);
 
     const renameLibrary = useCallback((newName: string) => {
         if (virtualFolder.Name) {
@@ -152,6 +165,10 @@ const LibraryCard = ({ virtualFolder }: LibraryCardProps) => {
         }
     }, [ virtualFolder, removeVirtualFolder ]);
 
+    const locations = virtualFolder.Locations || [];
+    const visibleLocations = locations.slice(0, 2);
+    const extraLocationCount = Math.max(0, locations.length - visibleLocations.length);
+
     return (
         <>
             <InputDialog
@@ -179,17 +196,201 @@ const LibraryCard = ({ virtualFolder }: LibraryCardProps) => {
                 onCancel={onCancelDeleteLibrary}
             />
 
-            <BaseCard
-                title={virtualFolder.Name || ''}
-                text={typeName}
-                image={imageUrl}
-                icon={<Icon sx={{ fontSize: 70 }}>{getLibraryIcon(virtualFolder.CollectionType)}</Icon>}
-                action={true}
-                actionRef={actionRef}
-                onActionClick={onActionClick}
-                onClick={showMediaLibraryEditor}
-                height={260}
-            />
+            <Card
+                sx={{
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    borderRadius: '18px',
+                    backgroundColor: 'rgba(19, 19, 24, 0.92)',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    overflow: 'hidden',
+                    transition: 'transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease',
+                    '&:hover': {
+                        transform: 'translateY(-3px)',
+                        borderColor: 'rgba(180, 165, 248, 0.45)',
+                        boxShadow: '0 14px 32px rgba(0, 0, 0, 0.45)'
+                    }
+                }}
+            >
+                <Box
+                    onClick={showMediaLibraryEditor}
+                    sx={{
+                        position: 'relative',
+                        height: 140,
+                        cursor: 'pointer',
+                        background: imageUrl ?
+                            `url("${imageUrl}") center / cover no-repeat` :
+                            'radial-gradient(circle at 30% 25%, rgba(180, 165, 248, 0.2), rgba(20, 20, 26, 0.95) 75%)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                    }}
+                >
+                    <Box
+                        sx={{
+                            position: 'absolute',
+                            inset: 0,
+                            background: 'linear-gradient(to bottom, rgba(11, 11, 13, 0.15) 0%, rgba(19, 19, 24, 0.96) 100%)'
+                        }}
+                    />
+                    {!imageUrl && (
+                        <Icon sx={{ fontSize: 54, color: 'var(--nb-primary, #b4a5f8)', position: 'relative', zIndex: 1 }}>
+                            {getLibraryIcon(virtualFolder.CollectionType)}
+                        </Icon>
+                    )}
+                    <Chip
+                        size='small'
+                        label={typeName}
+                        sx={{
+                            position: 'absolute',
+                            top: 10,
+                            left: 10,
+                            zIndex: 2,
+                            bgcolor: 'rgba(15, 15, 20, 0.78)',
+                            backdropFilter: 'blur(10px)',
+                            color: '#f4f4f7',
+                            border: '1px solid rgba(255, 255, 255, 0.12)',
+                            fontSize: '0.72rem',
+                            fontWeight: 600
+                        }}
+                    />
+                    <IconButton
+                        ref={actionRef}
+                        size='small'
+                        onClick={onActionButtonClick}
+                        aria-label='Library options'
+                        sx={{
+                            position: 'absolute',
+                            top: 8,
+                            right: 8,
+                            zIndex: 2,
+                            bgcolor: 'rgba(15, 15, 20, 0.72)',
+                            backdropFilter: 'blur(10px)',
+                            border: '1px solid rgba(255, 255, 255, 0.12)',
+                            color: '#f4f4f7',
+                            '&:hover': {
+                                bgcolor: 'rgba(180, 165, 248, 0.25)'
+                            }
+                        }}
+                    >
+                        <MoreVertIcon fontSize='small' />
+                    </IconButton>
+                </Box>
+
+                <CardContent
+                    sx={{
+                        flex: 1,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        gap: 1.5,
+                        p: 2,
+                        '&:last-child': { pb: 2 }
+                    }}
+                >
+                    <Box>
+                        <Typography
+                            variant='h6'
+                            onClick={showMediaLibraryEditor}
+                            sx={{
+                                fontSize: '1.05rem',
+                                fontWeight: 700,
+                                color: '#f6f6fa',
+                                cursor: 'pointer',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis'
+                            }}
+                        >
+                            {virtualFolder.Name || ''}
+                        </Typography>
+
+                        <Stack spacing={0.5} sx={{ mt: 1 }}>
+                            {visibleLocations.length > 0 ? (
+                                visibleLocations.map((loc) => (
+                                    <Box
+                                        key={loc}
+                                        title={loc}
+                                        sx={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            gap: 0.6,
+                                            px: 1,
+                                            py: 0.4,
+                                            borderRadius: '8px',
+                                            bgcolor: 'rgba(255, 255, 255, 0.04)',
+                                            border: '1px solid rgba(255, 255, 255, 0.06)',
+                                            minWidth: 0
+                                        }}
+                                    >
+                                        <Folder sx={{ fontSize: '0.88rem', color: 'var(--nb-primary, #b4a5f8)', flexShrink: 0 }} />
+                                        <Typography
+                                            variant='caption'
+                                            sx={{
+                                                color: 'rgba(255, 255, 255, 0.72)',
+                                                fontFamily: 'monospace',
+                                                whiteSpace: 'nowrap',
+                                                overflow: 'hidden',
+                                                textOverflow: 'ellipsis'
+                                            }}
+                                        >
+                                            {loc}
+                                        </Typography>
+                                    </Box>
+                                ))
+                            ) : (
+                                <Typography variant='caption' color='text.secondary'>
+                                    No folder paths configured
+                                </Typography>
+                            )}
+                            {extraLocationCount > 0 && (
+                                <Typography variant='caption' sx={{ color: 'var(--nb-primary, #b4a5f8)', pl: 0.5 }}>
+                                    +{extraLocationCount} more {extraLocationCount === 1 ? 'folder' : 'folders'}
+                                </Typography>
+                            )}
+                        </Stack>
+                    </Box>
+
+                    <Stack direction='row' spacing={1}>
+                        <Button
+                            size='small'
+                            variant='outlined'
+                            startIcon={<RefreshIcon sx={{ fontSize: '0.95rem !important' }} />}
+                            onClick={showRefreshDialog}
+                            sx={{
+                                flex: 1,
+                                justifyContent: 'center',
+                                borderRadius: '999px',
+                                textTransform: 'none',
+                                fontWeight: 600,
+                                fontSize: '0.78rem',
+                                '& .MuiButton-startIcon': { mr: 0.6, ml: 0 }
+                            }}
+                        >
+                            Scan
+                        </Button>
+                        <Button
+                            size='small'
+                            variant='contained'
+                            startIcon={<Folder sx={{ fontSize: '0.95rem !important' }} />}
+                            onClick={showMediaLibraryEditor}
+                            sx={{
+                                flex: 1,
+                                justifyContent: 'center',
+                                borderRadius: '999px',
+                                textTransform: 'none',
+                                fontWeight: 600,
+                                fontSize: '0.78rem',
+                                '& .MuiButton-startIcon': { mr: 0.6, ml: 0 }
+                            }}
+                        >
+                            Manage
+                        </Button>
+                    </Stack>
+                </CardContent>
+            </Card>
             <Menu
                 anchorEl={anchorEl}
                 open={isMenuOpen}

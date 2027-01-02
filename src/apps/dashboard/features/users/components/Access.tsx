@@ -6,7 +6,7 @@ import globalize from 'lib/globalize';
 import Button from 'elements/emby-button/Button';
 import AccessContainer from 'components/dashboard/users/AccessContainer';
 import CheckBoxElement from 'elements/CheckBoxElement';
-import Toast from 'apps/dashboard/components/Toast';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 
 interface AccessProps {
     userId: string;
@@ -28,10 +28,6 @@ const Access = ({ userId }: AccessProps) => {
     const libraryMenu = useMemo(async () => ((await import('scripts/libraryMenu')).default), []);
 
     const element = useRef<HTMLDivElement>(null);
-
-    const handleToastClose = useCallback(() => {
-        setIsSettingsSavedToastOpen(false);
-    }, []);
 
     const triggerChange = (select: HTMLInputElement) => {
         const evt = new Event('change', { bubbles: false, cancelable: true });
@@ -241,12 +237,8 @@ const Access = ({ userId }: AccessProps) => {
 
     return (
         <div ref={element}>
-            <Toast
-                open={isSettingsSavedToastOpen}
-                onClose={handleToastClose}
-                message={globalize.translate('SettingsSaved')}
-            />
             <form className='userLibraryAccessForm'>
+                <SavedToast saved={isSettingsSavedToastOpen} />
                 <AccessContainer
                     containerClassName='folderAccessContainer'
                     headerTitle='HeaderLibraryAccess'

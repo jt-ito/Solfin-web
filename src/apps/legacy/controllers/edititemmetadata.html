@@ -1,17 +1,30 @@
 <div id="editItemMetadataPage" data-role="page" class="page libraryPage metadataEditorPage noSecondaryNavPage" data-title="${MetadataManager}">
-
-    <style>
-        #editItemMetadataPage .editMetadataForm {
-            max-width: 100%;
-        }
-    </style>
-    <div class="editPageSidebar" style="overflow:auto;">
+    <div class="editPageSidebar">
+        <div class="metaExplorerHeader">
+            <div class="metaExplorerTitleRow">
+                <span class="material-icons metaExplorerTitleIcon folder_open" aria-hidden="true"></span>
+                <h2 class="metaExplorerTitle">File Explorer</h2>
+            </div>
+            <input type="search" class="metaExplorerSearch" placeholder="Filter visible items..." aria-label="Filter visible items" />
+        </div>
         <div class="libraryTree">
             <ul></ul>
         </div>
     </div>
-    <div>
+    <div class="editPageMain">
+        <div class="metaBrowserToolbar">
+            <div class="metaBreadcrumbs" aria-label="Breadcrumb">
+                <span class="metaCrumb is-current">Media Folders</span>
+            </div>
+        </div>
         <div class="editPageInnerContent padded-bottom-page">
+            <div class="metaEmptyState">
+                <div class="metaEmptyIcon">
+                    <span class="material-icons folder" aria-hidden="true"></span>
+                </div>
+                <h3 class="metaEmptyTitle">No item selected</h3>
+                <p class="metaEmptySub">Browse your libraries and folders on the left to inspect and edit metadata.</p>
+            </div>
         </div>
     </div>
 </div>

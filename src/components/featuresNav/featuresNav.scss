@@ -1,6 +1,11 @@
 // The older pages are drawn beside the sidebar's layout, so they have to make room for it themselves
 body:has(.featuresSidebar) .mainAnimatedPages > .page {
     left: 72px !important; // the width of the folded in sidebar
+    transition: left 0.15s;
+}
+
+body:has(.featuresSidebarExpanded) .mainAnimatedPages > .page {
+    left: 205px !important; // the width of the expanded sidebar
 }
 
 // Keeps a page's heading off the line under the header

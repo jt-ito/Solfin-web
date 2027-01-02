@@ -42,16 +42,18 @@ const AppDrawer: FC<ResponsiveDrawerProps> = ({
             onClose={onClose}
             onOpen={onOpen}
         >
-            <List disablePadding>
-                <ListItem disablePadding>
-                    <DrawerHeaderLink />
-                </ListItem>
-            </List>
-            <Box className='drawerSearch' sx={{ position: 'sticky', top: 0, zIndex: 2, px: 2, py: 1, bgcolor: 'background.paper', '& input': { width: '100% !important' } }}>
-                <SearchInput label={globalize.translate('SettingsSearch')} type='search' value={query} onChange={onSearch} />
-                <Typography variant='caption' component='div' role='status' sx={{ pt: isFound ? 0 : 1 }}>
-                    {!isFound && globalize.translate('SettingsSearchNone')}
-                </Typography>
+            <Box className='drawerSearch' sx={{ position: 'sticky', top: 0, zIndex: 2, bgcolor: 'background.paper' }}>
+                <List disablePadding>
+                    <ListItem disablePadding>
+                        <DrawerHeaderLink />
+                    </ListItem>
+                </List>
+                <Box sx={{ px: 2, pb: 1, '& input': { width: '100% !important' } }}>
+                    <SearchInput label={globalize.translate('SettingsSearch')} type='search' value={query} onChange={onSearch} />
+                    <Typography variant='caption' component='div' role='status' sx={{ pt: isFound ? 0 : 1 }}>
+                        {!isFound && globalize.translate('SettingsSearchNone')}
+                    </Typography>
+                </Box>
             </Box>
             <SettingsSearchContext.Provider value={query}>
                 <div ref={menu}>

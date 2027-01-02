@@ -1,6 +1,6 @@
 import { Api } from '@jellyfin/sdk';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AxiosRequestConfig } from 'axios';
 import { useApi } from 'hooks/useApi';
 import { QUERY_OPTIONS } from '../constants/queryOptions';
@@ -51,6 +51,8 @@ export const usePeopleSearch = (
             },
             { signal }
         ),
-        enabled: !!api && !!userId && isPeopleEnabled
+        enabled: !!api && !!userId && isPeopleEnabled,
+        placeholderData: keepPreviousData,
+        staleTime: 60_000
     });
 };

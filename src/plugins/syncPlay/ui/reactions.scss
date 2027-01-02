@@ -32,6 +32,24 @@
     height: 3em;
     border-radius: 50%;
     background: rgba(20, 20, 24, 0.85);
+    transition: opacity 0.3s ease-out;
+}
+
+.syncPlayReactions .syncPlayReactionsToggle-hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.syncPlayReactionsBubbles {
+    position: fixed;
+    top: max(4.5em, env(safe-area-inset-top));
+    right: max(1em, env(safe-area-inset-right));
+    z-index: 1101;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5em;
+    pointer-events: none;
 }
 
 .syncPlayReactionsPanel,
@@ -48,7 +66,7 @@
     flex-direction: column;
     gap: 0.25em;
     padding: 0.6em;
-    max-height: calc(100vh - 16em);
+    max-height: calc(100vh - 18em);
     overflow-y: auto;
     pointer-events: auto;
 
@@ -90,7 +108,7 @@
         border-radius: 0.5em;
 
         &[aria-pressed="true"] {
-            background: rgba(139, 92, 246, 0.35);
+            background: rgba(180, 165, 248, 0.3);
         }
     }
 }
@@ -114,15 +132,30 @@
 
 // A phone on its side: beside the button, as there is no room above it
 @media (max-height: 34em) {
+    .syncPlayReactions {
+        right: max(1em, env(safe-area-inset-right));
+        bottom: max(6.5em, calc(5.5em + env(safe-area-inset-bottom)));
+    }
+
     .syncPlayReactionsPanel {
         position: absolute;
         right: 3.6em;
         bottom: 0;
-        max-height: calc(100vh - 13.5em);
+        max-height: calc(100vh - 7.5em);
     }
 
     .syncPlayReactionsEmojis {
         grid-template-columns: repeat(8, 2em);
+    }
+
+    .syncPlayReactionsBubbles {
+        top: max(3.8em, env(safe-area-inset-top));
+    }
+
+    .syncPlayReactions-open .syncPlayReactionsBubbles {
+        right: auto;
+        left: max(1em, env(safe-area-inset-left));
+        align-items: flex-start;
     }
 }
 
@@ -147,5 +180,5 @@
 
 .syncPlayReactions.syncPlayReactions button:hover,
 .syncPlayReactions.syncPlayReactions button:focus-visible {
-    background: rgba(139, 92, 246, 0.35);
+    background: rgba(180, 165, 248, 0.3);
 }

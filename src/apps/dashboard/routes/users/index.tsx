@@ -1,8 +1,10 @@
+import AddIcon from '@mui/icons-material/Add';
+import Button from '@mui/material/Button';
+import { DashboardHeader } from 'apps/dashboard/components/DashboardCard';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import globalize from '../../../../lib/globalize';
 import confirm from '../../../../components/confirm/confirm';
 import UserCardBox from '../../../../components/dashboard/users/UserCardBox';
-import SectionTitleContainer from '../../../../elements/SectionTitleContainer';
 import '../../../../elements/emby-button/emby-button';
 import '../../../../elements/emby-button/paper-icon-button-light';
 import '../../../../components/cardbuilder/card.scss';
@@ -165,18 +167,16 @@ const UserProfiles = () => {
                 onClose={handleToastClose}
                 message={globalize.translate('SettingsSaved')}
             />
-            <div ref={element} className='content-primary'>
-                <div className='verticalSection'>
-                    <SectionTitleContainer
-                        title={globalize.translate('HeaderUsers')}
-                        isBtnVisible={true}
-                        btnId='btnAddUser'
-                        btnClassName='fab submit sectionTitleButton'
-                        btnTitle='ButtonAddUser'
-                        btnIcon='add'
-                    />
-                    <p className='fieldDescription'>{globalize.translate('DashboardHelpUsers')}</p>
-                </div>
+            <div ref={element} className='content-primary' style={{ maxWidth: 1040, width: '100%', boxSizing: 'border-box', marginLeft: 'auto', marginRight: 'auto' }}>
+                <DashboardHeader
+                    title={globalize.translate('HeaderUsers')}
+                    subtitle={globalize.translate('DashboardHelpUsers')}
+                    action={(
+                        <Button id='btnAddUser' variant='contained' startIcon={<AddIcon />} sx={{ flexShrink: 0, fontWeight: 700 }}>
+                            {globalize.translate('ButtonAddUser')}
+                        </Button>
+                    )}
+                />
 
                 <div className='localUsers itemsContainer vertical-wrap'>
                     {users?.map(user => {

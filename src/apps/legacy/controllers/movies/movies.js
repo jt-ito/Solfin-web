@@ -193,9 +193,15 @@ export default function (view, params, tabContent, options) {
                 if (newValue === '#') {
                     query.NameLessThan = 'A';
                     delete query.NameStartsWith;
-                } else {
+                    sessionStorage.setItem(`solfin-alpha-${savedQueryKey}`, newValue);
+                } else if (newValue) {
                     query.NameStartsWith = newValue;
                     delete query.NameLessThan;
+                    sessionStorage.setItem(`solfin-alpha-${savedQueryKey}`, newValue);
+                } else {
+                    delete query.NameStartsWith;
+                    delete query.NameLessThan;
+                    sessionStorage.removeItem(`solfin-alpha-${savedQueryKey}`);
                 }
                 query.StartIndex = 0;
                 itemsContainer.refreshItems();
@@ -305,6 +311,12 @@ export default function (view, params, tabContent, options) {
     }
 
     query = userSettings.loadQuerySettings(savedQueryKey, query);
+    const savedAlpha = sessionStorage.getItem(`solfin-alpha-${savedQueryKey}`);
+    if (savedAlpha === '#') {
+        query.NameLessThan = 'A';
+    } else if (savedAlpha) {
+        query.NameStartsWith = savedAlpha;
+    }
 
     this.showFilterMenu = function () {
         import('components/filterdialog/filterdialog').then(({ default: FilterDialog }) => {

@@ -87,7 +87,7 @@
     color: #ececf1;
 
     &:focus-within {
-        border-color: rgb(139, 92, 246);
+        border-color: rgb(180, 165, 248);
     }
 
     svg {
@@ -114,8 +114,8 @@
 }
 
 .settingsCard .settingsSearchMatch {
-    background: rgba(139, 92, 246, 0.2);
-    box-shadow: inset 3px 0 0 rgb(139, 92, 246);
+    background: rgba(180, 165, 248, 0.2);
+    box-shadow: inset 3px 0 0 rgb(180, 165, 248);
 
     em {
         overflow: hidden;

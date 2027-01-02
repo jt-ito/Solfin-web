@@ -12,6 +12,8 @@ import { useCultures } from 'apps/dashboard/features/libraries/api/useCultures';
 import { getImageResolutionOptions } from 'apps/dashboard/features/libraries/utils/metadataOptions';
 import Loading from 'components/loading/LoadingComponent';
 import Page from 'components/Page';
+import { DashboardHeader, DashboardSection } from 'apps/dashboard/components/DashboardCard';
+import SavedToast from 'apps/dashboard/components/SavedToast';
 import { QUERY_KEY, useConfiguration } from 'hooks/useConfiguration';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -79,79 +81,76 @@ export const Component = () => {
             title={globalize.translate('LabelMetadata')}
             className='type-interior mainAnimatedPage'
         >
-            <Box className='content-primary'>
+            <Box className='content-primary' sx={{ maxWidth: 1040, width: '100%', mx: 'auto' }}>
                 {isConfigError || isCulturesError || isCountriesError ? (
                     <Alert severity='error'>{globalize.translate('MetadataImagesLoadError')}</Alert>
                 ) : (
                     <Form method='POST'>
-                        <Stack spacing={3}>
-                            <Box>
-                                <Typography variant='h1'>{globalize.translate('LabelMetadata')}</Typography>
-                                <Typography color='text.secondary'>{globalize.translate('DashboardHelpMetadata')}</Typography>
-                            </Box>
-                            {!isSubmitting && actionData?.isSaved && (
-                                <Alert severity='success'>
-                                    {globalize.translate('SettingsSaved')}
-                                </Alert>
-                            )}
-                            <Typography variant='h2'>{globalize.translate('HeaderPreferredMetadataLanguage')}</Typography>
-                            <Typography>{globalize.translate('DefaultMetadataLangaugeDescription')}</Typography>
-
-                            <TextField
-                                name={'Language'}
-                                label={globalize.translate('LabelLanguage')}
-                                defaultValue={config.PreferredMetadataLanguage}
-                                select
-                            >
-                                {cultures.map(culture => {
-                                    return <MenuItem
-                                        key={culture.TwoLetterISOLanguageName}
-                                        value={culture.TwoLetterISOLanguageName}
-                                    >{culture.DisplayName}</MenuItem>;
-                                })}
-                            </TextField>
-
-                            <TextField
-                                name={'Country'}
-                                label={globalize.translate('LabelCountry')}
-                                defaultValue={config.MetadataCountryCode}
-                                select
-                            >
-                                {countries.map(country => {
-                                    return <MenuItem
-                                        key={country.DisplayName}
-                                        value={country.TwoLetterISORegionName || ''}
-                                    >{country.DisplayName}</MenuItem>;
-                                })}
-                            </TextField>
-
-                            <Typography variant='h2'>{globalize.translate('HeaderDummyChapter')}</Typography>
-
-                            <TextField
-                                name={'DummyChapterDuration'}
-                                defaultValue={config.DummyChapterDuration}
-                                type='number'
-                                label={globalize.translate('LabelDummyChapterDuration')}
-                                helperText={globalize.translate('LabelDummyChapterDurationHelp')}
-                                slotProps={{
-                                    htmlInput: {
-                                        min: 0,
-                                        required: true
-                                    }
-                                }}
+                        <Stack spacing={2.5}>
+                            <DashboardHeader
+                                title={globalize.translate('LabelMetadata')}
+                                subtitle={globalize.translate('DashboardHelpMetadata')}
                             />
+                            <SavedToast saved={actionData?.isSaved} isSubmitting={isSubmitting} />
+                            <DashboardSection title={globalize.translate('HeaderPreferredMetadataLanguage')}>
+                                <Typography color='text.secondary'>{globalize.translate('DefaultMetadataLangaugeDescription')}</Typography>
 
-                            <TextField
-                                name={'ChapterImageResolution'}
-                                select
-                                defaultValue={config.ChapterImageResolution}
-                                label={globalize.translate('LabelChapterImageResolution')}
-                                helperText={globalize.translate('LabelChapterImageResolutionHelp')}
-                            >
-                                {imageResolutions.map(resolution => {
-                                    return <MenuItem key={resolution.name} value={resolution.value}>{resolution.name}</MenuItem>;
-                                })}
-                            </TextField>
+                                <TextField
+                                    name={'Language'}
+                                    label={globalize.translate('LabelLanguage')}
+                                    defaultValue={config.PreferredMetadataLanguage}
+                                    select
+                                >
+                                    {cultures.map(culture => {
+                                        return <MenuItem
+                                            key={culture.TwoLetterISOLanguageName}
+                                            value={culture.TwoLetterISOLanguageName}
+                                        >{culture.DisplayName}</MenuItem>;
+                                    })}
+                                </TextField>
+
+                                <TextField
+                                    name={'Country'}
+                                    label={globalize.translate('LabelCountry')}
+                                    defaultValue={config.MetadataCountryCode}
+                                    select
+                                >
+                                    {countries.map(country => {
+                                        return <MenuItem
+                                            key={country.DisplayName}
+                                            value={country.TwoLetterISORegionName || ''}
+                                        >{country.DisplayName}</MenuItem>;
+                                    })}
+                                </TextField>
+                            </DashboardSection>
+
+                            <DashboardSection title={globalize.translate('HeaderDummyChapter')}>
+                                <TextField
+                                    name={'DummyChapterDuration'}
+                                    defaultValue={config.DummyChapterDuration}
+                                    type='number'
+                                    label={globalize.translate('LabelDummyChapterDuration')}
+                                    helperText={globalize.translate('LabelDummyChapterDurationHelp')}
+                                    slotProps={{
+                                        htmlInput: {
+                                            min: 0,
+                                            required: true
+                                        }
+                                    }}
+                                />
+
+                                <TextField
+                                    name={'ChapterImageResolution'}
+                                    select
+                                    defaultValue={config.ChapterImageResolution}
+                                    label={globalize.translate('LabelChapterImageResolution')}
+                                    helperText={globalize.translate('LabelChapterImageResolutionHelp')}
+                                >
+                                    {imageResolutions.map(resolution => {
+                                        return <MenuItem key={resolution.name} value={resolution.value}>{resolution.name}</MenuItem>;
+                                    })}
+                                </TextField>
+                            </DashboardSection>
 
                             <Button
                                 type='submit'
